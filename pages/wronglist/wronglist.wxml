@@ -1,0 +1,41 @@
+<view class="page">
+  <view class="topbar">
+    <view class="topbar-main">
+      <view class="topbar-title">共 <text class="mono">{{total}}</text> 道错题</view>
+      <view class="topbar-sub t3">按错误次数从多到少排序</view>
+    </view>
+    <view wx:if="{{has}}" class="clear" bindtap="onClear" hover-class="clear-hover">清空错题</view>
+  </view>
+
+  <view class="list" wx:if="{{has}}">
+    <view
+      class="card witem"
+      wx:for="{{rows}}"
+      wx:key="id"
+      data-id="{{item.id}}"
+      bindtap="onRow"
+      hover-class="witem-hover"
+    >
+      <image wx:if="{{item.thumb}}" class="thumb" src="{{item.thumb}}" mode="aspectFill" lazy-load="{{true}}" />
+      <view class="wbody">
+        <view class="whead">
+          <text class="tag">{{item.cat}} · {{item.typeLabel}}</text>
+          <text class="badge mono">错 {{item.c}} 次</text>
+        </view>
+        <view class="stem">{{item.stem}}</view>
+        <view class="wfoot">
+          <text class="t3">{{item.srcLabel}}</text>
+          <text wx:if="{{item.dayText}}" class="t3">最近 {{item.dayText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="empty">
+      <view class="empty-title">暂无错题</view>
+      <view class="empty-sub t3">刷题或组卷时做错的题会自动收进这里</view>
+    </view>
+    <view class="btn btn-ghost" bindtap="goPractice">去刷题</view>
+  </block>
+</view>

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "答题",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "q-card": "/components/q-card/q-card",
+    "progress-bar": "/components/progress-bar/progress-bar"
+  }
+}

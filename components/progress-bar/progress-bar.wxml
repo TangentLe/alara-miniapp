@@ -1,0 +1,3 @@
+<view class="track {{thin ? 'track-thin' : ''}}">
+  <view class="fill" style="width: {{percent}}%"></view>
+</view>

@@ -1,0 +1,136 @@
+// 全局存储层：考试日期 / 刷题进度 / 错题本 / 组卷历史
+const K = {
+  exam: 'qz_examDate',
+  progress: 'qz_progress',   // { [qid]: {s:0|1|2, n:次数, t:时间戳} }
+  position: 'qz_position',   // { order: n }
+  wrong: 'qz_wrong',         // { [qid]: {c:错次, last:时间, src:'quiz'|'exam'} }
+  history: 'qz_examHistory', // [{date, score, pass, right, wrong}]
+  settings: 'qz_settings'
+}
+
+function read(key, def) {
+  try {
+    const v = wx.getStorageSync(key)
+    return (v === '' || v === undefined || v === null) ? def : v
+  } catch (e) {
+    return def
+  }
+}
+
+function write(key, val) {
+  try { wx.setStorageSync(key, val) } catch (e) {}
+}
+
+// ── 考试日期 ───────────────────────────────
+function getExamDate() { return read(K.exam, '') }
+
+function setExamDate(d) { write(K.exam, d || '') }
+
+function daysLeft() {
+  const d = getExamDate()
+  if (!d) return null
+  const target = new Date(d + 'T00:00:00')
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const ms = target.getTime() - today.getTime()
+  return Math.ceil(ms / 86400000)
+}
+
+// ── 刷题进度 ───────────────────────────────
+function getProgress() { return read(K.progress, {}) }
+
+function markAnswer(qid, correct) {
+  const p = getProgress()
+  const old = p[qid] || { s: 0, n: 0, t: 0 }
+  p[qid] = { s: correct ? 1 : 2, n: (old.n || 0) + 1, t: Date.now() }
+  write(K.progress, p)
+  return p[qid]
+}
+
+function todayStart() {
+  const d = new Date()
+  d.setHours(0, 0, 0, 0)
+  return d.getTime()
+}
+
+/** 今天做过的题数（按最近一次作答时间算） */
+function todayAnswered() {
+  const p = getProgress()
+  const t0 = todayStart()
+  let n = 0
+  for (const k in p) {
+    if (p[k] && p[k].t >= t0) n++
+  }
+  return n
+}
+
+function answeredCount() {
+  const p = getProgress()
+  let n = 0
+  for (const k in p) { if (p[k] && p[k].s) n++ }
+  return n
+}
+
+function getPosition() { return read(K.position, { order: 0 }) }
+
+function setPosition(pos) { write(K.position, Object.assign(getPosition(), pos)) }
+
+// ── 错题本 ─────────────────────────────────
+function getWrong() { return read(K.wrong, {}) }
+
+function addWrong(qid, src) {
+  const w = getWrong()
+  const old = w[qid] || { c: 0, last: 0, src: src || 'quiz' }
+  w[qid] = { c: (old.c || 0) + 1, last: Date.now(), src: src || old.src || 'quiz' }
+  write(K.wrong, w)
+}
+
+function removeWrong(qid) {
+  const w = getWrong()
+  if (w[qid]) { delete w[qid]; write(K.wrong, w) }
+}
+
+function wrongCount() { return Object.keys(getWrong()).length }
+
+// ── 组卷历史 ───────────────────────────────
+function getHistory() { return read(K.history, []) }
+
+function addHistory(rec) {
+  const h = getHistory()
+  h.unshift(rec)
+  write(K.history, h.slice(0, 50))
+}
+
+// ── 汇总 ───────────────────────────────────
+function getStats(total) {
+  const answered = answeredCount()
+  const left = Math.max(total - answered, 0)
+  const d = daysLeft()
+  let target = left
+  if (d !== null) {
+    const days = Math.max(d, 1)
+    target = Math.ceil(left / days)
+  }
+  return {
+    total: total,
+    answered: answered,
+    percent: total ? Math.round((answered / total) * 100) : 0,
+    wrong: wrongCount(),
+    daysLeft: d,
+    todayTarget: target,
+    todayDone: todayAnswered(),
+    examDate: getExamDate()
+  }
+}
+
+function getSettings() { return read(K.settings, { vibrate: true }) }
+
+function setSettings(s) { write(K.settings, Object.assign(getSettings(), s)) }
+
+module.exports = {
+  K, getExamDate, setExamDate, daysLeft,
+  getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
+  getWrong, addWrong, removeWrong, wrongCount,
+  getHistory, addHistory,
+  getStats, getSettings, setSettings
+}

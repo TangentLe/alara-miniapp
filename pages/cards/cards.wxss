@@ -1,0 +1,248 @@
+/* 复习卡：整页固定高度，卡片区自适应剩余空间 */
+page {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.cards-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 24rpx 32rpx 24rpx;
+  box-sizing: border-box;
+}
+
+/* 3D 舞台 */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  perspective: 2400rpx;
+}
+
+.card-face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--card);
+  border: 1rpx solid var(--line);
+  border-radius: 24rpx;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform .3s ease;
+  will-change: transform;
+}
+
+.front {
+  transform: rotateY(0deg);
+}
+
+.front.turn-back {
+  transform: rotateY(180deg);
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.back.turn-front {
+  transform: rotateY(0deg);
+}
+
+/* 卡片内容区（长题干可滚动） */
+.face-scroll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 76rpx;
+  border-radius: 24rpx 24rpx 0 0;
+}
+
+.face-inner {
+  padding: 30rpx 28rpx 32rpx;
+}
+
+.face-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1rpx solid var(--line);
+  border-radius: 0 0 24rpx 24rpx;
+  background: var(--card);
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+/* 卡片头 */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.head-tags {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.tag-bad {
+  background: var(--bad-weak);
+  color: var(--bad);
+}
+
+.tag-ok {
+  background: var(--ok-weak);
+  color: var(--ok);
+}
+
+.stem {
+  font-size: 34rpx;
+  line-height: 1.7;
+  color: var(--text);
+  word-break: break-word;
+}
+
+/* 配图 */
+.figs {
+  margin-top: 24rpx;
+}
+
+.fig {
+  width: 100%;
+  margin-bottom: 16rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid var(--line);
+  background: var(--card);
+}
+
+.figtip {
+  font-size: 22rpx;
+  text-align: center;
+}
+
+/* 背面 */
+.answer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.answer-left {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.answer-keys {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.back-q {
+  padding-top: 4rpx;
+}
+
+/* 底部切换 */
+.foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 24rpx;
+}
+
+.nav {
+  flex: none;
+  height: 88rpx;
+  min-width: 168rpx;
+  padding: 0 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  border: 1rpx solid var(--line);
+  background: var(--card);
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.nav-hover {
+  background: var(--bg);
+}
+
+.nav-off {
+  opacity: .35;
+}
+
+.counter {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.counter-num {
+  font-size: 28rpx;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+
+.counter-hint {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  line-height: 1.3;
+}
+
+/* 空状态 */
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 80rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  color: var(--text-2);
+}
+
+.empty-sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.empty-actions {
+  flex: none;
+  display: flex;
+  gap: 20rpx;
+}
+
+.empty-actions .btn {
+  flex: 1;
+}
+
+.empty-back {
+  max-width: 220rpx;
+}

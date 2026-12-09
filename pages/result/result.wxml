@@ -1,0 +1,62 @@
+<view class="page">
+  <block wx:if="{{loaded}}">
+    <view class="card score-card">
+      <view class="score-line">
+        <text class="score mono {{pass ? 'score-ok' : 'score-bad'}}">{{score}}</text>
+        <text class="score-max t3 mono">/ {{totalScore}}</text>
+        <text class="verdict {{pass ? 'v-ok' : 'v-bad'}}">{{pass ? '及格' : '不及格'}}</text>
+      </view>
+      <view class="score-date t3">交卷时间 {{date}}</view>
+    </view>
+
+    <view class="card bd-card">
+      <view class="bd-row between">
+        <text class="bd-name">单选题</text>
+        <text class="t2 mono">{{singleRight}} / 40 题</text>
+        <text class="bd-score mono">{{singleScore}} / 80 分</text>
+      </view>
+      <view class="bd-row bd-row-last between">
+        <text class="bd-name">多选题</text>
+        <text class="t2 mono">{{multiRight}} / 10 题</text>
+        <text class="bd-score mono">{{multiScore}} / 40 分</text>
+      </view>
+      <view class="divider"></view>
+      <view class="between">
+        <text class="t2">答对 {{rightCount}} / {{totalCount}} 题</text>
+        <text class="t2">错题 {{wrongCount}} 题</text>
+      </view>
+    </view>
+
+    <view class="actions">
+      <view class="btn btn-ghost" bindtap="toggleWrong">{{wrongBtnText}}</view>
+      <view class="btn btn-primary" bindtap="again">再组一套</view>
+      <view class="btn btn-plain" bindtap="home">返回首页</view>
+    </view>
+
+    <block wx:if="{{showWrong}}">
+      <view class="wrong-title" id="wrongList">错题回看</view>
+      <view class="card review" wx:for="{{wrongs}}" wx:key="qid">
+        <q-card
+          q="{{item.q}}"
+          opts="{{item.opts}}"
+          states="{{item.states}}"
+          disabled="{{true}}"
+        />
+        <view class="divider"></view>
+        <view class="ans between">
+          <text class="t3">我的作答</text>
+          <text class="mono {{item.myEmpty ? 't3' : 'ans-bad'}}">{{item.myText}}</text>
+        </view>
+        <view class="ans between">
+          <text class="t3">正确答案</text>
+          <text class="mono ans-ok">{{item.ansText}}</text>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view class="empty">暂无组卷成绩</view>
+    <view class="btn btn-primary empty-btn" bindtap="again">去组卷</view>
+  </block>
+</view>

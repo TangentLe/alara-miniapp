@@ -1,0 +1,154 @@
+.qcard { padding: 8rpx 0; }
+
+.qhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.qnum { font-size: 24rpx; }
+
+.tags { display: flex; align-items: center; gap: 10rpx; }
+
+/* 标签：行高与高度一致，保证文字在底色里严格垂直居中 */
+.tag {
+  display: inline-block;
+  height: 44rpx;
+  line-height: 44rpx;
+  padding: 0 18rpx;
+  border-radius: 10rpx;
+  font-size: 24rpx;
+  box-sizing: border-box;
+}
+
+.tag-cat {
+  background: #F1F3F7;
+  color: var(--text-2);
+}
+
+.tag-single {
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+/* 多选用橙色强调 */
+.tag-multi {
+  background: #FFF0E0;
+  color: #C4691A;
+  font-weight: 500;
+}
+
+.stem {
+  font-size: 34rpx;
+  line-height: 1.55;
+  color: var(--text);
+  margin-bottom: 20rpx;
+}
+
+.figs { margin-bottom: 24rpx; }
+
+/* 图片限定高度，等比缩放，避免把题目撑出一屏 */
+.figbox {
+  height: 440rpx;
+  max-height: 440rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1rpx solid var(--line);
+  border-radius: 12rpx;
+  overflow: hidden;
+  margin-bottom: 12rpx;
+}
+
+.fig {
+  width: 100%;
+  height: 100%;
+}
+
+.figtip {
+  font-size: 22rpx;
+  margin-top: 8rpx;
+  text-align: center;
+}
+
+.opts { display: flex; flex-direction: column; gap: 16rpx; }
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 104rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid var(--line);
+  background: #fff;
+  transition: background .15s, border-color .15s;
+}
+
+.optkey {
+  flex: none;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #F1F3F7;
+  color: var(--text-2);
+  font-size: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.optbody { flex: 1; min-width: 0; }
+
+.opttext {
+  font-size: 32rpx;
+  line-height: 1.6;
+  color: var(--text);
+  word-break: break-word;
+}
+
+/* 图片按真实比例收缩，只有图片本身触发放大，点选项其他区域是选择 */
+.optimgbox {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 10rpx;
+}
+
+.optimg {
+  border-radius: 8rpx;
+  background: #fff;
+}
+
+.mark { font-size: 32rpx; font-weight: 600; line-height: 1.4; }
+.mark.ok { color: var(--ok); }
+.mark.bad { color: var(--bad); }
+
+/* 状态 */
+.opt-sel {
+  border-color: var(--brand);
+  background: var(--brand-weak);
+}
+.opt-sel .optkey { background: var(--brand); color: #fff; }
+
+.opt-right {
+  border-color: var(--ok);
+  background: var(--ok-weak);
+}
+.opt-right .optkey { background: var(--ok); color: #fff; }
+.opt-right .opttext { color: #0B6B36; }
+
+.opt-wrong {
+  border-color: var(--bad);
+  background: var(--bad-weak);
+}
+.opt-wrong .optkey { background: var(--bad); color: #fff; }
+.opt-wrong .opttext { color: #A8262A; }
+
+.opt-missed {
+  border-color: var(--ok);
+  background: #fff;
+}
+.opt-missed .optkey { background: var(--ok-weak); color: var(--ok); }

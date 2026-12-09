@@ -1,0 +1,126 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8rpx 0 24rpx;
+}
+
+.topbar-main {
+  min-width: 0;
+}
+
+.topbar-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.topbar-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.clear {
+  flex: none;
+  height: 88rpx;
+  margin-left: 24rpx;
+  padding-left: 24rpx;
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  color: var(--bad);
+}
+
+.clear-hover {
+  opacity: .6;
+}
+
+/* 列表 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.witem {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 24rpx;
+}
+
+.witem-hover {
+  background: var(--bg);
+}
+
+.thumb {
+  flex: none;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 12rpx;
+  background: var(--bg);
+  border: 1rpx solid var(--line);
+}
+
+.wbody {
+  flex: 1;
+  min-width: 0;
+}
+
+.whead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.badge {
+  flex: none;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--bad);
+  background: var(--bad-weak);
+}
+
+.stem {
+  margin-top: 12rpx;
+  font-size: 30rpx;
+  line-height: 1.5;
+  color: var(--text);
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.wfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+}
+
+/* 空状态 */
+.empty {
+  padding: 160rpx 0 48rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  color: var(--text-2);
+}
+
+.empty-sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+}

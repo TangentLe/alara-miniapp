@@ -1,0 +1,174 @@
+.paper {
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* 顶部：返回 / 题号 / 细进度条 */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 88rpx;
+  padding: 0 32rpx;
+}
+
+.back {
+  flex: none;
+  width: 64rpx;
+  height: 88rpx;
+  margin-left: -16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  line-height: 1;
+  color: var(--text);
+}
+
+.body { padding: 8rpx 32rpx 220rpx; }
+
+.counter {
+  flex: none;
+  font-size: 26rpx;
+  color: var(--text-2);
+}
+
+.topbar-bar {
+  flex: 1;
+  min-width: 80rpx;
+}
+
+.qcard-wrap { padding-bottom: 28rpx; }
+
+.mtip {
+  margin-top: 24rpx;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+/* 底部操作栏 */
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1rpx solid var(--line);
+}
+
+.bbtn {
+  flex: 1;
+  min-width: 0;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+}
+
+.bbtn:active { opacity: .85; }
+
+.bbtn-plain {
+  background: var(--card);
+  color: var(--text);
+  border: 1rpx solid var(--line);
+}
+
+.bbtn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.bbtn-off { opacity: .35; }
+
+.bbtn-count {
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+/* 答题卡 */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 30;
+  background: var(--text);
+  opacity: .45;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  max-height: 82vh;
+  overflow-y: auto;
+  padding: 32rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-radius: 24rpx 24rpx 0 0;
+}
+
+.sheet-head { margin-bottom: 8rpx; }
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sheet-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin: 24rpx 0 8rpx;
+}
+
+.cell {
+  width: calc((100% - 64rpx) / 5);
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  background: var(--bg);
+  border: 2rpx solid transparent;
+  box-sizing: border-box;
+}
+
+.cell-done {
+  background: var(--brand);
+  color: #fff;
+}
+
+.cell-cur {
+  box-shadow: inset 0 0 0 4rpx var(--text);
+}
+
+.sheet-foot {
+  margin-top: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.sheet-foot .btn-primary { border-radius: 44rpx; }
+.sheet-close { height: 80rpx; }

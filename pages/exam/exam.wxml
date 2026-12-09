@@ -1,0 +1,64 @@
+<view class="page exam-page">
+  <view class="head">
+    <text class="h1">随机组卷</text>
+    <text class="sub t3">按正式卷面随机抽题，交卷后统一判分</text>
+  </view>
+
+  <view class="card">
+    <view class="card-title">卷面构成</view>
+
+    <view class="paper-row between">
+      <view class="row gap8">
+        <text class="row-name">单选题</text>
+        <text class="t3 row-sub">40 题 × 2 分</text>
+      </view>
+      <text class="mono row-score">80 分</text>
+    </view>
+
+    <view class="paper-row between">
+      <view class="row gap8">
+        <text class="row-name">多选题</text>
+        <text class="t3 row-sub">10 题 × 4 分</text>
+      </view>
+      <text class="mono row-score">40 分</text>
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="between">
+      <text class="t2">满分 120 分</text>
+      <text class="pass-line">90 分及格</text>
+    </view>
+  </view>
+
+  <view class="card kcard">
+    <view class="card-title">知识结构</view>
+
+    <view class="krow" wx:for="{{cats}}" wx:key="name">
+      <view class="khead between">
+        <text class="kname">{{item.name}}</text>
+        <text class="t3 mono">{{item.pct}}%</text>
+      </view>
+      <view class="kbar">
+        <progress-bar value="{{item.pct}}" total="{{100}}" />
+      </view>
+    </view>
+
+    <view class="knote t3">图片题在单选、多选中各占 20%（8 + 2 题）</view>
+  </view>
+
+  <view class="card hcard" wx:if="{{recent.length}}">
+    <view class="card-title">最近成绩</view>
+    <view class="his between" wx:for="{{recent}}" wx:key="idx">
+      <text class="his-date t3 mono">{{item.date}}</text>
+      <view class="row gap16">
+        <text class="his-score mono {{item.pass ? 'ok-t' : 'bad-t'}}">{{item.score}}</text>
+        <text class="tag {{item.pass ? 'tag-ok' : 'tag-bad'}}">{{item.pass ? '及格' : '不及格'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer">
+    <view class="btn btn-primary" bindtap="start">开始组卷</view>
+  </view>
+</view>

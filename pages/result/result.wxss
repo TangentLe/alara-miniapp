@@ -1,0 +1,96 @@
+.score-card {
+  padding: 48rpx 32rpx 40rpx;
+  text-align: center;
+}
+
+.score-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+.score {
+  font-size: 120rpx;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.score-ok { color: var(--ok); }
+.score-bad { color: var(--bad); }
+
+.score-max { font-size: 36rpx; }
+
+.verdict {
+  align-self: center;
+  margin-left: 12rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.v-ok {
+  background: var(--ok-weak);
+  color: var(--ok);
+}
+
+.v-bad {
+  background: var(--bad-weak);
+  color: var(--bad);
+}
+
+.score-date {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+}
+
+.bd-card { margin-top: 24rpx; }
+
+.bd-row {
+  min-height: 72rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.bd-row-last { border-bottom: none; }
+
+.bd-name {
+  flex: none;
+  width: 130rpx;
+  font-size: 30rpx;
+  color: var(--text);
+}
+
+.bd-score {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.actions {
+  margin-top: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.actions .btn-primary { border-radius: 44rpx; }
+
+.wrong-title {
+  margin: 40rpx 0 20rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.review { margin-top: 24rpx; }
+
+.ans {
+  min-height: 64rpx;
+  font-size: 28rpx;
+}
+
+.ans-ok { color: var(--ok); font-weight: 600; }
+.ans-bad { color: var(--bad); font-weight: 600; }
+
+.empty-btn { border-radius: 44rpx; }

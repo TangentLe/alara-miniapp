@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/exam/exam",
+    "pages/wrong/wrong",
+    "pages/setup/setup",
+    "pages/quiz/quiz",
+    "pages/paper/paper",
+    "pages/result/result",
+    "pages/wronglist/wronglist",
+    "pages/cards/cards"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "辐射安全题库",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F5F6F8",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#9AA3B0",
+    "selectedColor": "#2B6BE4",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "刷题" },
+      { "pagePath": "pages/exam/exam", "text": "组卷" },
+      { "pagePath": "pages/wrong/wrong", "text": "错题" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,67 @@
+<view class="wrap">
+  <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
+  <view class="navbar" style="padding-top: {{statusBar}}px">
+    <view class="navbar-inner">
+      <view class="nav-back" bindtap="back">‹</view>
+      <view class="nav-mid">
+        <text class="nav-title">{{modeName}}</text>
+      </view>
+      <view class="nav-gap"></view>
+    </view>
+
+    <view class="meta-row">
+      <view class="stat">
+        <text class="stat-ic ok">✓</text>
+        <text class="stat-n mono">{{stat.right}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat-ic bad">✗</text>
+        <text class="stat-n bad mono">{{stat.wrong}}</text>
+      </view>
+
+      <view class="meta-right">
+        <text class="remain">今日剩余<text class="remain-n mono">{{todayRemain}}</text></text>
+        <text class="nav-count mono" wx:if="{{showGlobal}}">{{answered}} / {{total}}</text>
+        <text class="nav-count mono" wx:else>{{idx + 1}} / {{total}}</text>
+      </view>
+    </view>
+
+    <view class="kof">
+      <view class="kof-track"></view>
+      <view class="kof-fill1" style="width: {{barFirst}}%"></view>
+      <view class="kof-fill2" style="width: {{barSecond}}%"></view>
+    </view>
+  </view>
+
+  <!-- 做题区 -->
+  <scroll-view wx:if="{{!finished && q}}" class="body" scroll-y>
+    <view class="body-inner">
+      <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" bind:choose="onChoose" />
+
+      <view wx:if="{{submitted}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
+        <text class="result-title">{{correct ? '回答正确' : '回答错误'}}</text>
+        <text class="result-sub" wx:if="{{!correct}}">正确答案：{{answerText}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 成绩小结 -->
+  <view wx:if="{{finished}}" class="done">
+    <view class="done-card card">
+      <view class="done-title">本轮完成</view>
+      <view class="done-num mono">{{stat.right}}<text class="done-total t3"> / {{total}}</text></view>
+      <view class="t2">正确率 {{rate}}%</view>
+    </view>
+    <view class="btn btn-primary" bindtap="restart">再刷一轮</view>
+    <view class="btn btn-plain" bindtap="goHome">返回首页</view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view wx:if="{{!finished && q}}" class="footer">
+    <view wx:if="{{multi && !submitted}}" class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
+      确认答案{{selected.length ? '（已选 ' + selected.length + '）' : ''}}
+    </view>
+    <view wx:elif="{{submitted && !correct}}" class="btn btn-primary" bindtap="next">下一题</view>
+    <view wx:else class="hint t3">{{multi ? '可多选，选好后点确认' : '点击选项作答'}}</view>
+  </view>
+</view>

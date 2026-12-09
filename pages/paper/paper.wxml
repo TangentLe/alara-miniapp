@@ -1,0 +1,56 @@
+<view class="paper">
+  <view class="topbar" style="padding-top: {{statusBar}}px">
+    <view class="topbar-row" style="padding-right: {{rightPad}}px">
+      <view class="back" bindtap="onBack">‹</view>
+      <text class="counter mono">第 {{idx + 1}} / {{total}} 题</text>
+      <view class="topbar-bar">
+        <progress-bar value="{{idx + 1}}" total="{{total}}" thin="{{true}}" />
+      </view>
+    </view>
+  </view>
+
+  <view class="body">
+    <view class="card qcard-wrap" wx:if="{{q}}">
+      <q-card
+        q="{{q}}"
+        opts="{{opts}}"
+        states="{{states}}"
+        disabled="{{false}}"
+        bindchoose="onChoose"
+      />
+      <view class="mtip t3" wx:if="{{isMulti}}">多选题：全部选对且不选错，才得分</view>
+    </view>
+  </view>
+
+  <view class="bottom">
+    <view class="bbtn bbtn-plain {{isFirst ? 'bbtn-off' : ''}}" bindtap="onPrev">上一题</view>
+    <view class="bbtn bbtn-primary" wx:if="{{!isLast}}" bindtap="onNext">下一题</view>
+    <view class="bbtn bbtn-primary" wx:else bindtap="onSubmit">交卷</view>
+    <view class="bbtn bbtn-plain" bindtap="openSheet">
+      答题卡 <text class="bbtn-count mono">{{answered}}/{{total}}</text>
+    </view>
+  </view>
+
+  <view class="mask" wx:if="{{sheetOpen}}" bindtap="closeSheet"></view>
+  <view class="sheet" wx:if="{{sheetOpen}}">
+    <view class="sheet-head between">
+      <text class="sheet-title">答题卡</text>
+      <text class="t3 mono">已答 {{answered}} / {{total}}</text>
+    </view>
+
+    <view class="sheet-grid">
+      <view
+        wx:for="{{cells}}"
+        wx:key="n"
+        class="cell {{item.done ? 'cell-done' : ''}} {{item.cur ? 'cell-cur' : ''}}"
+        data-n="{{item.n}}"
+        bindtap="goTo"
+      >{{item.n}}</view>
+    </view>
+
+    <view class="sheet-foot">
+      <view class="btn btn-primary" bindtap="onSubmit">交卷</view>
+      <view class="btn btn-plain sheet-close" bindtap="closeSheet">继续答题</view>
+    </view>
+  </view>
+</view>

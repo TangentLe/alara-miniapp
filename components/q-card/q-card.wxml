@@ -1,0 +1,51 @@
+<view class="qcard">
+  <view class="qhead">
+    <view class="tags">
+      <text class="tag tag-cat">{{q.cat}}</text>
+      <text class="tag {{q.type === 'single' ? 'tag-single' : 'tag-multi'}}">{{q.type === 'single' ? '单选' : '多选'}}</text>
+    </view>
+    <text class="qnum t3">第 {{q.num}} 题</text>
+  </view>
+
+  <view class="stem">{{q.stem}}</view>
+
+  <view class="figs" wx:if="{{q.imgs && q.imgs.length}}">
+    <view class="figbox" wx:for="{{q.imgs}}" wx:key="*this">
+      <image
+        class="fig"
+        src="{{item}}"
+        mode="aspectFit"
+        data-src="{{item}}"
+        bindtap="preview"
+      />
+    </view>
+    <view class="figtip t3">点击图片可放大查看</view>
+  </view>
+
+  <view class="opts">
+    <view
+      wx:for="{{opts}}"
+      wx:key="k"
+      class="opt opt-{{states[item.k] || 'normal'}}"
+      data-k="{{item.k}}"
+      bindtap="onTapOption"
+    >
+      <view class="optkey">{{item.k}}</view>
+      <view class="optbody">
+        <view wx:if="{{item.i}}" class="optimgbox">
+          <image
+            class="optimg"
+            src="{{item.i}}"
+            mode="aspectFit"
+            style="height: 180rpx; width: {{item.iw || 560}}rpx;"
+            data-src="{{item.i}}"
+            catchtap="preview"
+          />
+        </view>
+        <text wx:if="{{item.t}}" class="opttext">{{item.t}}</text>
+      </view>
+      <text wx:if="{{states[item.k] === 'right'}}" class="mark ok">✓</text>
+      <text wx:if="{{states[item.k] === 'wrong'}}" class="mark bad">✗</text>
+    </view>
+  </view>
+</view>

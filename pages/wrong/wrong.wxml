@@ -1,0 +1,54 @@
+<view class="page">
+  <view class="hd">
+    <view class="hd-title">错题回顾</view>
+  </view>
+
+  <view class="card stats">
+    <view class="stat">
+      <view class="stat-line">
+        <text class="stat-num mono">{{total}}</text>
+        <text class="stat-unit">道</text>
+      </view>
+      <view class="stat-label t3">总错题</view>
+    </view>
+    <view class="stat-split"></view>
+    <view class="stat">
+      <view class="stat-line">
+        <text class="stat-num mono {{pending ? 'stat-warn' : ''}}">{{pending}}</text>
+        <text class="stat-unit">道</text>
+      </view>
+      <view class="stat-label t3">待复习</view>
+    </view>
+  </view>
+  <view class="stat-note t3">做错 1~2 次的题计为待复习，复习卡会按错误次数排序。</view>
+
+  <block wx:if="{{hasWrong}}">
+    <view class="grid">
+      <view class="card entry" bindtap="goCards" hover-class="entry-hover">
+        <view class="entry-head">
+          <text class="entry-title">复习卡</text>
+          <text class="entry-arrow">→</text>
+        </view>
+        <view class="entry-desc t3">翻转卡片，先回忆再看答案</view>
+      </view>
+      <view class="card entry" bindtap="goList" hover-class="entry-hover">
+        <view class="entry-head">
+          <text class="entry-title">错题列表</text>
+          <text class="entry-arrow">→</text>
+        </view>
+        <view class="entry-desc t3">按错误次数排序，逐题查看</view>
+      </view>
+    </view>
+
+    <view class="btn btn-primary redo" bindtap="goRedo">错题重做</view>
+    <view class="redo-hint t3">只抽错题重新作答</view>
+  </block>
+
+  <block wx:else>
+    <view class="empty">
+      <view class="empty-title">还没有错题</view>
+      <view class="empty-sub t3">刷题或组卷时做错的题会自动收进这里</view>
+    </view>
+    <view class="btn btn-ghost" bindtap="goPractice">去刷题</view>
+  </block>
+</view>

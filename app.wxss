@@ -1,0 +1,110 @@
+/* 全局样式与设计 token（见 docs/Design.md） */
+page {
+  --bg: #F5F6F8;
+  --card: #FFFFFF;
+  --text: #1A1D21;
+  --text-2: #5B6472;
+  --text-3: #9AA3B0;
+  --line: #E6E9EF;
+  --brand: #2B6BE4;
+  --brand-weak: #EAF1FE;
+  --ok: #12A150;
+  --ok-weak: #E7F6EC;
+  --bad: #E5484D;
+  --bad-weak: #FDECEC;
+  --warn: #E8A33D;
+
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 30rpx;
+  line-height: 1.6;
+}
+
+view, text, scroll-view { box-sizing: border-box; }
+
+.page {
+  min-height: 100vh;
+  padding: 32rpx 32rpx 48rpx;
+}
+
+/* 卡片 */
+.card {
+  background: var(--card);
+  border-radius: 24rpx;
+  border: 1rpx solid var(--line);
+  padding: 32rpx;
+}
+
+/* 按钮 */
+.btn {
+  height: 96rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 500;
+  letter-spacing: 1rpx;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: #fff;
+  color: var(--brand);
+  border: 2rpx solid var(--brand);
+}
+
+.btn-plain {
+  background: #fff;
+  color: var(--text);
+  border: 1rpx solid var(--line);
+}
+
+.btn:active { opacity: .85; }
+.btn-disabled { opacity: .4; }
+
+/* 类型标签 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 14rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  line-height: 1;
+  background: var(--brand-weak);
+  color: var(--brand);
+}
+
+.tag-gray {
+  background: #F1F3F7;
+  color: var(--text-2);
+}
+
+/* 文本工具 */
+.t2 { color: var(--text-2); }
+.t3 { color: var(--text-3); }
+.mono { font-variant-numeric: tabular-nums; }
+
+.row { display: flex; align-items: center; }
+.between { display: flex; align-items: center; justify-content: space-between; }
+.gap8 { gap: 8rpx; }
+.gap16 { gap: 16rpx; }
+
+.divider {
+  height: 1rpx;
+  background: var(--line);
+  margin: 24rpx 0;
+}
+
+.empty {
+  padding: 120rpx 0;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 28rpx;
+}

@@ -1,0 +1,59 @@
+.head { margin-bottom: 32rpx; }
+
+.h1 {
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.link { font-size: 26rpx; color: var(--brand); }
+
+.pcard { padding: 32rpx; }
+
+.big {
+  font-size: 44rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bar { margin: 20rpx 0 12rpx; }
+
+/* 今日应刷 */
+.today {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.today-num {
+  font-size: 56rpx;
+  font-weight: 600;
+  color: var(--warn);
+  line-height: 1.1;
+}
+
+.today-label {
+  font-size: 28rpx;
+  color: var(--text-2);
+}
+
+.days { margin-top: 8rpx; font-size: 24rpx; }
+
+.tip {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.tip-title { font-size: 28rpx; font-weight: 500; }
+.tip-sub { font-size: 24rpx; margin-top: 4rpx; }
+.tip-go { font-size: 26rpx; color: var(--brand); flex: none; }
+
+.actions {
+  margin-top: 48rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}

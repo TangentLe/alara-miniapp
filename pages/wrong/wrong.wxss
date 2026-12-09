@@ -1,0 +1,133 @@
+.hd {
+  padding: 8rpx 0 24rpx;
+}
+
+.hd-title {
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* 统计卡 */
+.stats {
+  display: flex;
+  align-items: center;
+  padding: 36rpx 32rpx;
+}
+
+.stat {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.stat-num {
+  font-size: 56rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.stat-warn {
+  color: var(--warn);
+}
+
+.stat-unit {
+  font-size: 24rpx;
+  color: var(--text-3);
+}
+
+.stat-label {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
+}
+
+.stat-split {
+  flex: none;
+  width: 1rpx;
+  height: 72rpx;
+  background: var(--line);
+  margin: 0 32rpx;
+}
+
+.stat-note {
+  margin: 16rpx 8rpx 40rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+/* 入口卡片 */
+.grid {
+  display: flex;
+  gap: 20rpx;
+}
+
+.entry {
+  flex: 1;
+  min-width: 0;
+  min-height: 168rpx;
+  padding: 28rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.entry-hover {
+  background: var(--bg);
+}
+
+.entry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entry-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.entry-arrow {
+  font-size: 30rpx;
+  color: var(--brand);
+}
+
+.entry-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.redo {
+  margin-top: 24rpx;
+}
+
+.redo-hint {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 24rpx;
+}
+
+/* 空状态 */
+.empty {
+  padding: 160rpx 0 48rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  color: var(--text-2);
+}
+
+.empty-sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+}

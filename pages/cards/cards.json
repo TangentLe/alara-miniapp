@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "复习卡",
+  "usingComponents": {
+    "q-card": "/components/q-card/q-card"
+  }
+}

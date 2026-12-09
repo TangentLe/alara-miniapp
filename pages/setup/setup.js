@@ -1,0 +1,51 @@
+const store = require('../../utils/store')
+
+function today() {
+  const d = new Date()
+  const p = n => (n < 10 ? '0' + n : '' + n)
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+Page({
+  data: {
+    date: '',
+    minDate: '',
+    days: null,
+    isFirst: false
+  },
+
+  onLoad() {
+    const d = store.getExamDate() || today()
+    this.setData({
+      date: d,
+      minDate: today(),
+      isFirst: !store.getExamDate()
+    })
+    this.calc(d)
+  },
+
+  calc(d) {
+    const target = new Date(d + 'T00:00:00')
+    const t = new Date()
+    t.setHours(0, 0, 0, 0)
+    this.setData({ days: Math.ceil((target.getTime() - t.getTime()) / 86400000) })
+  },
+
+  onDateChange(e) {
+    const d = e.detail.value
+    this.setData({ date: d })
+    this.calc(d)
+  },
+
+  save() {
+    store.setExamDate(this.data.date)
+    wx.showToast({ title: '已保存', icon: 'success' })
+    setTimeout(() => {
+      if (getCurrentPages().length > 1) {
+        wx.navigateBack()
+      } else {
+        wx.switchTab({ url: '/pages/index/index' })
+      }
+    }, 350)
+  }
+})
