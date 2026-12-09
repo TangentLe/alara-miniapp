@@ -32,6 +32,7 @@ Page({
     finished: false,
     rate: 0,
     statusBar: 20,
+    bodyH: 0,
     stat: { right: 0, wrong: 0 },
     answered: 0,
     todayRemain: 0,
@@ -75,6 +76,17 @@ Page({
       }
       this.load(idx)
     })
+  },
+
+  onReady() {
+    this.measure()
+  },
+
+  /** 量出做题区高度：题目固定顶部，选项在这块区域里垂直居中 */
+  measure() {
+    wx.createSelectorQuery().in(this).select('.body').boundingClientRect(rect => {
+      if (rect && rect.height) this.setData({ bodyH: Math.round(rect.height) })
+    }).exec()
   },
 
   /** 今日应刷/已刷 -> 进度条 */

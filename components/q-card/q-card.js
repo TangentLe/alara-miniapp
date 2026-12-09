@@ -4,7 +4,9 @@ Component({
     opts: { type: Array, value: [] },
     // 选项状态映射 { A: 'normal'|'sel'|'right'|'wrong'|'missed' }
     states: { type: Object, value: {} },
-    disabled: { type: Boolean, value: false }
+    disabled: { type: Boolean, value: false },
+    // 可用高度(px)：题目固定顶部，选项在剩余空间里垂直居中；0 表示不限制
+    avail: { type: Number, value: 0 }
   },
 
   methods: {
