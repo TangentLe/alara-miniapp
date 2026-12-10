@@ -33,6 +33,8 @@ Page({
     rate: 0,
     statusBar: 20,
     bodyH: 0,
+    scrollTop: 0,
+    footerH: 74,
     stat: { right: 0, wrong: 0 },
     answered: 0,
     todayRemain: 0,
@@ -82,11 +84,22 @@ Page({
     this.measure()
   },
 
-  /** 量出做题区高度：题目固定顶部，选项在这块区域里垂直居中 */
+  /** 量出可用高度：内容区高度 - 悬浮操作条高度 */
   measure() {
-    wx.createSelectorQuery().in(this).select('.body').boundingClientRect(rect => {
-      if (rect && rect.height) this.setData({ bodyH: Math.round(rect.height) })
-    }).exec()
+    const q = wx.createSelectorQuery().in(this)
+    q.select('.body').boundingClientRect()
+    q.select('.footer').boundingClientRect()
+    q.exec(res => {
+      const body = res[0]
+      const foot = res[1]
+      if (!body || !body.height) return
+      const fh = foot && foot.height ? Math.round(foot.height) : 74
+      const topPad = 24   // .body-inner 上内边距（28rpx≈24px）
+      this.setData({
+        footerH: fh,
+        bodyH: Math.max(0, Math.round(body.height - fh - topPad))
+      })
+    })
   },
 
   /** 今日应刷/已刷 -> 进度条 */
@@ -131,6 +144,7 @@ Page({
       idx,
       q,
       opts,
+      scrollTop: 0,   // 换题回到顶部
       states: {},
       selected: [],
       submitted: false,

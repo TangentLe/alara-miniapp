@@ -77,14 +77,13 @@
   text-align: center;
 }
 
-/* 选项整块在题目下方的剩余空间里垂直居中，整体略微上移 */
+/* 选项整块贴在做题区最下方 */
 .opts {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 16rpx;
-  padding-bottom: 64rpx;
 }
 
 .opt {

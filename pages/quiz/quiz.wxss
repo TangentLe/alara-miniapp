@@ -147,16 +147,29 @@
 .result-bad .result-title { color: var(--bad); }
 .result-sub { font-size: 26rpx; color: var(--text-2); }
 
+/* 悬浮在内容之上，固定屏幕底部 */
 .footer {
-  padding: 20rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  min-height: 148rpx;
+  display: flex;
+  align-items: center;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
   background: #fff;
   border-top: 1rpx solid var(--line);
+  box-shadow: 0 -6rpx 20rpx rgba(26, 29, 33, 0.06);
 }
 
+.footer .btn { flex: 1; }
+
 .hint {
+  flex: 1;
   text-align: center;
   font-size: 26rpx;
-  padding: 26rpx 0;
 }
 
 .done {

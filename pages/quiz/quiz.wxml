@@ -34,8 +34,8 @@
   </view>
 
   <!-- 做题区 -->
-  <scroll-view wx:if="{{!finished && q}}" class="body" scroll-y>
-    <view class="body-inner">
+  <scroll-view wx:if="{{!finished && q}}" class="body" scroll-y scroll-top="{{scrollTop}}">
+    <view class="body-inner" style="padding-bottom: calc({{footerH}}px + env(safe-area-inset-bottom) + 16px);">
       <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" />
 
       <view wx:if="{{submitted}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
