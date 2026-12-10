@@ -33,6 +33,6 @@ Page({
   },
 
   start() {
-    wx.navigateTo({ url: '/pages/paper/paper' })
+    wx.navigateTo({ url: '/pkg/pages/paper/paper' })
   }
 })

@@ -32,15 +32,15 @@ Page({
   },
 
   goCards() {
-    wx.navigateTo({ url: '/pages/cards/cards' })
+    wx.navigateTo({ url: '/pkg/pages/cards/cards' })
   },
 
   goList() {
-    wx.navigateTo({ url: '/pages/wronglist/wronglist' })
+    wx.navigateTo({ url: '/pkg/pages/wronglist/wronglist' })
   },
 
   goRedo() {
-    wx.navigateTo({ url: '/pages/quiz/quiz?mode=wrong' })
+    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=wrong' })
   },
 
   goPractice() {

@@ -3,12 +3,7 @@
     "pages/index/index",
     "pages/exam/exam",
     "pages/wrong/wrong",
-    "pages/setup/setup",
-    "pages/quiz/quiz",
-    "pages/paper/paper",
-    "pages/result/result",
-    "pages/wronglist/wronglist",
-    "pages/cards/cards"
+    "pages/setup/setup"
   ],
   "window": {
     "navigationBarBackgroundColor": "#FFFFFF",
@@ -23,12 +18,33 @@
     "backgroundColor": "#FFFFFF",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/index/index", "text": "刷题" },
-      { "pagePath": "pages/exam/exam", "text": "组卷" },
-      { "pagePath": "pages/wrong/wrong", "text": "错题" }
+      {
+        "pagePath": "pages/index/index",
+        "text": "刷题"
+      },
+      {
+        "pagePath": "pages/exam/exam",
+        "text": "组卷"
+      },
+      {
+        "pagePath": "pages/wrong/wrong",
+        "text": "错题"
+      }
     ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
-  "lazyCodeLoading": "requiredComponents"
+  "lazyCodeLoading": "requiredComponents",
+  "subPackages": [
+    {
+      "root": "pkg",
+      "pages": [
+        "pages/quiz/quiz",
+        "pages/paper/paper",
+        "pages/result/result",
+        "pages/wronglist/wronglist",
+        "pages/cards/cards"
+      ]
+    }
+  ]
 }

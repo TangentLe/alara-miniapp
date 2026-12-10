@@ -46,16 +46,31 @@ cd <本地工具链>
 
 `assemble.py` 会校验：题量、答案字母是否都在选项里、单选是否只有一个答案，任何一条不合格都会打印出来（当前为 0 个问题）。
 
-## 体积
+## 分包结构
 
-| 部分 | 大小 |
-|---|---|
-| `assets/images`（195 张） | 1.35 MB |
-| `data/questions.js` | 0.31 MB |
-| 代码（pages/components/utils） | 0.07 MB |
-| **合计（打包）** | **1.73 MB / 上限 2.00 MB** |
+主包只放入口与不依赖图片的页面，**所有配图 + 用到图片的页面都在分包 `pkg`**：
+
+```
+主包                     分包 pkg（≤2MB）
+├─ app.*                 ├─ pages/quiz       刷题做题
+├─ pages/index  刷题      ├─ pages/paper      组卷答题
+├─ pages/exam   组卷      ├─ pages/result     组卷成绩
+├─ pages/wrong  错题      ├─ pages/wronglist  错题列表
+├─ pages/setup  设置      ├─ pages/cards      复习卡
+├─ components/           └─ assets/images     全部配图
+├─ data/
+└─ utils/
+```
+
+> 微信限制：**主包不能引用分包里的图片**，所以用图的页面必须和图片放在同一个分包里。
+
+| 部分 | 大小 | 上限 |
+|---|---|---|
+| 主包 | 0.35 MB | 2.00 MB |
+| 分包 pkg | 1.71 MB | 2.00 MB |
+| 合计 | 2.06 MB | 20 MB |
 
 - `docs/` 与 `README.md` 已在 `project.config.json` 的 `packOptions.ignore` 中排除，不打进包。
-- 图片按用途压缩：示意图 400px/质量48，照片 300px/质量42，并做过内容去重（同一张图只存一份）。
+- 图片在 2MB 分包上限内取最高画质：示意图 460px/质量54、照片 360px/质量46；PDF 原始渲染图共约 19MB，无法放进分包。
+- 图片做过内容去重（同一张图只存一份），并去掉不需要配图的题目。
 - 图片在小图上看不清时，点击图片可全屏缩放（`wx.previewImage`）。
-- **余量只有约 0.27MB**，后续大量加题或加图需要重新评估。

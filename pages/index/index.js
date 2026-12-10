@@ -21,10 +21,10 @@ Page({
   },
 
   startOrder() {
-    wx.navigateTo({ url: '/pages/quiz/quiz?mode=order' })
+    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=order' })
   },
 
   startRandom() {
-    wx.navigateTo({ url: '/pages/quiz/quiz?mode=random' })
+    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=random' })
   }
 })
