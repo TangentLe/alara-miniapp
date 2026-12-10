@@ -34,8 +34,8 @@
   </view>
 
   <!-- 做题区 -->
-  <scroll-view wx:if="{{!finished && q}}" class="body" scroll-y scroll-top="{{scrollTop}}">
-    <view class="body-inner" style="padding-bottom: calc({{footerH}}px + env(safe-area-inset-bottom) + 16px);">
+  <scroll-view wx:if="{{!finished && q}}" class="body" style="height: {{bodyPx}}px;" scroll-y scroll-top="{{scrollTop}}">
+    <view class="body-inner">
       <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" />
 
       <view wx:if="{{submitted}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
@@ -58,8 +58,11 @@
 
   <!-- 底部操作 -->
   <view wx:if="{{!finished && q}}" class="footer">
-    <view wx:if="{{multi && !submitted}}" class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
-      确认答案{{selected.length ? '（已选 ' + selected.length + '）' : ''}}
+    <view wx:if="{{multi && !submitted}}" class="btn-row">
+      <view class="btn btn-plain btn-all" bindtap="onSelectAll">全选</view>
+      <view class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
+        确认答案{{selected.length ? '（已选 ' + selected.length + '）' : ''}}
+      </view>
     </view>
     <view wx:elif="{{submitted && !correct}}" class="btn btn-primary" bindtap="next">下一题</view>
     <view wx:else class="hint t3">{{multi ? '可多选，选好后点确认' : '点击选项作答'}}</view>

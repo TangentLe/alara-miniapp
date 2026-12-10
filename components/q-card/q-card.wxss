@@ -79,7 +79,7 @@
 
 /* 选项整块贴在做题区最下方 */
 .opts {
-  flex: 1;
+  flex: 1 0 auto;   /* 可以撑高，但不会被压扁，保证内容超高时可滚动 */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;

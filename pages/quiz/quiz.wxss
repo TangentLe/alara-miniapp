@@ -119,10 +119,9 @@
 }
 
 /* ── 内容 ─────────────────────────────── */
-/* 题目固定在上方，不随选项高度居中 */
+/* 高度由 JS 按「窗口高度 - 顶栏 - 悬浮操作条」算出，保证能滚动 */
 .body {
-  flex: 1;
-  height: 100%;
+  flex: none;
 }
 
 .body-inner {
@@ -165,6 +164,18 @@
 }
 
 .footer .btn { flex: 1; }
+
+/* 多选题：左「全选」右「确认答案」 */
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  width: 100%;
+}
+
+.btn-all {
+  flex: 0 0 200rpx;
+}
 
 .hint {
   flex: 1;

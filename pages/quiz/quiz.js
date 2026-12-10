@@ -33,6 +33,7 @@ Page({
     rate: 0,
     statusBar: 20,
     bodyH: 0,
+    bodyPx: 0,
     scrollTop: 0,
     footerH: 74,
     stat: { right: 0, wrong: 0 },
@@ -84,20 +85,22 @@ Page({
     this.measure()
   },
 
-  /** 量出可用高度：内容区高度 - 悬浮操作条高度 */
+  /** 算出做题区高度：窗口高度 - 顶栏高度 - 悬浮操作条高度 */
   measure() {
+    const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
     const q = wx.createSelectorQuery().in(this)
-    q.select('.body').boundingClientRect()
+    q.select('.navbar').boundingClientRect()
     q.select('.footer').boundingClientRect()
     q.exec(res => {
-      const body = res[0]
+      const nav = res[0]
       const foot = res[1]
-      if (!body || !body.height) return
-      const fh = foot && foot.height ? Math.round(foot.height) : 74
-      const topPad = 24   // .body-inner 上内边距（28rpx≈24px）
+      if (!nav || !nav.height) return
+      const fh = foot && foot.height ? Math.round(foot.height) : 79
+      const bodyPx = Math.max(120, Math.round(win.windowHeight - nav.height - fh))
       this.setData({
         footerH: fh,
-        bodyH: Math.max(0, Math.round(body.height - fh - topPad))
+        bodyPx: bodyPx,
+        bodyH: Math.max(0, bodyPx - 48)
       })
     })
   },
@@ -171,6 +174,16 @@ Page({
     const states = {}
     next.forEach(x => { states[x] = 'sel' })
     this.setData({ selected: next, states })
+  },
+
+  /** 多选题：一键全选 */
+  onSelectAll() {
+    const { submitted, multi, opts } = this.data
+    if (submitted || !multi) return
+    const all = opts.map(o => o.k)
+    const states = {}
+    all.forEach(k => { states[k] = 'sel' })
+    this.setData({ selected: all, states })
   },
 
   onConfirm() {
