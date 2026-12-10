@@ -28,8 +28,11 @@
 
     <view class="kof">
       <view class="kof-track"></view>
-      <view wx:if="{{barBaseColor}}" class="kof-fill" style="width: 100%; background: {{barBaseColor}};"></view>
+      <view wx:if="{{barBaseColor}}" class="kof-fill" style="width: {{barBaseW}}%; background: {{barBaseColor}};"></view>
       <view wx:if="{{barTopColor}}" class="kof-fill" style="width: {{barTopW}}%; background: {{barTopColor}};"></view>
+      <view wx:if="{{barTail.length}}" class="kof-tail" style="width: {{barShrink}}%;">
+        <view wx:for="{{barTail}}" wx:key="index" class="kof-arc" style="border-right-color: {{item.color}};"></view>
+      </view>
     </view>
   </view>
 
