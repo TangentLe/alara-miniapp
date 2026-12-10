@@ -2,15 +2,34 @@ const store = require('../../utils/store')
 const bank = require('../../utils/bank')
 const sh = require('../../utils/shuffle')
 
-/** 今日任务进度条：超过 100% 后第二层从左侧叠一层新颜色（拳皇血条） */
+/** 今日任务进度条：每满 100% 换一种颜色（拳皇血条），10 种色阶循环 */
+const BAR_COLORS = [
+  '#2B6BE4', // 蓝
+  '#E8A33D', // 橙
+  '#12A150', // 绿
+  '#E5484D', // 红
+  '#7B61FF', // 紫
+  '#00A3B5', // 青
+  '#D4A017', // 金
+  '#D6409F', // 洋红
+  '#0E7C86', // 深青
+  '#3B4A6B'  // 藏蓝
+]
+const BAR_TIERS = BAR_COLORS.length
+
 function calcBar(done, target) {
   const t = Math.max(target || 0, 1)
-  const ratio = done / t
-  const first = Math.min(ratio, 1)
-  const second = Math.min(Math.max(ratio - 1, 0), 1)
+  const ratio = Math.max(done, 0) / t
+  if (ratio <= 0) return { barBaseColor: '', barTopColor: '', barTopW: 0 }
+
+  // 第几阶（0 起）：0~100% 为第 0 阶，100~200% 为第 1 阶……
+  const tier = Math.max(0, Math.ceil(ratio - 1e-9) - 1)
+  const frac = Math.min(Math.max(ratio - tier, 0), 1)
+  const ci = tier % BAR_TIERS
   return {
-    barFirst: Math.round(first * 1000) / 10,
-    barSecond: Math.round(second * 1000) / 10
+    barBaseColor: tier > 0 ? BAR_COLORS[(tier - 1) % BAR_TIERS] : '',
+    barTopColor: BAR_COLORS[ci],
+    barTopW: Math.round(frac * 1000) / 10
   }
 }
 
@@ -43,8 +62,9 @@ Page({
     // 今日任务进度
     todayDone: 0,
     todayTarget: 0,
-    barFirst: 0,
-    barSecond: 0
+    barBaseColor: '',
+    barTopColor: '',
+    barTopW: 0
   },
 
   onLoad(query) {
@@ -114,8 +134,9 @@ Page({
       todayDone: s.todayDone,
       todayTarget: s.todayTarget,
       todayRemain: Math.max(s.todayTarget - s.todayDone, 0),
-      barFirst: bar.barFirst,
-      barSecond: bar.barSecond
+      barBaseColor: bar.barBaseColor,
+      barTopColor: bar.barTopColor,
+      barTopW: bar.barTopW
     })
   },
 

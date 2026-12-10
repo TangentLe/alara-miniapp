@@ -28,8 +28,8 @@
 
     <view class="kof">
       <view class="kof-track"></view>
-      <view class="kof-fill1" style="width: {{barFirst}}%"></view>
-      <view class="kof-fill2" style="width: {{barSecond}}%"></view>
+      <view wx:if="{{barBaseColor}}" class="kof-fill" style="width: 100%; background: {{barBaseColor}};"></view>
+      <view wx:if="{{barTopColor}}" class="kof-fill" style="width: {{barTopW}}%; background: {{barTopColor}};"></view>
     </view>
   </view>
 

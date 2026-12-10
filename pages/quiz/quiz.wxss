@@ -104,18 +104,10 @@
   background: var(--line);
 }
 
-.kof-fill1 {
+.kof-fill {
   position: absolute;
   left: 0; top: 0; bottom: 0;
-  background: var(--brand);
-  transition: width .35s ease;
-}
-
-.kof-fill2 {
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  background: var(--warn);
-  transition: width .35s ease;
+  transition: width .35s ease, background-color .35s ease;
 }
 
 /* ── 内容 ─────────────────────────────── */
