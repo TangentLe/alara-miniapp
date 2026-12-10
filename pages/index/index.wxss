@@ -37,6 +37,18 @@
   color: var(--text-2);
 }
 
+.today-done {
+  font-size: 38rpx;
+  font-weight: 600;
+  color: var(--ok);
+  line-height: 1.2;
+}
+
+.today-extra {
+  font-size: 26rpx;
+  margin-left: 12rpx;
+}
+
 .days { margin-top: 8rpx; font-size: 24rpx; }
 
 .tip {

@@ -25,8 +25,14 @@
     <view class="divider"></view>
 
     <view class="today">
-      <text class="today-num mono">{{stats.todayTarget}}</text>
-      <text class="today-label">题 · 今日应刷</text>
+      <block wx:if="{{stats.todayTarget > 0 && stats.todayDone >= stats.todayTarget}}">
+        <text class="today-done">✓ 今日任务已完成</text>
+        <text class="today-extra t3" wx:if="{{stats.todayDone > stats.todayTarget}}">已多刷 {{stats.todayDone - stats.todayTarget}} 题</text>
+      </block>
+      <block wx:else>
+        <text class="today-num mono">{{stats.todayTarget}}</text>
+        <text class="today-label">题 · 今日应刷</text>
+      </block>
     </view>
 
     <view class="days t3" wx:if="{{stats.daysLeft !== null}}">
