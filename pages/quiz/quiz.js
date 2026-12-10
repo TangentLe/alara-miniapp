@@ -32,7 +32,9 @@ function calcBar(done, target) {
 
   // 从第 3 阶（210% 起）开始出现右侧内缩堆叠；最多 6 层，总内缩不超过 10%
   const n = tier >= 2 ? Math.min(tier, 6) : 0
-  const step = n > 1 ? Math.min(2, 10 / (n - 1)) : 0
+  // 每层内缩，且纯色进度条再比最窄那层少一档，
+  // 保证上一层的右端始终露出来、不会被当前进度完全盖住
+  const step = n > 0 ? Math.min(2, 10 / n) : 0
   const layers = []
   for (let k = 0; k < n; k++) {
     layers.push({
@@ -40,7 +42,7 @@ function calcBar(done, target) {
       c: BAR_COLORS[(tier - n + k + BAR_TIERS * 2) % BAR_TIERS]
     })
   }
-  const inner = n ? 100 - (n - 1) * step : 100
+  const inner = n ? 100 - n * step : 100
 
   return {
     barLayers: layers,
