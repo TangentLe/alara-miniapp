@@ -1,3 +1,5 @@
+const previewUtil = require('../../utils/preview.js')
+
 Component({
   properties: {
     q: { type: Object, value: null },
@@ -22,7 +24,7 @@ Component({
       const urls = []
       if (this.data.q && this.data.q.imgs) urls.push(...this.data.q.imgs)
       this.data.opts.forEach(o => { if (o.i) urls.push(o.i) })
-      wx.previewImage({ current: src, urls: urls.length ? urls : [src] })
+      previewUtil.preview(src, urls)
     }
   }
 })

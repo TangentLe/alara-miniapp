@@ -73,4 +73,6 @@ cd <本地工具链>
 - `docs/` 与 `README.md` 已在 `project.config.json` 的 `packOptions.ignore` 中排除，不打进包。
 - 图片在 2MB 分包上限内取最高画质：示意图 460px/质量54、照片 360px/质量46；PDF 原始渲染图共约 19MB，无法放进分包。
 - 图片做过内容去重（同一张图只存一份），并去掉不需要配图的题目。
-- 图片在小图上看不清时，点击图片可全屏缩放（`wx.previewImage`）。
+- 图片在小图上看不清时，点击图片可全屏缩放。注意 `wx.previewImage` **不能直接显示代码包内路径**，
+  所以 `utils/preview.js` 会先用 `getFileSystemManager().readFile` 读成 base64、写入用户目录临时文件，
+  再用临时路径调 `previewImage`（带缓存，同一张图只转一次）。
