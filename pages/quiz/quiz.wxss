@@ -104,6 +104,29 @@
   background: var(--line);
 }
 
+/* 右侧刻度：占进度条右侧 10%，每格代表完成一整轮 */
+.kof-ticks {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 10%;
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+  padding: 0 3rpx;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.kof-tick {
+  flex: 1;
+  height: 6rpx;
+  border-radius: 2rpx;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background-color .3s ease;
+}
+
 .kof-fill {
   position: absolute;
   left: 0; top: 0; bottom: 0;

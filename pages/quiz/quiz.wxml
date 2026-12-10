@@ -30,6 +30,14 @@
       <view class="kof-track"></view>
       <view wx:if="{{barBaseColor}}" class="kof-fill" style="width: 100%; background: {{barBaseColor}};"></view>
       <view wx:if="{{barTopColor}}" class="kof-fill" style="width: {{barTopW}}%; background: {{barTopColor}};"></view>
+      <view class="kof-ticks">
+        <view
+          wx:for="{{ticks}}"
+          wx:key="index"
+          class="kof-tick {{item.on ? 'on' : ''}}"
+          style="{{item.on ? 'background:' + item.color : ''}}"
+        ></view>
+      </view>
     </view>
   </view>
 
