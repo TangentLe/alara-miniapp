@@ -262,7 +262,7 @@ Page({
       wrong: this.data.stat.wrong + (ok ? 0 : 1)
     }
 
-    // 记入回顾栈（供左滑回看）
+    // 记入回顾栈（供右滑回看）
     const snapshot = {
       idx: this.data.idx, q: q, opts: opts,
       states: states, selected: selected, correct: ok,
@@ -295,8 +295,8 @@ Page({
     const dx = t.clientX - this._sx
     const dy = t.clientY - this._sy
     this._sx = null
-    // 向左滑：返回上一题（要求横向位移明显大于纵向，避免和竖向滚动冲突）
-    if (dx < -70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
+    // 向右滑：返回上一题（要求横向位移明显大于纵向，避免和竖向滚动冲突）
+    if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
   },
 
   /** 回看上一道做过的题 */

@@ -45,7 +45,7 @@
 
       <view wx:if="{{reviewing && submitted}}" class="result result-review">
       <text class="result-title">回看</text>
-      <text class="result-sub">已作答 · 左滑继续往前</text>
+      <text class="result-sub">已作答 · 右滑继续往前</text>
     </view>
 
     <view wx:if="{{submitted && !reviewing}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
