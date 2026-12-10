@@ -23,29 +23,29 @@ function calcBar(done, target) {
   const t = Math.max(target || 0, 1)
   const ratio = Math.max(done, 0) / t
   if (ratio <= 0) {
-    return { barBaseColor: '', barTopColor: '', barTopW: 0, barShrink: 0, barTail: [] }
+    return { barLayers: [], barTopColor: '', barTopW: 0 }
   }
 
   // 第几阶（0 起）：0~100% 为第 0 阶，100~200% 为第 1 阶……
   const tier = Math.max(0, Math.ceil(ratio - 1e-9) - 1)
   const frac = Math.min(Math.max(ratio - tier, 0), 1)
 
-  // 从第 3 阶（210% 起）开始出现尾部堆叠，最多 5 层
-  const n = tier >= 2 ? Math.min(tier - 1, TAIL_MAX) : 0
-  const shrink = n * TAIL_STEP
-  const tail = []
-  for (let i = 0; i < n; i++) {
-    tail.push({ color: BAR_COLORS[(tier - n + i + BAR_TIERS * 2) % BAR_TIERS] })
+  // 从第 3 阶（210% 起）开始出现右侧内缩堆叠；最多 6 层，总内缩不超过 10%
+  const n = tier >= 2 ? Math.min(tier, 6) : 0
+  const step = n > 1 ? Math.min(2, 10 / (n - 1)) : 0
+  const layers = []
+  for (let k = 0; k < n; k++) {
+    layers.push({
+      w: Math.round((100 - k * step) * 10) / 10,
+      c: BAR_COLORS[(tier - n + k + BAR_TIERS * 2) % BAR_TIERS]
+    })
   }
+  const inner = n ? 100 - (n - 1) * step : 100
 
-  const rest = 100 - shrink
   return {
-    barBaseColor: tier > 0 ? BAR_COLORS[(tier - 1) % BAR_TIERS] : '',
+    barLayers: layers,
     barTopColor: BAR_COLORS[tier % BAR_TIERS],
-    barTopW: Math.round(frac * rest * 10) / 10,
-    barBaseW: rest,
-    barShrink: shrink,
-    barTail: tail
+    barTopW: Math.round(frac * inner * 10) / 10
   }
 }
 
@@ -78,12 +78,9 @@ Page({
     // 今日任务进度
     todayDone: 0,
     todayTarget: 0,
-    barBaseColor: '',
+    barLayers: [],
     barTopColor: '',
-    barTopW: 0,
-    barBaseW: 100,
-    barShrink: 0,
-    barTail: []
+    barTopW: 0
   },
 
   onLoad(query) {
@@ -153,12 +150,9 @@ Page({
       todayDone: s.todayDone,
       todayTarget: s.todayTarget,
       todayRemain: Math.max(s.todayTarget - s.todayDone, 0),
-      barBaseColor: bar.barBaseColor,
+      barLayers: bar.barLayers || [],
       barTopColor: bar.barTopColor,
-      barTopW: bar.barTopW,
-      barBaseW: bar.barBaseW || 100,
-      barShrink: bar.barShrink || 0,
-      barTail: bar.barTail || []
+      barTopW: bar.barTopW
     })
   },
 

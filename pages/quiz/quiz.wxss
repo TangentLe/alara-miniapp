@@ -107,30 +107,8 @@
 .kof-fill {
   position: absolute;
   left: 0; top: 0; bottom: 0;
-  border-radius: 999rpx 0 0 999rpx;
+  border-radius: 0 999rpx 999rpx 0;
   transition: width .35s ease, background-color .35s ease;
-}
-
-/* 尾部堆叠：一层一个「)」弧线 */
-.kof-tail {
-  position: absolute;
-  right: 0; top: 0; bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  overflow: hidden;
-}
-
-.kof-arc {
-  flex: 1;
-  height: 100%;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 5rpx solid transparent;
-  border-left-color: transparent;
-  border-top-color: transparent;
-  border-bottom-color: transparent;
-  margin-left: -3rpx;
 }
 
 /* ── 内容 ─────────────────────────────── */
