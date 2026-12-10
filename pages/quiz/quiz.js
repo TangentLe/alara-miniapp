@@ -20,28 +20,16 @@ const BAR_TIERS = BAR_COLORS.length
 function calcBar(done, target) {
   const t = Math.max(target || 0, 1)
   const ratio = Math.max(done, 0) / t
-  if (ratio <= 0) {
-    const empty = []
-    for (let i = 0; i < BAR_TIERS; i++) empty.push({ on: false, color: BAR_COLORS[i] })
-    return { barBaseColor: '', barTopColor: '', barTopW: 0, ticks: empty }
-  }
+  if (ratio <= 0) return { barBaseColor: '', barTopColor: '', barTopW: 0 }
 
   // 第几阶（0 起）：0~100% 为第 0 阶，100~200% 为第 1 阶……
   const tier = Math.max(0, Math.ceil(ratio - 1e-9) - 1)
   const frac = Math.min(Math.max(ratio - tier, 0), 1)
   const ci = tier % BAR_TIERS
-  // 右侧刻度：每完成一整轮点亮一格，最多 10 格，颜色按阶循环
-  const done_tiers = Math.min(Math.floor(ratio + 1e-9), BAR_TIERS)
-  const ticks = []
-  for (let i = 0; i < BAR_TIERS; i++) {
-    ticks.push({ on: i < done_tiers, color: BAR_COLORS[(i + tier - done_tiers + BAR_TIERS * 2) % BAR_TIERS] })
-  }
-
   return {
     barBaseColor: tier > 0 ? BAR_COLORS[(tier - 1) % BAR_TIERS] : '',
     barTopColor: BAR_COLORS[ci],
-    barTopW: Math.round(frac * 1000) / 10,
-    ticks: ticks
+    barTopW: Math.round(frac * 1000) / 10
   }
 }
 
@@ -76,8 +64,7 @@ Page({
     todayTarget: 0,
     barBaseColor: '',
     barTopColor: '',
-    barTopW: 0,
-    ticks: []
+    barTopW: 0
   },
 
   onLoad(query) {
@@ -149,8 +136,7 @@ Page({
       todayRemain: Math.max(s.todayTarget - s.todayDone, 0),
       barBaseColor: bar.barBaseColor,
       barTopColor: bar.barTopColor,
-      barTopW: bar.barTopW,
-      ticks: bar.ticks
+      barTopW: bar.barTopW
     })
   },
 
