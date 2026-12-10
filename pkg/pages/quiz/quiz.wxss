@@ -132,6 +132,8 @@
 }
 
 .result-ok { background: var(--ok-weak); }
+.result-review { background: #F1F3F7; }
+.result-review .result-title { color: var(--text-2); }
 .result-bad { background: var(--bad-weak); }
 
 .result-title { font-size: 28rpx; font-weight: 500; }

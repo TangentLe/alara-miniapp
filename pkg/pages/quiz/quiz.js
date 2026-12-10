@@ -80,6 +80,10 @@ Page({
     // 今日任务进度
     todayDone: 0,
     todayTarget: 0,
+    history: [],
+    viewPos: 0,
+    reviewing: false,
+    liveIdx: 0,
     barLayers: [],
     barTopColor: '',
     barTopW: 0
@@ -184,6 +188,7 @@ Page({
     const opts = sh.makeOptions(q)
     this.setData({
       idx,
+      liveIdx: idx,
       q,
       opts,
       scrollTop: 0,   // 换题回到顶部
@@ -257,12 +262,77 @@ Page({
       wrong: this.data.stat.wrong + (ok ? 0 : 1)
     }
 
-    this.setData({ states, answerText, submitted: true, correct: ok, selected, stat })
+    // 记入回顾栈（供左滑回看）
+    const snapshot = {
+      idx: this.data.idx, q: q, opts: opts,
+      states: states, selected: selected, correct: ok,
+      answerText: answerText, submitted: true
+    }
+    const history = (this.data.history || []).slice(0, this.data.viewPos)
+    history.push(snapshot)
+
+    this.setData({
+      states, answerText, submitted: true, correct: ok, selected, stat,
+      history: history, viewPos: history.length, reviewing: false
+    })
     this.refreshToday()
 
     if (ok) {
       setTimeout(() => this.next(), 260)
     }
+  },
+
+  onTouchStart(e) {
+    const t = e.touches && e.touches[0]
+    if (!t) return
+    this._sx = t.clientX
+    this._sy = t.clientY
+  },
+
+  onTouchEnd(e) {
+    const t = e.changedTouches && e.changedTouches[0]
+    if (!t || this._sx == null) return
+    const dx = t.clientX - this._sx
+    const dy = t.clientY - this._sy
+    this._sx = null
+    // 向左滑：返回上一题（要求横向位移明显大于纵向，避免和竖向滚动冲突）
+    if (dx < -70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
+  },
+
+  /** 回看上一道做过的题 */
+  prevQuestion() {
+    if (this.data.mode === 'wrong') return
+    const pos = this.data.viewPos
+    if (pos <= 0) {
+      wx.showToast({ title: '已经是第一题了', icon: 'none' })
+      return
+    }
+    this.showSnapshot(pos - 1)
+  },
+
+  showSnapshot(pos) {
+    const h = this.data.history[pos]
+    if (!h) return
+    this.setData({
+      viewPos: pos,
+      reviewing: true,
+      idx: h.idx,
+      q: h.q,
+      opts: h.opts,
+      states: h.states,
+      selected: h.selected,
+      correct: h.correct,
+      answerText: h.answerText,
+      submitted: true,
+      multi: h.q.type === 'multi',
+      scrollTop: 0
+    })
+  },
+
+  /** 回看模式下点按钮：直接回到当前正在做的题 */
+  backToLive() {
+    this.setData({ reviewing: false, viewPos: this.data.history.length })
+    this.load(this.data.liveIdx)
   },
 
   next() {

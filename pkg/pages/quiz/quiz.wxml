@@ -1,4 +1,4 @@
-<view class="wrap">
+<view class="wrap" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
   <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
   <view class="navbar" style="padding-top: {{statusBar}}px">
     <view class="navbar-inner">
@@ -43,7 +43,12 @@
     <view class="body-inner">
       <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" />
 
-      <view wx:if="{{submitted}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
+      <view wx:if="{{reviewing && submitted}}" class="result result-review">
+      <text class="result-title">回看</text>
+      <text class="result-sub">已作答 · 左滑继续往前</text>
+    </view>
+
+    <view wx:if="{{submitted && !reviewing}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
         <text class="result-title">{{correct ? '回答正确' : '回答错误'}}</text>
         <text class="result-sub" wx:if="{{!correct}}">正确答案：{{answerText}}</text>
       </view>
@@ -63,7 +68,8 @@
 
   <!-- 底部操作 -->
   <view wx:if="{{!finished && q}}" class="footer">
-    <view wx:if="{{multi && !submitted}}" class="btn-row">
+    <view wx:if="{{reviewing}}" class="btn btn-primary" bindtap="backToLive">回到当前题</view>
+    <view wx:elif="{{multi && !submitted}}" class="btn-row">
       <view class="btn btn-plain btn-all" bindtap="onSelectAll">全选</view>
       <view class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
         确认答案{{selected.length ? '（已选 ' + selected.length + '）' : ''}}
