@@ -1,9 +1,5 @@
 // 小程序品牌头：头像 + 名称（第二行留空），位置与微信胶囊对齐
 Component({
-  properties: {
-    title: { type: String, value: '辐射防护RT刷题' }
-  },
-
   data: {
     statusBarHeight: 20,
     navHeight: 44,

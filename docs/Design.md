@@ -86,8 +86,8 @@
 ## 4.1 品牌头（v2.0.2 末）
 
 - 三个 tab 页改用 `navigationStyle: custom`，自绘顶部品牌条 `components/app-header`：
-  左侧圆角头像（`/assets/logo.png`，240px）+ 第一行「辐射防护RT刷题」（32rpx/600）+ 第二行留空。
-- 头部固定定位，高度 = 状态栏高度 + 胶囊导航栏高度（由 `wx.getMenuButtonBoundingClientRect` 计算），
+  左侧圆角头像（`/assets/logo.png`，240px），不显示文字（原「辐射防护RT刷题」已去掉）。
+- 头部固定定位，高度 = 状态栏高度 + 胶囊导航栏高度（由 `wx.getMenuButtonBoundingClientRect` 计算，另加 8px 下移），
   右侧预留微信胶囊宽度，避免重叠；页面用 `padding-top` 让内容从头部下方开始。
 - 其它非 tab 页保留原生导航栏（返回按钮）。
 

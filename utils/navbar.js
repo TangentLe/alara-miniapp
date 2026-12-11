@@ -8,7 +8,7 @@ function topPadding() {
   let mb = null
   try { mb = wx.getMenuButtonBoundingClientRect() } catch (e) { mb = null }
   const navH = mb && mb.height ? (mb.top - sb) * 2 + mb.height : 44
-  cached = Math.round(sb + navH)
+  cached = Math.round(sb + navH) + 8
   return cached
 }
 

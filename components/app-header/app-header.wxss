@@ -20,22 +20,5 @@
   background: #FFFFFF;
 }
 
-.texts {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
 
-.name {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.25;
-}
 
-/* 第二行留空 */
-.sub {
-  height: 28rpx;
-  line-height: 1.2;
-}

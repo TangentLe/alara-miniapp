@@ -1,7 +1,3 @@
 <view class="bar" style="padding-top: {{statusBarHeight}}px; height: {{statusBarHeight + navHeight}}px; padding-right: {{rightPad}}px;">
   <image class="avatar" src="/assets/logo.png" mode="aspectFill" />
-  <view class="texts">
-    <text class="name">{{title}}</text>
-    <text class="sub"></text>
-  </view>
 </view>
