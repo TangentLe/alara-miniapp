@@ -105,8 +105,9 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(env(safe-area-inset-bottom) + 150rpx);
-  padding: 20rpx 32rpx 24rpx;
+  bottom: 0;
+  /* 底部一直铺到屏幕底，避免固定层贴着胶囊处出现 1px 接缝 */
+  padding: 20rpx 32rpx calc(env(safe-area-inset-bottom) + 174rpx);
   background: var(--bg);
 }
 
