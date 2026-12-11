@@ -65,7 +65,6 @@
   </view>
 
     <view class="btn btn-primary redo" bindtap="goRedo">错题重做</view>
-    <view class="redo-hint t3">只抽错题重新作答</view>
   </block>
 
   <block wx:else>

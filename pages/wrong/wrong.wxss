@@ -110,12 +110,6 @@
   margin-top: 24rpx;
 }
 
-.redo-hint {
-  margin-top: 12rpx;
-  text-align: center;
-  font-size: 24rpx;
-}
-
 /* 空状态 */
 .empty {
   padding: 160rpx 0 48rpx;
@@ -196,8 +190,6 @@
 .grid { margin-bottom: 20rpx; }
 
 .redo { margin-top: auto; }
-
-.redo-hint { margin-top: 10rpx; margin-bottom: 0; }
 
 /* 空状态：占满剩余空间并居中，按钮仍在底部 */
 .empty {
