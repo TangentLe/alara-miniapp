@@ -34,7 +34,9 @@
     </view>
     <view wx:if="{{banner.exp}}" class="qbanner-exp">
       <text class="qbanner-exp-label">解析</text>
-      <iso-text class="qbanner-exp-text" text="{{banner.exp}}" />
+      <view class="qbanner-exp-text">
+        <iso-text text="{{banner.exp}}" />
+      </view>
     </view>
   </view>
 
