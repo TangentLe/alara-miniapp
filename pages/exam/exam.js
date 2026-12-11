@@ -2,7 +2,7 @@
 const store = require('../../utils/store')
 const pkg = require('../../utils/pkg')
 
-const RECENT_LIMIT = 3
+const RECENT_LIMIT = 5
 
 Page({
   data: {

@@ -107,3 +107,10 @@
   padding: 20rpx 32rpx 24rpx;
   background: var(--bg);
 }
+
+
+.his-empty {
+  font-size: 24rpx;
+  line-height: 1.6;
+  padding: 8rpx 0 12rpx;
+}
