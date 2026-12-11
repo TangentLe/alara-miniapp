@@ -2,7 +2,7 @@
   <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
   <view class="navbar" style="padding-top: {{nav.statusBarHeight}}px; --menu-space: {{nav.buttonRight + 54}}px; --bar-height: {{nav.navHeight}}px;">
     <view class="navbar-inner" style="height: {{nav.navHeight}}px;">
-      <view class="nav-back" bindtap="back">‹</view>
+      <view class="nav-back touch-link" bindtap="back" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
       <view class="nav-mid" style="--title-center: {{nav.titleCenter}}px;">
         <text class="nav-title">{{modeName}}</text>
       </view>
@@ -25,7 +25,7 @@
         <text class="stat-n bad mono">{{stat.wrong}}</text>
       </view>
 
-      <view class="meta-right" bindtap="onOpenSheet">
+      <view class="meta-right touch-link" bindtap="onOpenSheet" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
         <text class="remain" wx:if="{{!todayDoneAll}}">今日剩余<text class="remain-n mono">{{todayRemain}}</text>题</text>
         <text class="remain remain-ok" wx:elif="{{todayOver > 0}}">已超额完成<text class="remain-n mono">{{todayOver}}</text>题</text>
         <text class="remain remain-ok" wx:else>今日任务已完成</text>
@@ -73,8 +73,8 @@
       <view class="done-num mono">{{stat.right}}<text class="done-total t3"> / {{total}}</text></view>
       <view class="t2">正确率 {{rate}}%</view>
     </view>
-    <view class="btn btn-primary" bindtap="restart">再刷一轮</view>
-    <view class="btn btn-plain" bindtap="goHome">返回首页</view>
+    <view class="btn btn-primary" bindtap="restart" hover-class="press-down" hover-start-time="0" hover-stay-time="55">再刷一轮</view>
+    <view class="btn btn-plain" bindtap="goHome" hover-class="press-down" hover-start-time="0" hover-stay-time="55">返回首页</view>
   </view>
 
   <!-- 答题卡 -->
@@ -91,10 +91,9 @@
             <view
               wx:else
               id="c{{item.i}}"
-              class="cell {{item.s === 1 ? 'ok' : ''}} {{item.s === 2 ? 'bad' : ''}} {{item.cur ? 'cur' : ''}}"
+              class="cell {{item.s === 1 ? 'ok' : ''}} {{item.s === 2 ? 'bad' : ''}} {{item.cur ? 'cur' : ''}} touch-link"
               data-i="{{item.i}}"
-              bindtap="onSheetTap"
-            >{{item.n}}</view>
+              bindtap="onSheetTap" hover-class="link-down" hover-start-time="0" hover-stay-time="55">{{item.n}}</view>
           </block>
         </view>
       </scroll-view>
@@ -111,12 +110,12 @@
   <view wx:if="{{!finished && q}}" class="footer">
     <view wx:if="{{reviewing}}" class="hint"></view>
     <view wx:elif="{{multi && !submitted}}" class="btn-row">
-      <view class="btn btn-plain btn-all" bindtap="onSelectAll">全选</view>
-      <view class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
+      <view class="btn btn-plain btn-all" bindtap="onSelectAll" hover-class="press-down" hover-start-time="0" hover-stay-time="55">全选</view>
+      <view class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm" hover-class="press-down" hover-start-time="0" hover-stay-time="55">
         确认答案{{selected.length ? '（已选 ' + selected.length + '）' : ''}}
       </view>
     </view>
-    <view wx:elif="{{submitted && !correct}}" class="btn btn-primary" bindtap="next">下一题</view>
+    <view wx:elif="{{submitted && !correct}}" class="btn btn-primary" bindtap="next" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一题</view>
     <view wx:else class="hint t3">{{multi ? '可多选，选好后点确认' : '点击作答'}}</view>
   </view>
 </view>

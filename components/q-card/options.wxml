@@ -5,8 +5,7 @@
       wx:key="k"
       class="tile opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
       data-k="{{item.k}}"
-      bindtap="onTapOption"
-    >
+      bindtap="onTapOption" hover-class="{{disabled ? 'none' : 'answer-down'}}" hover-start-time="0" hover-stay-time="55">
       <image
         class="tileimg"
         src="{{item.i}}"
@@ -30,8 +29,7 @@
       wx:key="k"
       class="opt opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
       data-k="{{item.k}}"
-      bindtap="onTapOption"
-    >
+      bindtap="onTapOption" hover-class="{{disabled ? 'none' : 'answer-down'}}" hover-start-time="0" hover-stay-time="55">
       <view class="optkey">{{item.k}}</view>
       <view class="optbody">
         <view wx:if="{{item.i}}" class="optimgbox">

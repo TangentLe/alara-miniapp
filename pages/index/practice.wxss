@@ -25,7 +25,7 @@
 .practice-panel .bar { margin: 20rpx 0 12rpx; }
 
 /* 今日应刷 */
-.practice-panel .today {
+.practice-panel .pcard .today {
   display: flex;
   align-items: baseline;
   gap: 10rpx;

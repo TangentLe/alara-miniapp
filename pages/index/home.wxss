@@ -42,18 +42,28 @@
   width: 434rpx;
   height: 108rpx;
   padding: 10rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(160deg, rgba(241, 247, 254, .92), rgba(202, 215, 232, .86) 54%, rgba(225, 234, 246, .91));
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, .98),
-    inset 0 -1px 1px rgba(102, 126, 159, .32),
-    inset 2px 0 3px rgba(255, 255, 255, .7),
-    0 0 0 1px rgba(87, 110, 143, .13),
-    0 5px 16px rgba(39, 63, 96, .15);
-  color: #36465C;
+  --rim-cool: rgba(56, 200, 238, .48);
+  --rim-warm: rgba(237, 121, 174, .40);
+  border-radius: 38rpx;
+  background: linear-gradient(150deg, rgba(255,255,255,.32), transparent 44%, rgba(94,122,167,.08)), var(--glass-bed);
+  box-shadow: inset 0 0 0 1px var(--line), var(--button-shadow);
+  color: var(--text-2);
   font-size: 28rpx;
 }
-.rail { position: relative; }
+/* 两侧错开的冷暖色边光模拟色散，不读取背后画面。 */
+.pill::before, .thumb::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 1.5px 1px 1px var(--rim-cool),
+    inset -1.5px -1px 1px var(--rim-warm),
+    inset 0 1px 1px rgba(255,255,255,.62);
+}
+.rail { position: relative; transition: transform .2s cubic-bezier(.18,.86,.28,1.4); }
+.home-root .btn, .home-root .entry, .home-root .fav-entry { border-radius: 34rpx; }
 .tab {
   flex: none;
   width: 33.333333%;
@@ -69,31 +79,23 @@
   left: 0;
   width: 33.333333%;
   height: 100%;
-  border-radius: 999rpx;
+  border-radius: 29rpx;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(155deg, #fff 2%, #E3F0FF 54%, #F8FCFF);
-  box-shadow:
-    inset 0 1px 1px #fff,
-    inset 0 -2px 3px rgba(99, 150, 218, .26),
-    inset 1px 0 2px #fff,
-    0 1px 4px rgba(48, 80, 132, .22);
-  color: #124DA1;
+  background: linear-gradient(155deg, rgba(255,255,255,.14), transparent 60%, rgba(123,174,255,.16)), var(--brand);
+  box-shadow: var(--button-shadow);
+  color: var(--on-accent);
   font-weight: 600;
+  transition: box-shadow .16s ease;
 }
-/* 静态弧形边光和随滑块移动的反光分层，手势中只移动反光层。 */
-.thumb::after {
-  content: '';
-  position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .88);
-}
+.pill-down .thumb { box-shadow: var(--press-shadow); }
+.pill-down .rail { transform: translateY(1px); transition-duration: .06s; }
 .glint {
   position: absolute;
   top: 0; left: 0;
   width: 100%;
   height: 100%;
+  opacity: .48;
   background:
     radial-gradient(ellipse 50% 42% at 50% 0%, #fff 10%, rgba(255, 255, 255, 0) 100%),
     linear-gradient(118deg, transparent 26%, rgba(255, 255, 255, .68) 46%, transparent 66%),
@@ -116,24 +118,11 @@
   width: 96rpx;
   height: 96rpx;
   border-radius: 50%;
-  box-shadow: 0 8rpx 26rpx rgba(20, 24, 30, .14);
 }
+.home-theme .theme-toggle { background: var(--bg); }
 .theme-dark .pill {
-  background: linear-gradient(155deg, rgba(58, 69, 87, .9), rgba(30, 38, 52, .92) 60%, rgba(46, 57, 76, .9));
-  color: #D2DAE6;
-  box-shadow:
-    inset 0 1px 1px rgba(204, 225, 255, .28),
-    inset 0 -1px 1px rgba(152, 184, 230, .11),
-    0 0 0 1px rgba(176, 204, 241, .1),
-    0 6px 18px rgba(0, 0, 0, .32);
+  --rim-cool: rgba(93, 206, 255, .34);
+  --rim-warm: rgba(224, 132, 231, .28);
+  background: linear-gradient(155deg, rgba(166,198,255,.09), transparent 60%), var(--glass-bed);
 }
-.theme-dark .thumb {
-  background: linear-gradient(150deg, #466596, #284877 60%, #375A88);
-  box-shadow:
-    inset 0 1px 1px rgba(212, 234, 255, .55),
-    inset 0 -2px 3px rgba(111, 170, 255, .29),
-    0 2px 5px rgba(0, 0, 0, .32);
-  color: #F3F8FF;
-}
-.theme-dark .thumb::after { box-shadow: inset 0 0 0 1px rgba(167, 207, 255, .32); }
-.theme-dark .glint { opacity: .25; }
+.theme-dark .glint { opacity: .24; }

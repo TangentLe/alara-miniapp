@@ -21,7 +21,7 @@
   gap: 4rpx;
   height: 44rpx;
   padding: 0 14rpx;
-  border-radius: 22rpx;
+  border-radius: 10rpx;
   border: 1rpx solid var(--line);
   background: var(--card);
   color: var(--text-3);
@@ -114,7 +114,7 @@
   border-radius: 16rpx;
   border: 2rpx solid var(--line);
   background: var(--card);
-  transition: background .15s, border-color .15s;
+  transition: var(--press-motion), background .15s, border-color .15s;
 }
 
 .optkey {
@@ -212,7 +212,7 @@
   border: 2rpx solid var(--line);
   border-radius: 16rpx;
   background: var(--card);
-  transition: border-color .15s, background .15s;
+  transition: var(--press-motion), border-color .15s, background .15s;
 }
 
 .tileimg {
@@ -468,3 +468,13 @@
   min-height: auto;
   padding: 10px 26px 10px 15px;
 }
+
+/* 自定义组件隔离页面选择器，沿用页面传入的阴影和回弹参数。 */
+.fav, .tags { transition: var(--press-motion); }
+.fav, .opt, .tile { box-shadow: var(--button-shadow); }
+.fav.answer-down, .opt.answer-down, .tile.answer-down {
+  transform: translateY(1px) scale(.98);
+  transition-duration: .06s;
+  box-shadow: var(--press-shadow);
+}
+.tags.answer-down { transform: scale(.96); transition-duration: .06s; }

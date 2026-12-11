@@ -4,7 +4,7 @@
 
   <view class="card">
     <picker mode="date" value="{{date}}" start="{{minDate}}" bindchange="onDateChange">
-      <view class="picker-row between">
+      <view class="picker-row between touch-link" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
         <text class="t2">考试日期</text>
         <view class="picker-val">
           <text class="mono">{{date}}</text>
@@ -22,5 +22,5 @@
     </view>
   </view>
 
-  <view class="btn btn-primary save" bindtap="save">保存</view>
+  <view class="btn btn-primary save" bindtap="save" hover-class="press-down" hover-start-time="0" hover-stay-time="55">保存</view>
 </view>

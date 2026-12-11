@@ -81,7 +81,6 @@
   font-size: 30rpx;
 }
 
-.bbtn:active { opacity: .85; }
 
 .bbtn-plain {
   background: var(--card);

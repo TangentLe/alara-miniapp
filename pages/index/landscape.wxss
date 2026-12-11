@@ -40,7 +40,8 @@
   line-height: 1.3;
 }
 .wide-home .h1, .wide-home .hd-title { font-size: var(--headline); line-height: 1.3; }
-.wide-home .btn { height: var(--button); font-size: var(--body-size); border-radius: 11px; }
+.wide-home .btn { height: var(--button); font-size: var(--body-size); }
+.home-root.wide-home .btn, .home-root.wide-home .entry, .home-root.wide-home .fav-entry { border-radius: calc(var(--button) * .35); }
 .wide-home .page .divider { margin: 9px 0; height: 1px; }
 .wide-home .card-title, .wide-home .entry-title, .wide-home .empty-title,
 .wide-home .hm-title, .wide-home .row-name, .wide-home .pass-line,
@@ -118,9 +119,11 @@
 .wide-home .khead { margin-bottom: 3px; }
 .wide-home .pill {
   width: var(--tab-width); height: var(--dock); padding: 5px;
+  border-radius: calc(var(--dock) * .36);
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
   font-size: var(--body-size);
 }
+.wide-home .thumb { border-radius: calc(var(--dock) * .36 - 4px); }
 .wide-home .home-theme {
   width: var(--dock); height: var(--dock);
   left: calc(50% + var(--tab-width) / 2 + 14px); right: auto;

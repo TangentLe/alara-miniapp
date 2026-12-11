@@ -12,7 +12,7 @@
         <include src="./exam.wxml" />
       </scroll-view>
       <view wx:if="{{!landscape}}" class="exam-footer">
-        <view class="btn btn-primary" bindtap="start">开始考试</view>
+        <view class="btn btn-primary" bindtap="start" hover-class="press-down" hover-start-time="0" hover-stay-time="55">开始考试</view>
       </view>
     </view>
     <scroll-view class="panel" scroll-y show-scrollbar="{{false}}" aria-hidden="{{active !== 2}}">
@@ -21,7 +21,7 @@
   </view>
 </view>
 
-<view class="pill" data-initial="{{initial}}"
+<view class="pill" hover-class="pill-down" hover-start-time="0" hover-stay-time="55" data-initial="{{initial}}"
   bindtouchstart="{{motion.startNav}}" catchtouchmove="{{motion.move}}"
   bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
   <view class="rail">

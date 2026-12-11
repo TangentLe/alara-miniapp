@@ -56,12 +56,12 @@
     </view>
 
     <view class="foot">
-      <view class="nav {{hasPrev ? '' : 'nav-off'}}" bindtap="onPrev" hover-class="nav-hover">上一张</view>
+      <view class="nav {{hasPrev ? '' : 'nav-off'}}" bindtap="onPrev" hover-class="press-down" hover-start-time="0" hover-stay-time="55">上一张</view>
       <view class="counter">
         <text class="counter-num mono">{{posText}}</text>
         <text class="counter-hint t3">左右滑动切换</text>
       </view>
-      <view class="nav {{hasNext ? '' : 'nav-off'}}" bindtap="onNext" hover-class="nav-hover">下一张</view>
+      <view class="nav {{hasNext ? '' : 'nav-off'}}" bindtap="onNext" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一张</view>
     </view>
   </block>
 
@@ -71,8 +71,8 @@
       <view class="empty-sub t3">{{single ? '题目可能已从题库移除' : '刷题或考试时做错的题会自动收进这里'}}</view>
     </view>
     <view class="empty-actions">
-      <view class="btn btn-ghost" bindtap="goPractice">去刷题</view>
-      <view class="btn btn-plain empty-back" bindtap="goBack">返回</view>
+      <view class="btn btn-ghost" bindtap="goPractice" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去刷题</view>
+      <view class="btn btn-plain empty-back" bindtap="goBack" hover-class="press-down" hover-start-time="0" hover-stay-time="55">返回</view>
     </view>
   </block>
 </view>

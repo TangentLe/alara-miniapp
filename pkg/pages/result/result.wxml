@@ -28,9 +28,9 @@
     </view>
 
     <view class="actions">
-      <view class="btn btn-ghost" bindtap="toggleWrong">{{wrongBtnText}}</view>
-      <view class="btn btn-primary" bindtap="again">再组一套</view>
-      <view class="btn btn-plain" bindtap="home">返回首页</view>
+      <view class="btn btn-ghost" bindtap="toggleWrong" hover-class="press-down" hover-start-time="0" hover-stay-time="55">{{wrongBtnText}}</view>
+      <view class="btn btn-primary" bindtap="again" hover-class="press-down" hover-start-time="0" hover-stay-time="55">再组一套</view>
+      <view class="btn btn-plain" bindtap="home" hover-class="press-down" hover-start-time="0" hover-stay-time="55">返回首页</view>
     </view>
 
     <block wx:if="{{showWrong}}">
@@ -57,6 +57,6 @@
 
   <block wx:else>
     <view class="empty">暂无考试成绩</view>
-    <view class="btn btn-primary empty-btn" bindtap="again">去考试</view>
+    <view class="btn btn-primary empty-btn" bindtap="again" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去考试</view>
   </block>
 </view>

@@ -1,7 +1,7 @@
 <view class="{{darkMode ? 'theme-dark' : ''}} paper {{nav.landscape ? 'landscape' : ''}}">
   <view class="topbar" style="padding-top: {{nav.statusBarHeight}}px">
     <view class="topbar-row" style="padding-right: {{nav.buttonRight}}px; {{nav.landscape ? 'height:' + nav.navHeight + 'px;' : ''}}">
-      <view class="back" bindtap="onBack">‹</view>
+      <view class="back touch-link" bindtap="onBack" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
       <text class="counter mono">第 {{idx + 1}} / {{total}} 题</text>
       <view class="topbar-bar">
         <progress-bar value="{{idx + 1}}" total="{{total}}" thin="{{true}}" />
@@ -26,10 +26,10 @@
 
   <view class="bottom">
     <text class="wide-tip t3" wx:if="{{nav.landscape && isMulti}}">多选题须全部选对</text>
-    <view class="bbtn bbtn-plain {{isFirst ? 'bbtn-off' : ''}}" bindtap="onPrev">上一题</view>
-    <view class="bbtn bbtn-primary" wx:if="{{!isLast}}" bindtap="onNext">下一题</view>
-    <view class="bbtn bbtn-primary" wx:else bindtap="onSubmit">交卷</view>
-    <view class="bbtn bbtn-plain" bindtap="openSheet">
+    <view class="bbtn bbtn-plain {{isFirst ? 'bbtn-off' : ''}}" bindtap="onPrev" hover-class="press-down" hover-start-time="0" hover-stay-time="55">上一题</view>
+    <view class="bbtn bbtn-primary" wx:if="{{!isLast}}" bindtap="onNext" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一题</view>
+    <view class="bbtn bbtn-primary" wx:else bindtap="onSubmit" hover-class="press-down" hover-start-time="0" hover-stay-time="55">交卷</view>
+    <view class="bbtn bbtn-plain" bindtap="openSheet" hover-class="press-down" hover-start-time="0" hover-stay-time="55">
       答题卡 <text class="bbtn-count mono">{{answered}}/{{total}}</text>
     </view>
   </view>
@@ -45,15 +45,14 @@
       <view
         wx:for="{{cells}}"
         wx:key="n"
-        class="cell {{item.done ? 'cell-done' : ''}} {{item.cur ? 'cell-cur' : ''}}"
+        class="cell {{item.done ? 'cell-done' : ''}} {{item.cur ? 'cell-cur' : ''}} touch-link"
         data-n="{{item.n}}"
-        bindtap="goTo"
-      >{{item.n}}</view>
+        bindtap="goTo" hover-class="link-down" hover-start-time="0" hover-stay-time="55">{{item.n}}</view>
     </view>
 
     <view class="sheet-foot">
-      <view class="btn btn-primary" bindtap="onSubmit">交卷</view>
-      <view class="btn btn-plain sheet-close" bindtap="closeSheet">继续答题</view>
+      <view class="btn btn-primary" bindtap="onSubmit" hover-class="press-down" hover-start-time="0" hover-stay-time="55">交卷</view>
+      <view class="btn btn-plain sheet-close" bindtap="closeSheet" hover-class="press-down" hover-start-time="0" hover-stay-time="55">继续答题</view>
     </view>
   </view>
 </view>

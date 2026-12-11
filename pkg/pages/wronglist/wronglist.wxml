@@ -4,7 +4,7 @@
       <view class="topbar-title">共 <text class="mono">{{total}}</text> 道错题</view>
       <view class="topbar-sub t3">按错误次数从多到少排序</view>
     </view>
-    <view wx:if="{{has}}" class="clear" bindtap="onClear" hover-class="clear-hover">清空错题</view>
+    <view wx:if="{{has}}" class="clear touch-link" bindtap="onClear" hover-class="link-down" hover-start-time="0" hover-stay-time="55">清空错题</view>
   </view>
 
   <view class="list" wx:if="{{has}}">
@@ -13,9 +13,7 @@
       wx:for="{{rows}}"
       wx:key="id"
       data-id="{{item.id}}"
-      bindtap="onRow"
-      hover-class="witem-hover"
-    >
+      bindtap="onRow" hover-class="press-down" hover-start-time="0" hover-stay-time="55">
       <image wx:if="{{item.thumb}}" class="thumb" src="{{item.thumb}}" mode="aspectFill" lazy-load="{{true}}" />
       <view class="wbody">
         <view class="whead">
@@ -36,6 +34,6 @@
       <view class="empty-title">暂无错题</view>
       <view class="empty-sub t3">刷题或考试时做错的题会自动收进这里</view>
     </view>
-    <view class="btn btn-ghost" bindtap="goPractice">去刷题</view>
+    <view class="btn btn-ghost" bindtap="goPractice" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去刷题</view>
   </block>
 </view>

@@ -1,7 +1,7 @@
 <view class="page practice-panel">
   <view class="head between">
     <text class="h1">刷题</text>
-    <view class="head-date" bindtap="goSetup">
+    <view class="head-date touch-link" bindtap="goSetup" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
       <text wx:if="{{stats.examDate}}" class="t3">考试日</text>
       <text class="link">{{stats.examDate ? stats.examDate : '设置考试日期'}}</text>
     </view>
@@ -44,7 +44,7 @@
     </view>
   </view>
 
-  <view class="card tip" wx:if="{{!stats.examDate}}" bindtap="goSetup">
+  <view class="card tip" wx:if="{{!stats.examDate}}" bindtap="goSetup" hover-class="press-down" hover-start-time="0" hover-stay-time="55">
     <view>
       <view class="tip-title">还没设置考试日期</view>
       <view class="t3 tip-sub">设定后才能算出每天该刷多少题</view>
@@ -57,9 +57,9 @@
       <view class="hm-title">日历</view>
       <text class="hm-count t3">今日作答 {{hm.todayCount}} 次</text>
       <view wx:if="{{hm.pages > 1}}" class="hm-pages">
-        <view data-step="-1" class="hm-arrow {{hm.page === 0 ? 'press-off' : ''}}" bindtap="turnCalendar" aria-label="上一页">‹</view>
+        <view data-step="-1" class="hm-arrow {{hm.page === 0 ? 'press-off' : ''}} touch-link" bindtap="turnCalendar" aria-label="上一页" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
         <text>{{hm.page + 1}} / {{hm.pages}}</text>
-        <view data-step="1" class="hm-arrow {{hm.page + 1 === hm.pages ? 'press-off' : ''}}" bindtap="turnCalendar" aria-label="下一页">›</view>
+        <view data-step="1" class="hm-arrow {{hm.page + 1 === hm.pages ? 'press-off' : ''}} touch-link" bindtap="turnCalendar" aria-label="下一页" hover-class="link-down" hover-start-time="0" hover-stay-time="55">›</view>
       </view>
     </view>
     <view class="hm-week {{hm.dense ? 'dense' : ''}}">
@@ -77,7 +77,7 @@
   </view>
 
   <view class="actions">
-    <view class="btn btn-primary" bindtap="startRandom">随机刷题</view>
-    <view class="btn btn-ghost" bindtap="startOrder">顺序刷题</view>
+    <view class="btn btn-primary" bindtap="startRandom" hover-class="press-down" hover-start-time="0" hover-stay-time="55">随机刷题</view>
+    <view class="btn btn-ghost" bindtap="startOrder" hover-class="press-down" hover-start-time="0" hover-stay-time="55">顺序刷题</view>
   </view>
 </view>
