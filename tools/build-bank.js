@@ -60,6 +60,12 @@ function stripStemTail(text) {
     .trim()
 }
 
+/** 选项末尾的句号不显示 */
+function stripOptionTail(text) {
+  if (!text) return text
+  return text.replace(/[。]+\s*$/, '').trim()
+}
+
 function prettyText(text) {
   if (!text) return text
   let out = text
@@ -188,7 +194,7 @@ rows.forEach((row, n) => {
   const item = {
     id, cat, type, num: Number(col(row, 'num')) || out.length + 1,
     stem: prettyText(stripStemTail(stem)),
-    opts: opts.map(o => ({ k: o.k, t: prettyText(o.t), i: o.i })),
+    opts: opts.map(o => ({ k: o.k, t: prettyText(stripOptionTail(o.t)), i: o.i })),
     ans, imgs
   }
   const exp = col(row, '解析')
