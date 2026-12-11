@@ -116,3 +116,7 @@
   line-height: 1.6;
   padding: 8rpx 0 12rpx;
 }
+
+
+/* 滑动切换容器：内容区可横向平移，footer 保持在容器外（fixed 不受影响） */
+.exam-root { overflow: hidden; }

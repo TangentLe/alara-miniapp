@@ -1,4 +1,11 @@
-<view class="page">
+<view
+  class="page {{dragging ? 'swipe-dragging' : 'swipe-anim'}}"
+  style="transform: translateX({{dragX}}px);"
+  bindtouchstart="onSwipeStart"
+  bindtouchmove="onSwipeMove"
+  bindtouchend="onSwipeEnd"
+  bindtouchcancel="onSwipeEnd"
+>
   <view class="hd">
     <view class="hd-title">错题回顾</view>
   </view>

@@ -1,4 +1,5 @@
 const store = require('../../utils/store')
+const tabSwipe = require('../../utils/tabswipe')
 const pkg = require('../../utils/pkg')
 const bank = require('../../utils/bank')
 
@@ -79,12 +80,15 @@ function buildHeatmap(examDate) {
 
 Page({
   data: {
+    dragX: 0,
+    dragging: false,
     stats: null,
     todayLabel: '',
     hm: null
   },
 
   onShow() {
+    tabSwipe.enter(this, 0)
     const s = store.getStats(bank.TOTAL)
     this.setData({ stats: s, hm: buildHeatmap(s.examDate) })
     // 首次进入且未设置考试日期，直接引导
@@ -108,4 +112,7 @@ Page({
       if (ok) wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=random' })
     })
   }
+,
+
+  ...tabSwipe.handlers(0)
 })

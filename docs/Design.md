@@ -83,6 +83,14 @@
 
 ---
 
+## 4.2 三个主 tab 的左右滑动切换（v2.0.2 末）
+
+- 内容区可左右**跟手**拖动，松手超过窗口宽度 20% 就切到相邻 tab（首/尾 tab 有边缘阻尼）。
+- 微信原生 tabBar 不支持跟手切换，实现方式是「页面内容平移 → `wx.switchTab` → 新页从对应方向滑入」。
+- 滑入用 `transition: transform .34s cubic-bezier(.34,1.56,.64,1)` 模拟弹簧回弹。
+- 点击 tabBar 也会按「目标 tab 在左/右」播放对应方向的滑入动画。
+- 逻辑在 `utils/tabswipe.js`；考试页把内容区与 fixed footer 拆到 `.exam-root` 下，避免 transform 影响 fixed 定位。
+
 ## 5. 页面结构
 
 ### 5.1 首页（刷题）`pages/index`

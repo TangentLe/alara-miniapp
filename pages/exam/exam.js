@@ -1,11 +1,14 @@
 // 模拟考试入口：展示卷面构成、知识结构，并列出最近几次成绩
 const store = require('../../utils/store')
+const tabSwipe = require('../../utils/tabswipe')
 const pkg = require('../../utils/pkg')
 
 const RECENT_LIMIT = 5
 
 Page({
   data: {
+    dragX: 0,
+    dragging: false,
     cats: [
       { name: '基础知识', pct: 30, color: '#2B6BE4' },
       { name: '法律法规', pct: 30, color: '#12A150' },
@@ -15,6 +18,7 @@ Page({
   },
 
   onShow() {
+    tabSwipe.enter(this, 1)
     this.loadRecent()
   },
 
@@ -38,4 +42,7 @@ Page({
       if (ok) wx.navigateTo({ url: '/pkg/pages/paper/paper' })
     })
   }
+,
+
+  ...tabSwipe.handlers(1)
 })

@@ -1,5 +1,6 @@
 // 错题回顾入口（tabBar 页）：总错题 / 待复习统计 + 错题分布 + 入口
 const store = require('../../utils/store')
+const tabSwipe = require('../../utils/tabswipe')
 const bank = require('../../utils/bank')
 const pkg = require('../../utils/pkg')
 
@@ -17,6 +18,8 @@ function countPending(wrong) {
 
 Page({
   data: {
+    dragX: 0,
+    dragging: false,
     total: 0,
     pending: 0,
     hasWrong: false,
@@ -25,6 +28,7 @@ Page({
   },
 
   onShow() {
+    tabSwipe.enter(this, 2)
     // 从刷题 / 组卷 / 复习卡返回时都要刷新统计
     const wrong = store.getWrong()
     const ids = Object.keys(wrong)
@@ -75,4 +79,7 @@ Page({
   goPractice() {
     wx.switchTab({ url: '/pages/index/index' })
   }
+,
+
+  ...tabSwipe.handlers(2)
 })

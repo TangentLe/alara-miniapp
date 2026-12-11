@@ -1,4 +1,11 @@
-<view class="page exam-page">
+<view
+  class="exam-root"
+  bindtouchstart="onSwipeStart"
+  bindtouchmove="onSwipeMove"
+  bindtouchend="onSwipeEnd"
+  bindtouchcancel="onSwipeEnd"
+>
+<view class="page exam-page {{dragging ? 'swipe-dragging' : 'swipe-anim'}}" style="transform: translateX({{dragX}}px);">
   <view class="head">
     <text class="h1">模拟考试</text>
   </view>
@@ -66,6 +73,8 @@
       </view>
     </view>
   </view>
+
+</view>
 
   <view class="footer">
     <view class="btn btn-primary" bindtap="start">开始考试</view>
