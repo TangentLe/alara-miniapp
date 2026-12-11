@@ -1,4 +1,4 @@
-<view class="wrap" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+<view class="wrap" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
   <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
   <view class="navbar" style="padding-top: {{statusBar}}px">
     <view class="navbar-inner">
@@ -40,7 +40,7 @@
 
   <!-- 做题区 -->
   <scroll-view wx:if="{{!finished && q}}" class="body" style="height: {{bodyPx}}px;" scroll-y scroll-top="{{scrollTop}}">
-    <view class="body-inner">
+    <view class="body-inner {{anim}}" style="transform: translateX({{dragX}}px); transition: {{dragging ? 'none' : 'transform .18s ease'}};">
       <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" />
 
       <view wx:if="{{reviewing && submitted}}" class="result result-review">

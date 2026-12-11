@@ -117,6 +117,18 @@
   flex: none;
 }
 
+/* 切题 / 回看过渡 */
+@keyframes slideBack {
+  from { transform: translateX(-60rpx); opacity: .35; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+@keyframes slideFwd {
+  from { transform: translateX(60rpx); opacity: .35; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+.slide-back { animation: slideBack .22s ease-out; }
+.slide-fwd  { animation: slideFwd  .22s ease-out; }
+
 .body-inner {
   box-sizing: border-box;
   padding: 28rpx 28rpx 40rpx;

@@ -83,6 +83,9 @@ Page({
     history: [],
     viewPos: 0,
     reviewing: false,
+    anim: '',
+    dragX: 0,
+    dragging: false,
     liveIdx: 0,
     barLayers: [],
     barTopColor: '',
@@ -167,7 +170,7 @@ Page({
     return !!(p[id] && p[id].s)
   },
 
-  load(i) {
+  load(i, anim) {
     const { queue, mode, total } = this.data
     let idx = i
     // 顺序模式：跳过已经做过的题（包括随机模式刷过的）
@@ -198,7 +201,7 @@ Page({
       correct: false,
       answerText: '',
       multi: q.type === 'multi'
-    })
+    }, () => { if (anim) this.setData({ anim }) })
   },
 
   onChoose(e) {
@@ -287,6 +290,26 @@ Page({
     if (!t) return
     this._sx = t.clientX
     this._sy = t.clientY
+    this._dragging = false
+  },
+
+  /** 跟手：右滑时内容跟着手指走 */
+  onTouchMove(e) {
+    const t = e.touches && e.touches[0]
+    if (!t || this._sx == null) return
+    const dx = t.clientX - this._sx
+    const dy = t.clientY - this._sy
+    if (!this._dragging) {
+      if (dx > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        this._dragging = true
+        this.setData({ dragging: true, anim: '' })
+      } else {
+        return
+      }
+    }
+    // 阻尼：最多跟随 140px
+    const move = Math.min(dx * 0.85, 140)
+    this.setData({ dragX: move > 0 ? move : 0 })
   },
 
   onTouchEnd(e) {
@@ -295,8 +318,12 @@ Page({
     const dx = t.clientX - this._sx
     const dy = t.clientY - this._sy
     this._sx = null
-    // 向右滑：返回上一题（要求横向位移明显大于纵向，避免和竖向滚动冲突）
-    if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
+    if (this._dragging) {
+      this._dragging = false
+      this.setData({ dragging: false, dragX: 0 })
+      // 向右滑：返回上一题（要求横向位移明显大于纵向，避免和竖向滚动冲突）
+      if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
+    }
   },
 
   /** 回看上一道做过的题 */
@@ -313,6 +340,7 @@ Page({
   showSnapshot(pos) {
     const h = this.data.history[pos]
     if (!h) return
+    this.setData({ anim: '' })
     this.setData({
       viewPos: pos,
       reviewing: true,
@@ -326,13 +354,13 @@ Page({
       submitted: true,
       multi: h.q.type === 'multi',
       scrollTop: 0
-    })
+    }, () => this.setData({ anim: 'slide-back' }))
   },
 
   /** 回看模式下点按钮：直接回到当前正在做的题 */
   backToLive() {
-    this.setData({ reviewing: false, viewPos: this.data.history.length })
-    this.load(this.data.liveIdx)
+    this.setData({ reviewing: false, viewPos: this.data.history.length, anim: '' })
+    this.load(this.data.liveIdx, 'slide-fwd')
   },
 
   next() {
