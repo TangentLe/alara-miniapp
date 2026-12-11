@@ -76,6 +76,8 @@ Page({
     stat: { right: 0, wrong: 0 },
     answered: 0,
     todayRemain: 0,
+    todayOver: 0,
+    todayDoneAll: false,
     showGlobal: true,
     // 今日任务进度
     todayDone: 0,
@@ -159,6 +161,8 @@ Page({
       todayDone: s.todayDone,
       todayTarget: s.todayTarget,
       todayRemain: Math.max(s.todayTarget - s.todayDone, 0),
+      todayOver: Math.max(s.todayDone - s.todayTarget, 0),
+      todayDoneAll: s.todayTarget > 0 && s.todayDone >= s.todayTarget,
       barLayers: bar.barLayers || [],
       barTopColor: bar.barTopColor,
       barTopW: bar.barTopW

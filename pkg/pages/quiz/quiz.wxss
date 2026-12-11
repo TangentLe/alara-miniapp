@@ -77,6 +77,14 @@
   color: var(--text-3);
 }
 
+.remain-ok {
+  color: var(--ok);
+}
+
+.remain-ok .remain-n {
+  color: var(--ok);
+}
+
 .remain-n {
   font-size: 26rpx;
   font-weight: 600;
