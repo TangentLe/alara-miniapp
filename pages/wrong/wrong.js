@@ -1,6 +1,7 @@
 // 错题回顾入口（tabBar 页）：总错题 / 待复习统计 + 错题分布 + 入口
 const store = require('../../utils/store')
 const bank = require('../../utils/bank')
+const pkg = require('../../utils/pkg')
 
 // 错题记录中「做错次数 <= 2」的题视为待复习
 const PENDING_LIMIT = 2
@@ -52,15 +53,15 @@ Page({
   },
 
   goCards() {
-    wx.navigateTo({ url: '/pkg/pages/cards/cards' })
+    pkg.ensure(ok => { if (ok) wx.navigateTo({ url: '/pkg/pages/cards/cards' }) })
   },
 
   goList() {
-    wx.navigateTo({ url: '/pkg/pages/wronglist/wronglist' })
+    pkg.ensure(ok => { if (ok) wx.navigateTo({ url: '/pkg/pages/wronglist/wronglist' }) })
   },
 
   goRedo() {
-    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=wrong' })
+    pkg.ensure(ok => { if (ok) wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=wrong' }) })
   },
 
   goFav() {
@@ -68,7 +69,7 @@ Page({
       wx.showToast({ title: '还没有收藏的题', icon: 'none' })
       return
     }
-    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=fav' })
+    pkg.ensure(ok => { if (ok) wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=fav' }) })
   },
 
   goPractice() {

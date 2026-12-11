@@ -1,5 +1,6 @@
 // 组卷入口：展示卷面构成、知识结构，并列出最近 3 次成绩
 const store = require('../../utils/store')
+const pkg = require('../../utils/pkg')
 
 const RECENT_LIMIT = 3
 
@@ -33,6 +34,8 @@ Page({
   },
 
   start() {
-    wx.navigateTo({ url: '/pkg/pages/paper/paper' })
+    pkg.ensure(ok => {
+      if (ok) wx.navigateTo({ url: '/pkg/pages/paper/paper' })
+    })
   }
 })

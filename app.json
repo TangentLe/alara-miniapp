@@ -44,7 +44,28 @@
         "pages/result/result",
         "pages/wronglist/wronglist",
         "pages/cards/cards"
+      ],
+      "name": "pkg"
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": [
+        "pkg"
+      ]
+    },
+    "pages/exam/exam": {
+      "network": "all",
+      "packages": [
+        "pkg"
+      ]
+    },
+    "pages/wrong/wrong": {
+      "network": "all",
+      "packages": [
+        "pkg"
       ]
     }
-  ]
+  }
 }

@@ -1,4 +1,5 @@
 const store = require('../../utils/store')
+const pkg = require('../../utils/pkg')
 const bank = require('../../utils/bank')
 
 const DAY = 86400000
@@ -97,10 +98,14 @@ Page({
   },
 
   startOrder() {
-    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=order' })
+    pkg.ensure(ok => {
+      if (ok) wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=order' })
+    })
   },
 
   startRandom() {
-    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=random' })
+    pkg.ensure(ok => {
+      if (ok) wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=random' })
+    })
   }
 })
