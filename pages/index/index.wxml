@@ -51,7 +51,7 @@
 
   <view class="card hm" wx:if="{{hm}}">
     <view class="between">
-      <text class="t2">刷题打卡</text>
+      <text class="t2">日历</text>
       <text class="t3">连续 {{hm.streak}} 天 · 今日 {{stats.todayDone}} 题</text>
     </view>
 
@@ -64,21 +64,12 @@
         wx:for="{{hm.cells}}"
         wx:key="key"
         class="hm-cell {{item.empty ? 'pad' : 'lv' + item.level}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
-      ></view>
-    </view>
-
-    <view class="hm-foot between">
-      <text class="t3">开始做题 → 考试（{{hm.totalDays}} 天）</text>
-      <view class="hm-legend">
-        <text class="t3">少</text>
-        <view class="hm-dot lv0"></view>
-        <view class="hm-dot lv1"></view>
-        <view class="hm-dot lv2"></view>
-        <view class="hm-dot lv3"></view>
-        <view class="hm-dot lv4"></view>
-        <text class="t3">多</text>
+      >
+        <text wx:if="{{!item.empty}}">{{item.label}}</text>
+        <text wx:if="{{item.exam}}" class="hm-star">★</text>
       </view>
     </view>
+
   </view>
 
   <view class="actions">

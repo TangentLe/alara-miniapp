@@ -31,8 +31,8 @@ function buildHeatmap(examDate) {
   const exam = examDate ? new Date(examDate + 'T00:00:00') : null
   if (exam && !isNaN(exam) && exam > today) end = exam
 
-  // 最多显示 6 周（42 天），避免把按钮挤出首屏
-  if (Math.round((end - start) / DAY) + 1 > 42) start = new Date(end.getTime() - 41 * DAY)
+  // 最多显示 5 周（35 天），保证首屏能放下按钮
+  if (Math.round((end - start) / DAY) + 1 > 35) start = new Date(end.getTime() - 34 * DAY)
 
   const cells = []
   const pad = (start.getDay() + 6) % 7   // 周一=0
