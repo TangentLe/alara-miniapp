@@ -190,7 +190,7 @@ Page({
     return !!(p[id] && p[id].s)
   },
 
-  load(i, anim, force) {
+  load(i, anim, force, extra) {
     const { queue, mode, total } = this.data
     let idx = i
     // 顺序模式：跳过已经做过的题（包括随机模式刷过的）；答题卡跳转时 force 不做跳过
@@ -209,12 +209,12 @@ Page({
       return
     }
     const opts = sh.makeOptions(q)
-    this.setData({
+    const next = {
       idx,
       liveIdx: idx,
       q,
       opts,
-      scrollTop: 0,   // 换题回到顶部
+      scrollTop: this.nextScrollTop(),   // 换题回到顶部
       states: {},
       selected: [],
       submitted: false,
@@ -224,7 +224,14 @@ Page({
       multi: q.type === 'multi',
       dragX: 0,
       sidePane: null
-    }, () => { if (anim) this.setData({ anim }) })
+    }
+    this.setData(Object.assign(next, extra || {}), () => { if (anim) this.setData({ anim }) })
+  },
+
+  /** scroll-view 的 scroll-top 需要用细微变化触发（0 → 1 → 0） */
+  nextScrollTop() {
+    this._st = this._st === 1 ? 0 : 1
+    return this._st
   },
 
   onChoose(e) {
@@ -448,11 +455,10 @@ Page({
   noop() {},
 
   /** 回看第 pos 道做过的题 */
-  showSnapshot(pos) {
+  showSnapshot(pos, extra) {
     const h = this.data.history[pos]
     if (!h) return
-    this.setData({ anim: '' })
-    this.setData({
+    this.setData(Object.assign({
       viewPos: pos,
       reviewing: true,
       idx: h.idx,
@@ -466,14 +472,15 @@ Page({
       banner: null,
       multi: h.q.type === 'multi',
       dragX: 0, sidePane: null,
-      scrollTop: 0
-    })
+      scrollTop: this.nextScrollTop(),
+      anim: ''
+    }, extra || {}))
   },
 
   /** 回看模式下点按钮：直接回到当前正在做的题 */
-  backToLive() {
-    this.setData({ reviewing: false, viewPos: this.data.history.length, anim: '' })
-    this.load(this.data.liveIdx)
+  backToLive(extra) {
+    this.load(this.data.liveIdx, null, false,
+      Object.assign({ reviewing: false, viewPos: this.data.history.length, anim: '' }, extra || {}))
   },
 
   next() {
