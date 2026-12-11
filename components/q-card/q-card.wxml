@@ -9,13 +9,14 @@
 
   <iso-text class="stem" text="{{q.stem}}" />
 
-  <view class="figs" wx:if="{{q.imgs && q.imgs.length}}">
-    <view class="figbox" wx:for="{{q.imgs}}" wx:key="*this">
+  <view class="figs" wx:if="{{figs.length}}">
+    <view class="figline" wx:for="{{figs}}" wx:key="src">
       <image
         class="fig"
-        src="{{item}}"
+        src="{{item.src}}"
         mode="aspectFit"
-        data-src="{{item}}"
+        style="width: {{item.w}}rpx; height: {{item.h}}rpx;"
+        data-src="{{item.src}}"
         bindtap="preview"
       />
     </view>
