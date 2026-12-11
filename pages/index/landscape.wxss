@@ -66,12 +66,24 @@
 }
 .wide-home .hm-week { margin: 10px 0 6px; }
 .wide-home .hm-wd, .wide-home .hm-cell { font-size: var(--note-size); }
-.wide-home .hm-cell { height: var(--day); border-radius: 6px; }
+.wide-home .hm-cell { height: var(--day); border-radius: 6px; flex-direction: column; }
 .wide-home .hm-week.dense, .wide-home .hm-grid.dense { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
 .wide-home .hm-week.dense .hm-wd, .wide-home .hm-grid.dense .hm-cell { font-size: 10px; }
 .wide-home .hm-grid.dense .hm-cell { height: 22px; border-radius: 4px; }
 .wide-home .hm-grid.dense .hm-star { font-size: 8px; top: 0; right: 0; }
-.wide-home .hm-month, .wide-home .hm-star { font-size: 9px; top: 1px; }
+/* 月初用单行月份替代 1 号。首格有日期时把月份排在日期上方。 */
+.wide-home .hm-grid.dense .hm-month-cell {
+  font-size: clamp(7px, 1.1vw, 13px);
+  white-space: nowrap;
+}
+.wide-home .practice-panel .hm-grid .hm-month {
+  position: static;
+  order: -1;
+  white-space: nowrap;
+  font-size: clamp(7px, 1vw, 10px);
+  margin-bottom: 1px;
+}
+.wide-home .hm-star { font-size: 9px; top: 1px; }
 .wide-home .hm-cell.today { box-shadow: inset 0 0 0 1px var(--brand); }
 .wide-home .hm-cell.exam { box-shadow: inset 0 0 0 1px var(--warn); }
 
