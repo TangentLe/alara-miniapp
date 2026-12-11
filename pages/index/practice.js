@@ -22,13 +22,15 @@ function buildHeatmap(examDate, requestedPage) {
   const cols = dense ? 14 : 7
   const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
   // 每页从周一开始，首行补位也占格子。普通模式最多 4 行，密集模式最多 7 行。
-  const cap = cols * (dense ? 7 : 4)
   const origin = start - pad
-  const pages = Math.ceil((end - origin + 1) / cap)
-  const current = Math.floor((today - origin) / cap)
+  const rows = Math.ceil((end - origin + 1) / cols)
+  const pages = Math.ceil(rows / (dense ? 7 : 4))
+  // 整行均分，避免最后一页只剩一行而看不到前几周的记录。
+  const todayRow = Math.floor((today - origin) / cols)
+  const current = Math.ceil((todayRow + 1) * pages / rows) - 1
   const page = requestedPage == null ? current : Math.max(0, Math.min(pages - 1, requestedPage))
-  const from = origin + page * cap
-  const to = Math.min(end, from + cap - 1)
+  const from = origin + Math.floor(page * rows / pages) * cols
+  const to = Math.min(end, origin + Math.floor((page + 1) * rows / pages) * cols - 1)
   const cells = []
   for (let day = from; day <= to; day++) {
     if (day < start) {

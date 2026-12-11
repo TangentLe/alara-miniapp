@@ -34,12 +34,24 @@ assert.equal(hm.cells.find(c => c.key === '2026-11-02').label, 2)
 assert.equal(hm.cells.at(-1).label, 18)
 hm = calendar('2027-12-31')
 assert(hm.pages > 1)
+const allDays = hm.cells.filter(c => !c.empty)
+const rowCounts = [Math.ceil(hm.cells.length / 14)]
 while (hm.page < hm.pages - 1) {
   assert(hm.cells.length <= 98)
   practice.actions.turnCalendar.call(home, { currentTarget: { dataset: { step: 1 } } })
   hm = home.data.hm
+  rowCounts.push(Math.ceil(hm.cells.length / 14))
+  allDays.push(...hm.cells)
 }
 assert(hm.cells.at(-1).exam)
+assert(Math.max(...rowCounts) - Math.min(...rowCounts) <= 1)
+for (let i = 1; i < allDays.length; i++) {
+  assert.equal(Date.parse(allDays[i].key) - Date.parse(allDays[i - 1].key), 86400000)
+}
+memory.qz_daily = { '2026-07-19': 13 }
+hm = calendar('2026-11-05')
+assert(hm.page > 0 && hm.cells.length > 14)
+delete memory.qz_daily
 memory.qz_progress = { first: { s: 1, n: 2, t: now } }
 store.markAnswer('first', true)
 assert.equal(store.getDaily()['2026-10-28'], 2)
