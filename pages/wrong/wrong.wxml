@@ -9,7 +9,7 @@
         <text class="stat-num mono">{{total}}</text>
         <text class="stat-unit">道</text>
       </view>
-      <view class="stat-label t3">总错题</view>
+      <view class="stat-label t2">总错题</view>
     </view>
     <view class="stat-split"></view>
     <view class="stat">
@@ -17,7 +17,7 @@
         <text class="stat-num mono {{pending ? 'stat-warn' : ''}}">{{pending}}</text>
         <text class="stat-unit">道</text>
       </view>
-      <view class="stat-label t3">待复习</view>
+      <view class="stat-label t2">待复习</view>
     </view>
   </view>
   <view class="stat-note t3">做错 1~2 次的题计为待复习，复习卡会按错误次数排序。</view>
