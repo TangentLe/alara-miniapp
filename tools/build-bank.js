@@ -26,7 +26,7 @@ const CATS = ['基础知识', '法律法规', '专业实务', '图片题']
 const TYPES = ['single', 'multi']
 const KEYS = ['A', 'B', 'C', 'D', 'E']
 const HEADER = ['id', 'cat', 'type', 'num', 'stem', 'A', 'B', 'C', 'D', 'E',
-  'A_img', 'B_img', 'C_img', 'D_img', 'E_img', 'ans', 'imgs']
+  'A_img', 'B_img', 'C_img', 'D_img', 'E_img', 'ans', 'imgs', '解析']
 
 /** 极简 CSV 解析：支持引号包裹、字段内逗号/换行、"" 转义 */
 function parseCSV(text) {
@@ -58,14 +58,16 @@ function parseCSV(text) {
 const raw = fs.readFileSync(CSV, 'utf8').replace(/^\uFEFF/, '')
 const rows = parseCSV(raw)
 const header = rows.shift().map(s => s.trim())
-const missing = HEADER.filter(h => !header.includes(h))
+// 「解析」是可选的：老版本 CSV 没有这一列也能正常构建
+const OPTIONAL = ['解析']
+const missing = HEADER.filter(h => !OPTIONAL.includes(h) && !header.includes(h))
 if (missing.length) {
   console.error('CSV 缺少列:', missing.join(', '))
   process.exit(1)
 }
 const idx = {}
 header.forEach((h, i) => { idx[h] = i })
-const col = (row, name) => (row[idx[name]] || '').trim()
+const col = (row, name) => (idx[name] === undefined ? '' : (row[idx[name]] || '')).trim()
 
 const errors = []
 const seen = new Set()
@@ -112,7 +114,10 @@ rows.forEach((row, n) => {
     else if (!fs.existsSync(path.join(ROOT, p.slice(1)))) errors.push(`第 ${line} 行(${id})：图片不存在 ${p}`)
   })
 
-  out.push({ id, cat, type, num: Number(col(row, 'num')) || out.length + 1, stem, opts, ans, imgs })
+  const item = { id, cat, type, num: Number(col(row, 'num')) || out.length + 1, stem, opts, ans, imgs }
+  const exp = col(row, '解析')
+  if (exp) item.exp = exp          // 没有解析就不写这个字段，省体积
+  out.push(item)
 })
 
 if (errors.length) {

@@ -54,6 +54,11 @@
         <text class="result-title">{{correct ? '回答正确' : '回答错误'}}</text>
         <text class="result-sub" wx:if="{{!correct}}">正确答案：{{answerText}}</text>
       </view>
+
+      <view wx:if="{{submitted && !reviewing && !correct && q.exp}}" class="explain">
+        <text class="explain-title">解析</text>
+        <text class="explain-text">{{q.exp}}</text>
+      </view>
     </view>
   </scroll-view>
 
