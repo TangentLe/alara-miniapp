@@ -167,6 +167,7 @@
 .krow { padding: 0 0 12rpx; }
 .khead { margin-bottom: 6rpx; }
 .kname { font-size: 26rpx; color: var(--text-2); }
+.kval { font-size: 26rpx; color: var(--text-3); }
 .kbar { width: 100%; }
 
 

@@ -1,3 +1,3 @@
-<view class="track {{thin ? 'track-thin' : ''}}">
+<view class="track {{thin ? 'track-thin' : ''}}" style="{{h ? 'height:' + h + 'rpx; border-radius:' + (h / 2) + 'rpx;' : ''}}">
   <view class="fill" style="width: {{percent}}%"></view>
 </view>

@@ -40,6 +40,7 @@
 .khead { margin-bottom: 10rpx; }
 
 .kname { font-size: 28rpx; color: var(--text-2); }
+.kpct { font-size: 28rpx; color: var(--text-3); }
 
 .kbar { width: 100%; }
 

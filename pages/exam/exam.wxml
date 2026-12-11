@@ -37,7 +37,7 @@
     <view class="krow" wx:for="{{cats}}" wx:key="name">
       <view class="khead between">
         <text class="kname">{{item.name}}</text>
-        <text class="t3 mono">{{item.pct}}%</text>
+        <text class="kpct mono">{{item.pct}}%</text>
       </view>
       <view class="kbar">
         <progress-bar value="{{item.pct}}" total="{{100}}" />

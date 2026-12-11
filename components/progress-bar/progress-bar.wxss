@@ -13,3 +13,5 @@
   transition: width .3s ease;
 }
 .track-thin .fill { border-radius: 0; }
+
+.fill { border-radius: inherit; }

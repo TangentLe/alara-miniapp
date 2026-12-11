@@ -56,10 +56,10 @@
     <view class="krow" wx:for="{{dist}}" wx:key="name">
       <view class="khead between">
         <text class="kname">{{item.name}}</text>
-        <text class="t3 mono">{{item.n}} 道 · {{item.pct}}%</text>
+        <text class="kval mono">{{item.n}} 道 · {{item.pct}}%</text>
       </view>
       <view class="kbar">
-        <progress-bar thin value="{{item.n}}" total="{{total}}" />
+        <progress-bar value="{{item.n}}" total="{{total}}" h="{{10}}" />
       </view>
     </view>
   </view>
