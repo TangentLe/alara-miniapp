@@ -19,7 +19,7 @@
         <text class="stat-n bad mono">{{stat.wrong}}</text>
       </view>
 
-      <view class="meta-right">
+      <view class="meta-right" bindtap="onOpenSheet">
         <text class="remain" wx:if="{{!todayDoneAll}}">今日剩余<text class="remain-n mono">{{todayRemain}}</text>题</text>
         <text class="remain remain-ok" wx:elif="{{todayOver > 0}}">已超额完成<text class="remain-n mono">{{todayOver}}</text>题</text>
         <text class="remain remain-ok" wx:else>今日任务已完成</text>
@@ -43,7 +43,7 @@
   <!-- 做题区 -->
   <scroll-view wx:if="{{!finished && q}}" class="body" style="height: {{bodyPx}}px;" scroll-y scroll-top="{{scrollTop}}">
     <view class="body-inner {{anim}}" style="transform: translateX({{dragX}}px); transition: {{dragging ? 'none' : 'transform .18s ease'}};">
-      <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" />
+      <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
 
       <view wx:if="{{reviewing && submitted}}" class="result result-review">
       <text class="result-title">回看</text>
@@ -71,6 +71,36 @@
     </view>
     <view class="btn btn-primary" bindtap="restart">再刷一轮</view>
     <view class="btn btn-plain" bindtap="goHome">返回首页</view>
+  </view>
+
+  <!-- 答题卡 -->
+  <view wx:if="{{sheetOpen}}" class="sheet-mask" bindtap="onCloseSheet">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-hd">
+        <text class="sheet-title">答题卡</text>
+        <text class="sheet-close" bindtap="onCloseSheet">✕</text>
+      </view>
+      <scroll-view class="sheet-scroll" scroll-y scroll-into-view="{{sheetView}}" scroll-with-animation>
+        <view class="sheet-grid">
+          <block wx:for="{{sheetCells}}" wx:key="key">
+            <view wx:if="{{item.kind === 'head'}}" class="sheet-head">{{item.label}}</view>
+            <view
+              wx:else
+              id="c{{item.i}}"
+              class="cell {{item.s === 1 ? 'ok' : ''}} {{item.s === 2 ? 'bad' : ''}} {{item.cur ? 'cur' : ''}}"
+              data-i="{{item.i}}"
+              bindtap="onSheetTap"
+            >{{item.n}}</view>
+          </block>
+        </view>
+      </scroll-view>
+      <view class="sheet-legend">
+        <view class="lg"><text class="dot"></text>未答 {{total - sheetDone}}</view>
+        <view class="lg"><text class="dot dot-ok"></text>答对 {{sheetRight}}</view>
+        <view class="lg"><text class="dot dot-bad"></text>答错 {{sheetWrong}}</view>
+        <view class="lg"><text class="dot dot-cur"></text>当前</view>
+      </view>
+    </view>
   </view>
 
   <!-- 底部操作 -->

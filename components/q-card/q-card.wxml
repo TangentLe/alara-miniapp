@@ -1,6 +1,6 @@
 <view class="qcard" style="{{avail ? 'min-height: ' + avail + 'px;' : ''}}">
   <view class="qhead">
-    <view class="tags">
+    <view class="tags" bindtap="onHeadTap">
       <text class="tag tag-cat">{{q.cat}}</text>
       <text class="tag {{q.type === 'single' ? 'tag-single' : 'tag-multi'}}">{{q.type === 'single' ? '单选' : '多选'}}</text>
       <text class="qnum t3">第 {{q.num}} 题</text>

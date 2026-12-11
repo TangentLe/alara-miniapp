@@ -91,7 +91,13 @@ Page({
     liveIdx: 0,
     barLayers: [],
     barTopColor: '',
-    barTopW: 0
+    barTopW: 0,
+    sheetOpen: false,
+    sheetCells: [],
+    sheetDone: 0,
+    sheetRight: 0,
+    sheetWrong: 0,
+    sheetView: ''
   },
 
   onLoad(query) {
@@ -181,11 +187,11 @@ Page({
     return !!(p[id] && p[id].s)
   },
 
-  load(i, anim) {
+  load(i, anim, force) {
     const { queue, mode, total } = this.data
     let idx = i
-    // 顺序模式：跳过已经做过的题（包括随机模式刷过的）
-    if (mode === 'order') {
+    // 顺序模式：跳过已经做过的题（包括随机模式刷过的）；答题卡跳转时 force 不做跳过
+    if (mode === 'order' && !force) {
       while (idx < total && this.answeredBefore(queue[idx])) idx++
     }
     if (idx >= total) {
@@ -336,6 +342,44 @@ Page({
       if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
     }
   },
+
+  /** 答题卡：按分类+题型分组列出队列 */
+  onOpenSheet() {
+    const { queue, idx } = this.data
+    const prog = store.getProgress()
+    const cells = []
+    let lastGroup = ''
+    let done = 0, right = 0, wrong = 0
+    queue.forEach((id, i) => {
+      const q = bank.byId(id)
+      if (!q) return
+      const group = q.cat + ' · ' + (q.type === 'single' ? '单选' : '多选')
+      if (group !== lastGroup) {
+        cells.push({ kind: 'head', label: group, key: 'h' + i })
+        lastGroup = group
+      }
+      const rec = prog[id]
+      const s = rec ? rec.s : 0
+      if (s === 1) { done++; right++ }
+      else if (s === 2) { done++; wrong++ }
+      cells.push({ kind: 'cell', i, n: i + 1, s, cur: i === idx, key: 'c' + i })
+    })
+    this.setData({ sheetOpen: true, sheetCells: cells, sheetDone: done, sheetRight: right, sheetWrong: wrong, sheetView: 'c' + idx })
+  },
+
+  onCloseSheet() {
+    this.setData({ sheetOpen: false })
+  },
+
+  /** 点答题卡里的题号直接跳题 */
+  onSheetTap(e) {
+    const i = e.currentTarget.dataset.i
+    if (i === undefined || i === null) return
+    this.setData({ sheetOpen: false })
+    this.load(i, null, true)
+  },
+
+  noop() {},
 
   /** 回看上一道做过的题 */
   prevQuestion() {

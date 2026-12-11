@@ -45,6 +45,11 @@ Component({
       this.setData({ figs })
     },
 
+    /** 点题头（分类/题型/题号）唤出答题卡 */
+    onHeadTap() {
+      this.triggerEvent('opensheet')
+    },
+
     /** 收藏 / 取消收藏 */
     onToggleFav() {
       const q = this.data.q
