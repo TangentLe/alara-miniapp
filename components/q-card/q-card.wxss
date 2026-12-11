@@ -428,12 +428,11 @@
 .split .tilefoot { margin-top: 4px; min-height: 22px; gap: 6px; }
 .split .tilemark { top: 5px; right: 6px; }
 
-/* 展开屏和平板：有余量时撑开选项组，末项留在右手靠近按钮的位置。
-   组和选项都不压缩，长内容优先使用上方空白，超出后在右栏滚动。 */
+/* 平板和展开后的大屏按选项组自身高度靠下排列，不跟随左侧题干。
+   auto 外边距仅吸收剩余空间，内容超高时从顶部开始滚动。 */
 @media (min-height: 550px) {
-  .split .opts, .split .optgrid { flex: 1 0 auto; }
-  .split .opts { justify-content: space-between; }
-  .split .optgrid { align-content: space-between; }
+  .options-pad::before { content: none; }
+  .split .opts, .split .optgrid { margin-top: auto; }
   .split .opt {
     flex: none;
     min-height: clamp(var(--choice-height), 11vh, 104px);
