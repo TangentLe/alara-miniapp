@@ -34,14 +34,13 @@ pages/cards                      复习卡
 
 ## 数据重新生成（改了 PDF 才需要）
 
-解析脚本在 DSH 工作区 `scripts/`：
+解析脚本放在本地工具链的 `scripts/` 目录（不随小程序打包），在工作区根目录依次运行：
 
 ```bash
-cd <本地工具链>
-.venv/bin/python scripts/parse_fangshe.py    # 文字题 -> build/questions_fangshe.json
-.venv/bin/python scripts/parse_tupian.py     # 图片题 -> build/questions_tupian.json
-.venv/bin/python scripts/assemble.py         # 合并答案 + 压缩图片 -> build/questions_all.json + assets/images
-.venv/bin/python scripts/gen_data.py         # -> data/questions.js
+python scripts/parse_fangshe.py    # 文字题 -> build/questions_fangshe.json
+python scripts/parse_tupian.py     # 图片题 -> build/questions_tupian.json
+python scripts/assemble.py         # 合并答案 + 压缩图片 -> build/questions_all.json + assets/images
+python scripts/gen_data.py         # -> data/questions.js
 ```
 
 `assemble.py` 会校验：题量、答案字母是否都在选项里、单选是否只有一个答案，任何一条不合格都会打印出来（当前为 0 个问题）。
