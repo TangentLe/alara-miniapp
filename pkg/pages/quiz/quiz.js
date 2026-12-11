@@ -313,7 +313,7 @@ Page({
 
   onTouchStart(e) {
     const t = e.touches && e.touches[0]
-    if (!t) return
+    if (!t || this._settling) return
     this._sx = t.clientX
     this._sy = t.clientY
     this._dragging = false
@@ -394,14 +394,19 @@ Page({
     // 先滑出，再切换内容，形成完整翻页
     const w = this._winW || 375
     const out = dx > 0 ? w : -w
+    this._settling = true
     this.setData({ dragging: false, dragX: out })
     setTimeout(() => {
-      this.setData({ dragX: 0, sidePane: null })
-      if (!side) return
+      // 关掉过渡再瞬移回 0，否则会看到新题“滑回来”的二次动画
+      this.setData({ dragX: 0, sidePane: null, dragging: true })
       if (side.dir === 'prev') this.showSnapshot(side.idx)
       else if (side.kind === 'snap') this.showSnapshot(side.idx)
       else this.backToLive()
-    }, 200)
+      setTimeout(() => {
+        this.setData({ dragging: false })
+        this._settling = false
+      }, 50)
+    }, 240)
   },
 
   /** 答题卡：按分类+题型分组列出队列 */
