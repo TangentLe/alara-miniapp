@@ -34,7 +34,7 @@
   <block wx:else>
     <view class="empty">
       <view class="empty-title">暂无错题</view>
-      <view class="empty-sub t3">刷题或组卷时做错的题会自动收进这里</view>
+      <view class="empty-sub t3">刷题或考试时做错的题会自动收进这里</view>
     </view>
     <view class="btn btn-ghost" bindtap="goPractice">去刷题</view>
   </block>

@@ -1,4 +1,4 @@
-// 组卷入口：展示卷面构成、知识结构，并列出最近 3 次成绩
+// 模拟考试入口：展示卷面构成、知识结构，并列出最近几次成绩
 const store = require('../../utils/store')
 const pkg = require('../../utils/pkg')
 

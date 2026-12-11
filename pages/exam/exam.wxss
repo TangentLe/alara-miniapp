@@ -2,6 +2,8 @@
 
 .card { padding-top: 22rpx; }
 
+.divider { margin: 14rpx 0 12rpx; }
+
 .head { margin-bottom: 32rpx; }
 
 .h1 {
@@ -19,8 +21,8 @@
 }
 
 .paper-row {
-  min-height: 72rpx;
-  padding: 8rpx 0;
+  min-height: 58rpx;
+  padding: 2rpx 0;
 }
 
 .row-name { font-size: 28rpx; color: var(--text-2); }

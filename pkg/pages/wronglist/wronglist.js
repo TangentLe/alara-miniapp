@@ -38,7 +38,7 @@ function buildRows(wrong) {
       thumb: (q.imgs && q.imgs[0]) || '',
       c: rec.c || 0,
       last: rec.last || 0,
-      srcLabel: rec.src === 'exam' ? '来自组卷' : '来自刷题'
+      srcLabel: rec.src === 'exam' ? '来自考试' : '来自刷题'
     })
   }
   sortWrong(list)

@@ -56,7 +56,7 @@
   </block>
 
   <block wx:else>
-    <view class="empty">暂无组卷成绩</view>
-    <view class="btn btn-primary empty-btn" bindtap="again">去组卷</view>
+    <view class="empty">暂无考试成绩</view>
+    <view class="btn btn-primary empty-btn" bindtap="again">去考试</view>
   </block>
 </view>

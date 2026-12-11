@@ -5,7 +5,7 @@
 - 题库：**747 题**
   - 文字题 543：基础知识 167单选/57多选 · 法律法规 113/53 · 专业实务 101/52
   - 图片题 204：单选 94 · 多选 110
-- 功能：刷题（顺序/随机）、随机组卷（40单选+10多选，120分/90及格）、错题回顾（复习卡/错题列表/错题重做）
+- 功能：刷题（顺序/随机）、模拟考试（40单选+10多选，120分/90及格）、错题回顾（复习卡/错题列表/错题重做）
 - 数据全部本地存储，无后端、无网络请求
 
 ## 目录
@@ -17,16 +17,16 @@ docs/Design.md                   视觉与交互规范
 data/questions.js                题库数据（自动生成，勿手改）
 assets/images/                   题目配图（自动生成）
 utils/store.js                   本地存储：考试日期/进度/错题/历史
-utils/bank.js                    题库索引、组卷、出题队列
+utils/bank.js                    题库索引、抽题组卷、出题队列
 utils/shuffle.js                 选项打乱与判分
 components/q-card/               题目渲染组件（三处复用）
 components/progress-bar/         进度条
 pages/index                      刷题首页
 pages/setup                      考试日期设置
 pages/quiz                       做题（顺序/随机/错题重做）
-pages/exam                       组卷入口
-pages/paper                      组卷答题
-pages/result                     组卷成绩
+pages/exam                       模拟考试入口
+pages/paper                      考试答题
+pages/result                     考试成绩
 pages/wrong                      错题入口
 pages/wronglist                  错题列表
 pages/cards                      复习卡
@@ -83,8 +83,8 @@ node tools/watch-bank.js     # 监听模式：改了保存就自动重建，Ctrl
 ```
 主包                     分包 pkg（≤2MB）
 ├─ app.*                 ├─ pages/quiz       刷题做题
-├─ pages/index  刷题      ├─ pages/paper      组卷答题
-├─ pages/exam   组卷      ├─ pages/result     组卷成绩
+├─ pages/index  刷题      ├─ pages/paper      考试答题
+├─ pages/exam   考试      ├─ pages/result     考试成绩
 ├─ pages/wrong  错题      ├─ pages/wronglist  错题列表
 ├─ pages/setup  设置      ├─ pages/cards      复习卡
 ├─ components/           └─ assets/images     全部配图

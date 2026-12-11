@@ -1,6 +1,6 @@
 <view class="page exam-page">
   <view class="head">
-    <text class="h1">随机组卷</text>
+    <text class="h1">模拟考试</text>
   </view>
 
   <view class="card">
@@ -56,7 +56,7 @@
   <view class="card hcard">
     <view class="card-title">考试记录</view>
 
-    <view wx:if="{{!recent.length}}" class="his-empty t3">还没有做过整卷，组卷交卷后这里会记录日期时间和成绩</view>
+    <view wx:if="{{!recent.length}}" class="his-empty t3">还没有做过整卷，交卷后这里会记录日期时间和成绩</view>
 
     <view class="his between" wx:for="{{recent}}" wx:key="idx">
       <text class="his-date t3 mono">{{item.date}}</text>
@@ -68,6 +68,6 @@
   </view>
 
   <view class="footer">
-    <view class="btn btn-primary" bindtap="start">开始组卷</view>
+    <view class="btn btn-primary" bindtap="start">开始考试</view>
   </view>
 </view>
