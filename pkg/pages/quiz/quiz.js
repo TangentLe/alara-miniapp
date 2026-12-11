@@ -111,7 +111,8 @@ Page({
       // 全量顺序队列；已做过的题（含随机模式刷过的）在 load 里跳过
       queue = bank.buildQueue('order')
       const pos = store.getPosition()
-      idx = Math.min(pos.order || 0, queue.length - 1)
+      const byId = pos.id ? queue.indexOf(pos.id) : -1
+      idx = byId >= 0 ? byId : Math.min(pos.order || 0, queue.length - 1)
     } else if (mode === 'random') {
       queue = bank.buildQueue('random')
     } else if (mode === 'fav') {
@@ -199,7 +200,7 @@ Page({
       return
     }
     // 跳过已做题后同步断点，保证下次从中断处继续
-    if (mode === 'order' && idx !== i) store.setPosition({ order: idx })
+    if (mode === 'order' && idx !== i) store.setPosition({ order: idx, id: queue[idx] })
     const q = bank.byId(queue[idx])
     if (!q) {
       this.load(idx + 1)
@@ -420,7 +421,7 @@ Page({
 
   next() {
     const i = this.data.idx + 1
-    if (this.data.mode === 'order') store.setPosition({ order: i })
+    if (this.data.mode === 'order') store.setPosition({ order: i, id: this.data.queue[i] })
     if (i >= this.data.total) {
       this.finish()
       return
@@ -435,7 +436,7 @@ Page({
   },
 
   restart() {
-    if (this.data.mode === 'order') store.setPosition({ order: 0 })
+    if (this.data.mode === 'order') store.setPosition({ order: 0, id: this.data.queue[0] })
     this.setData({ finished: false, stat: { right: 0, wrong: 0 } })
     this.load(0)
   },
