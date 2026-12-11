@@ -66,6 +66,7 @@
         class="hm-cell {{item.empty ? 'pad' : 'lv' + item.level}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
       >
         <text wx:if="{{!item.empty}}">{{item.label}}</text>
+        <text wx:if="{{item.month}}" class="hm-month">{{item.month}}月</text>
         <text wx:if="{{item.exam}}" class="hm-star">★</text>
       </view>
     </view>

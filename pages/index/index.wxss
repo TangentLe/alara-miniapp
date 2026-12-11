@@ -134,11 +134,20 @@
 
 .hm-star {
   position: absolute;
-  top: -6rpx;
-  right: 2rpx;
-  font-size: 18rpx;
+  top: 4rpx;
+  right: 3rpx;
+  font-size: 16rpx;
   color: var(--warn);
   line-height: 1;
+}
+
+.hm-month {
+  position: absolute;
+  top: 1rpx;
+  left: 3rpx;
+  font-size: 15rpx;
+  line-height: 1;
+  opacity: .85;
 }
 .hm-cell.today { box-shadow: 0 0 0 3rpx var(--brand) inset; }
 .hm-cell.exam { box-shadow: 0 0 0 3rpx var(--warn) inset; }

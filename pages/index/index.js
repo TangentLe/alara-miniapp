@@ -37,11 +37,18 @@ function buildHeatmap(examDate) {
   const cells = []
   const pad = (start.getDay() + 6) % 7   // 周一=0
   for (let i = 0; i < pad; i++) cells.push({ key: 'pad' + i, empty: true })
+  let lastMonth = -1
+  let firstReal = true
   for (let t = start.getTime(); t <= end.getTime(); t += DAY) {
     const d = new Date(t)
     const key = ymd(d)
     const n = daily[key] || 0
+    const m = d.getMonth() + 1
+    const showMonth = firstReal || d.getDate() === 1 || m !== lastMonth
+    if (showMonth) lastMonth = m
+    firstReal = false
     cells.push({
+      month: showMonth ? m : 0,
       key,
       label: d.getDate(),
       count: n,
