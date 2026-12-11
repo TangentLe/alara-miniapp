@@ -44,8 +44,11 @@
         </view>
         <text wx:if="{{item.t}}" class="opttext">{{item.t}}</text>
       </view>
-      <text wx:if="{{states[item.k] === 'right'}}" class="mark ok">✓</text>
-      <text wx:if="{{states[item.k] === 'wrong'}}" class="mark bad">✗</text>
+      <view class="markslot">
+        <text wx:if="{{states[item.k] === 'right'}}" class="mark ok">✓</text>
+        <text wx:elif="{{states[item.k] === 'wrong'}}" class="mark bad">✗</text>
+        <text wx:else class="mark ghost">✓</text>
+      </view>
     </view>
   </view>
 </view>
