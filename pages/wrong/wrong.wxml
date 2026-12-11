@@ -22,6 +22,19 @@
   </view>
   <view class="stat-note t3">做错 1~2 次的题计为待复习，复习卡会按错误次数排序。</view>
 
+  <view class="card dist-card" wx:if="{{hasWrong}}">
+    <view class="card-title">错题分布</view>
+    <view class="krow" wx:for="{{dist}}" wx:key="name">
+      <view class="khead between">
+        <text class="kname">{{item.name}}</text>
+        <text class="t3 mono">{{item.n}} 道 · {{item.pct}}%</text>
+      </view>
+      <view class="kbar">
+        <progress-bar value="{{item.n}}" total="{{total}}" />
+      </view>
+    </view>
+  </view>
+
   <view class="card fav-entry" bindtap="goFav" hover-class="entry-hover">
     <view class="fav-left">
       <text class="fav-star">★</text>

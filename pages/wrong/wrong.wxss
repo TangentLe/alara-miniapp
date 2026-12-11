@@ -152,3 +152,19 @@
   color: var(--warn);
   line-height: 1;
 }
+
+
+/* 错题分布（与组卷页的「知识结构」同款） */
+.dist-card { margin-bottom: 24rpx; }
+
+.card-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 20rpx;
+}
+
+.krow { padding: 0 0 18rpx; }
+.khead { margin-bottom: 10rpx; }
+.kname { font-size: 28rpx; color: var(--text-2); }
+.kbar { width: 100%; }

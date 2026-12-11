@@ -1,5 +1,6 @@
-// 错题回顾入口（tabBar 页）：总错题 / 待复习统计 + 三个入口
+// 错题回顾入口（tabBar 页）：总错题 / 待复习统计 + 错题分布 + 入口
 const store = require('../../utils/store')
+const bank = require('../../utils/bank')
 
 // 错题记录中「做错次数 <= 2」的题视为待复习
 const PENDING_LIMIT = 2
@@ -18,18 +19,35 @@ Page({
     total: 0,
     pending: 0,
     hasWrong: false,
-    favCount: 0
+    favCount: 0,
+    dist: []          // 各部分错题数量与占比
   },
 
   onShow() {
     // 从刷题 / 组卷 / 复习卡返回时都要刷新统计
     const wrong = store.getWrong()
-    const total = Object.keys(wrong).length
+    const ids = Object.keys(wrong)
+    const total = ids.length
+
+    // 按四个部分统计错题分布
+    const cnt = {}
+    bank.CATS.forEach(c => { cnt[c] = 0 })
+    ids.forEach(id => {
+      const q = bank.byId(id)
+      if (q && cnt[q.cat] !== undefined) cnt[q.cat]++
+    })
+    const dist = bank.CATS.map(c => ({
+      name: c,
+      n: cnt[c],
+      pct: total ? Math.round((cnt[c] / total) * 100) : 0
+    }))
+
     this.setData({
       total: total,
       pending: countPending(wrong),
       hasWrong: total > 0,
-      favCount: store.favCount()
+      favCount: store.favCount(),
+      dist: dist
     })
   },
 

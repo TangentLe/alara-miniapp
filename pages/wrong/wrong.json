@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "",
-  "usingComponents": {}
+  "usingComponents": {
+    "progress-bar": "/components/progress-bar/progress-bar"
+  }
 }
