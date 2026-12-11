@@ -43,7 +43,7 @@
 
 .exam-panel .seg { height: 100%; }
 
-.exam-panel .seg + .seg { border-left: 2rpx solid #FFFFFF; }
+.exam-panel .seg + .seg { border-left: 2rpx solid var(--card); }
 
 .exam-panel .seglegend {
   display: flex;

@@ -1,4 +1,4 @@
-<view class="cards-page">
+<view class="{{darkMode ? 'theme-dark' : ''}} cards-page">
   <block wx:if="{{current}}">
     <view class="stage" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
       <!-- 正面：类型标签 + 题干 + 配图 -->

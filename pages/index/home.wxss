@@ -71,3 +71,26 @@
   font-weight: 500;
 }
 .ink .tab { width: 100%; }
+
+.home-root {
+  height: 100vh;
+  background: var(--bg);
+}
+
+/* 和底部导航同一水平中线，不参与 deck 或 rail 的滑动。 */
+.home-theme {
+  position: fixed;
+  z-index: 500;
+  right: 32rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 26rpx);
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  box-shadow: 0 8rpx 26rpx rgba(20, 24, 30, .14);
+}
+.theme-dark .pill {
+  background: var(--muted);
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1rpx var(--line), 0 12rpx 32rpx rgba(0, 0, 0, .28);
+}
+.theme-dark .thumb { background: var(--text); color: var(--bg); }

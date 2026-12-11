@@ -1,3 +1,4 @@
+const theme = require('../../../utils/theme')
 // 答题页：一次生成 50 题整卷，可前后翻题 / 答题卡跳转；交卷前不判分、不显示对错
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
@@ -34,6 +35,7 @@ function buildOpts(q, map) {
 
 Page({
   data: {
+    darkMode: theme.isDark(),
     idx: 0,
     total: PAPER_SIZE,
     q: null,
@@ -49,6 +51,8 @@ Page({
     statusBar: 20,
     rightPad: 16
   },
+
+  onShow() { theme.sync(this) },
 
   onLoad() {
     this.setupNav()

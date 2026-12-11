@@ -89,7 +89,7 @@
 
 .bbtn-primary {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .bbtn-off { opacity: .35; }
@@ -107,8 +107,8 @@
   top: 0;
   bottom: 0;
   z-index: 30;
-  background: var(--text);
-  opacity: .45;
+  background: #10141B;
+  opacity: .54;
 }
 
 .sheet {
@@ -156,7 +156,7 @@
 
 .cell-done {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .cell-cur {

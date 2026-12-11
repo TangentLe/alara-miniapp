@@ -1,3 +1,4 @@
+const theme = require('../../utils/theme')
 const store = require('../../utils/store')
 
 function today() {
@@ -8,11 +9,14 @@ function today() {
 
 Page({
   data: {
+    darkMode: theme.isDark(),
     date: '',
     minDate: '',
     days: null,
     isFirst: false
   },
+
+  onShow() { theme.sync(this) },
 
   onLoad() {
     const d = store.getExamDate() || today()

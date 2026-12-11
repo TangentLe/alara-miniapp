@@ -1,3 +1,5 @@
+const navbar = require('../../../utils/navbar')
+const theme = require('../../../utils/theme')
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
 const sh = require('../../../utils/shuffle')
@@ -53,6 +55,7 @@ function calcBar(done, target) {
 
 Page({
   data: {
+    darkMode: theme.isDark(),
     mode: 'order',
     modeName: '顺序刷题',
     queue: [],
@@ -68,7 +71,7 @@ Page({
     multi: false,
     finished: false,
     rate: 0,
-    statusBar: 20,
+    nav: navbar.metrics(),
     bodyH: 0,
     bodyPx: 0,
     scrollTop: 0,
@@ -102,9 +105,10 @@ Page({
     banner: null
   },
 
+  onShow() { theme.sync(this) },
+
   onLoad(query) {
-    const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
-    this.setData({ statusBar: info.statusBarHeight || 20 })
+    this.setData({ nav: navbar.metrics() })
     const mode = query.mode || 'order'
     let queue = []
     let idx = 0
@@ -142,6 +146,13 @@ Page({
       }
       this.load(idx)
     })
+  },
+
+  toggleTheme: theme.toggle,
+
+  onResize() {
+    this._winW = null
+    this.setData({ nav: navbar.metrics() }, () => this.measure())
   },
 
   onReady() {

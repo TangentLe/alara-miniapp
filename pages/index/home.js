@@ -1,3 +1,4 @@
+const theme = require('../../utils/theme')
 const navbar = require('../../utils/navbar')
 const practice = require('./practice')
 const exam = require('./exam')
@@ -7,6 +8,7 @@ const wrong = require('./wrong')
 module.exports = function home(initial) {
   return {
     data: {
+      darkMode: theme.isDark(),
       initial,
       active: initial,
       tabs: ['刷题', '模拟', '错题'],
@@ -21,12 +23,19 @@ module.exports = function home(initial) {
     },
 
     onShow() {
+      theme.sync(this)
       practice.refresh.call(this)
       exam.refresh.call(this)
       wrong.refresh.call(this)
       if (this.data.active === 0 && !this.data.stats.examDate) {
         this.setupTimer = setTimeout(() => this.goSetup(), 120)
       }
+    },
+
+    toggleTheme: theme.toggle,
+
+    onResize() {
+      this.setData({ navTop: navbar.topPadding() })
     },
 
     onHide() {

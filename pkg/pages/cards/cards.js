@@ -1,3 +1,4 @@
+const theme = require('../../../utils/theme')
 // 错题复习卡：单词卡 3D 翻转 + 左右滑动切换
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
@@ -43,6 +44,7 @@ function makeCard(id, wrong, progress) {
 
 Page({
   data: {
+    darkMode: theme.isDark(),
     current: null,
     total: 0,
     idx: 0,
@@ -53,6 +55,8 @@ Page({
     posText: '',
     empty: false
   },
+
+  onShow() { theme.sync(this) },
 
   onLoad(options) {
     const opts = options || {}

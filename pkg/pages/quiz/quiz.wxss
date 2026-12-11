@@ -7,7 +7,7 @@
 
 /* ── 顶部导航 ─────────────────────────── */
 .navbar {
-  background: #fff;
+  background: var(--card);
   border-bottom: 1rpx solid var(--line);
   position: sticky;
   top: 0;
@@ -35,11 +35,11 @@
   flex: none;
 }
 
-/* 标题绝对居中，不受左侧返回键与右侧胶囊占位影响 */
+/* 标题默认居中，在小屏上给日夜开关留出空间。 */
 .nav-mid {
   position: absolute;
-  left: 0;
-  right: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -47,8 +47,22 @@
 
 .nav-title { font-size: 30rpx; font-weight: 500; }
 
-/* 给右上角胶囊按钮留位 */
-.nav-gap { width: 180rpx; flex: none; }
+.quiz-theme {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.quiz-theme .theme-toggle {
+  background: var(--muted);
+}
+.quiz-theme .theme-toggle::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: -5px;
+  right: -5px;
+}
 
 /* 对错计数：放在胶囊下方，避免被遮挡 */
 .meta-row {
@@ -182,7 +196,7 @@
   align-items: center;
   padding: 14rpx 32rpx calc(14rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  background: #fff;
+  background: var(--card);
   border-top: 1rpx solid var(--line);
   box-shadow: 0 -6rpx 20rpx rgba(26, 29, 33, 0.06);
 }
@@ -231,7 +245,7 @@
 .sheet {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  background: #fff;
+  background: var(--card);
   border-radius: 24rpx 24rpx 0 0;
   padding-bottom: env(safe-area-inset-bottom);
   box-shadow: 0 -8rpx 32rpx rgba(20, 24, 31, .12);
@@ -269,7 +283,7 @@
   height: 76rpx;
   border: 1rpx solid var(--line);
   border-radius: 10rpx;
-  background: #fff;
+  background: var(--card);
   color: var(--text-2);
   font-size: 26rpx;
   display: flex;
@@ -308,7 +322,7 @@
 .lg { display: flex; align-items: center; gap: 8rpx; }
 .dot {
   width: 18rpx; height: 18rpx; border-radius: 4rpx;
-  border: 1rpx solid var(--line); background: #fff;
+  border: 1rpx solid var(--line); background: var(--card);
 }
 .dot-ok { background: var(--ok-weak); border-color: var(--ok); }
 .dot-bad { background: var(--bad-weak); border-color: var(--bad); }

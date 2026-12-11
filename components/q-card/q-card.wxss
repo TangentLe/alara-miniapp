@@ -23,14 +23,14 @@
   padding: 0 14rpx;
   border-radius: 22rpx;
   border: 1rpx solid var(--line);
-  background: #fff;
+  background: var(--card);
   color: var(--text-3);
   font-size: 24rpx;
 }
 
 .fav.on {
   border-color: var(--warn);
-  background: #FFF7EA;
+  background: var(--fav-bg);
   color: var(--warn);
 }
 
@@ -50,7 +50,7 @@
 }
 
 .tag-cat {
-  background: #F1F3F7;
+  background: var(--muted);
   color: var(--text-2);
 }
 
@@ -61,8 +61,8 @@
 
 /* 多选用橙色强调 */
 .tag-multi {
-  background: #FFF0E0;
-  color: #C4691A;
+  background: var(--multi-bg);
+  color: var(--multi-text);
   font-weight: 500;
 }
 
@@ -83,6 +83,7 @@
 }
 
 .fig {
+  background: #fff;
   border-radius: 8rpx;
 }
 
@@ -112,7 +113,7 @@
   padding: 18rpx 26rpx 18rpx 14rpx;   /* 右侧留 26rpx 给标记，标记绝对定位不占文字宽度 */
   border-radius: 16rpx;
   border: 2rpx solid var(--line);
-  background: #fff;
+  background: var(--card);
   transition: background .15s, border-color .15s;
 }
 
@@ -121,7 +122,7 @@
   width: 42rpx;
   height: 42rpx;
   border-radius: 50%;
-  background: #F1F3F7;
+  background: var(--muted);
   color: var(--text-2);
   font-size: 22rpx;
   display: flex;
@@ -173,25 +174,25 @@
   border-color: var(--brand);
   background: var(--brand-weak);
 }
-.opt-sel .optkey { background: var(--brand); color: #fff; }
+.opt-sel .optkey { background: var(--brand); color: var(--on-accent); }
 
 .opt-right {
   border-color: var(--ok);
   background: var(--ok-weak);
 }
-.opt-right .optkey { background: var(--ok); color: #fff; }
-.opt-right .opttext { color: #0B6B36; }
+.opt-right .optkey { background: var(--ok); color: var(--on-accent); }
+.opt-right .opttext { color: var(--ok-text); }
 
 .opt-wrong {
   border-color: var(--bad);
   background: var(--bad-weak);
 }
-.opt-wrong .optkey { background: var(--bad); color: #fff; }
-.opt-wrong .opttext { color: #A8262A; }
+.opt-wrong .optkey { background: var(--bad); color: var(--on-accent); }
+.opt-wrong .opttext { color: var(--bad-text); }
 
 .opt-missed {
   border-color: var(--ok);
-  background: #fff;
+  background: var(--card);
 }
 .opt-missed .optkey { background: var(--ok-weak); color: var(--ok); }
 
@@ -210,7 +211,7 @@
   padding: 12rpx;
   border: 2rpx solid var(--line);
   border-radius: 16rpx;
-  background: #fff;
+  background: var(--card);
   transition: border-color .15s, background .15s;
 }
 
@@ -253,21 +254,21 @@
   background: var(--brand-weak);
 }
 
-.tile.opt-sel .optkey { background: var(--brand); color: #fff; }
+.tile.opt-sel .optkey { background: var(--brand); color: var(--on-accent); }
 
 .tile.opt-right {
   border-color: var(--ok);
   background: var(--ok-weak);
 }
 
-.tile.opt-right .optkey { background: var(--ok); color: #fff; }
+.tile.opt-right .optkey { background: var(--ok); color: var(--on-accent); }
 
 .tile.opt-wrong {
   border-color: var(--bad);
   background: var(--bad-weak);
 }
 
-.tile.opt-wrong .optkey { background: var(--bad); color: #fff; }
+.tile.opt-wrong .optkey { background: var(--bad); color: var(--on-accent); }
 
 .tile.opt-missed {
   border-color: var(--ok);
@@ -328,7 +329,7 @@
   color: var(--text-2);
 }
 
-.qbanner-review { background: #F1F3F7; }
+.qbanner-review { background: var(--muted); }
 .qbanner-review .qbanner-title { color: var(--text-2); }
 
 

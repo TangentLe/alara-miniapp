@@ -1,4 +1,4 @@
-<view class="paper">
+<view class="{{darkMode ? 'theme-dark' : ''}} paper">
   <view class="topbar" style="padding-top: {{statusBar}}px">
     <view class="topbar-row" style="padding-right: {{rightPad}}px">
       <view class="back" bindtap="onBack">‹</view>

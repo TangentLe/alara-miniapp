@@ -1,3 +1,4 @@
+<view class="home-root {{darkMode ? 'theme-dark' : ''}}">
 <app-header />
 <view class="home" style="top: {{navTop}}px; --panel-height: calc(100vh - {{navTop}}px);"
   data-initial="{{initial}}" bindtouchstart="{{motion.start}}" bindtouchmove="{{motion.move}}"
@@ -33,4 +34,9 @@
       </view>
     </view>
   </view>
+</view>
+
+<view class="home-theme">
+  <include src="../../components/theme-toggle.wxml" />
+</view>
 </view>

@@ -172,3 +172,10 @@
 }
 
 .practice-panel .hm-grid.dense .hm-month-cell { font-size: 15rpx; }
+
+.theme-dark .practice-panel .lv0 { background: #2A3342; color: #AFBDCF; }
+.theme-dark .practice-panel .lv1 { background: #233E65; color: #BDD7FF; }
+.theme-dark .practice-panel .lv2 { background: #355C92; color: #EDF4FF; }
+.theme-dark .practice-panel .lv3 { background: #527BC0; color: #FFF; }
+.theme-dark .practice-panel .lv4 { background: #8BB7FF; color: #101823; }
+.theme-dark .practice-panel .hm-cell.future { background: #222934; color: #8190A6; }

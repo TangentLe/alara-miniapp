@@ -1,3 +1,4 @@
+const theme = require('../../../utils/theme')
 // 成绩页：得分 / 及格判定 / 单选多选拆解 / 错题逐题回看
 const bank = require('../../../utils/bank')
 
@@ -43,6 +44,7 @@ function buildReview(d) {
 
 Page({
   data: {
+    darkMode: theme.isDark(),
     loaded: false,
     totalScore: 120,
     score: 0,
@@ -59,6 +61,8 @@ Page({
     showWrong: false,
     wrongBtnText: '查看错题'
   },
+
+  onShow() { theme.sync(this) },
 
   onLoad() {
     let last = null

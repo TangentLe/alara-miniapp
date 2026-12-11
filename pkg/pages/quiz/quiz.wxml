@@ -1,12 +1,15 @@
-<view class="wrap" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
+<view class="{{darkMode ? 'theme-dark' : ''}} wrap" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd">
   <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
-  <view class="navbar" style="padding-top: {{statusBar}}px">
-    <view class="navbar-inner">
+  <view class="navbar" style="padding-top: {{nav.statusBarHeight}}px">
+    <view class="navbar-inner" style="height: {{nav.navHeight}}px;">
       <view class="nav-back" bindtap="back">‹</view>
-      <view class="nav-mid">
+      <view class="nav-mid" style="left: {{nav.titleCenter}}px;">
         <text class="nav-title">{{modeName}}</text>
       </view>
-      <view class="nav-gap"></view>
+      <view class="quiz-theme" style="right: {{nav.buttonRight}}px; width: {{nav.buttonSize}}px; height: {{nav.buttonSize}}px;"
+        catchtouchstart="noop" catchtouchmove="noop" catchtouchend="noop">
+        <include src="../../../components/theme-toggle.wxml" />
+      </view>
     </view>
 
     <view class="meta-row">
