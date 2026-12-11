@@ -6,7 +6,7 @@ const store = require('../../utils/store.js')
 Component({
   properties: {
     q: { type: Object, value: null, observer: 'onQChange' },
-    opts: { type: Array, value: [] },
+    opts: { type: Array, value: [], observer: 'onOptsChange' },
     // 选项状态映射 { A: 'normal'|'sel'|'right'|'wrong'|'missed' }
     states: { type: Object, value: {} },
     disabled: { type: Boolean, value: false },
@@ -16,10 +16,17 @@ Component({
 
   data: {
     figs: [],
-    fav: false
+    fav: false,
+    grid: false          // 选项全是图片时用 2×2 宫格
   },
 
   methods: {
+    /** 所有选项都有配图时，改用宫格排版 */
+    onOptsChange(opts) {
+      const grid = !!(opts && opts.length && opts.every(o => o.i))
+      if (grid !== this.data.grid) this.setData({ grid })
+    },
+
     /** 题干配图按真实比例算出显示尺寸（高度上限 220rpx），避免留白边 */
     onQChange(q) {
       if (q && q.id) this.setData({ fav: store.isFav(q.id) })
