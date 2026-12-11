@@ -290,7 +290,12 @@
 .qbanner-ok { background: var(--ok-weak); }
 .qbanner-ok .qbanner-title { color: var(--ok); }
 
-.qbanner-bad { background: var(--bad-weak); }
+.qbanner-bad {
+  background: var(--bad-weak);
+  flex-direction: row;
+  align-items: baseline;
+  gap: 14rpx;
+}
 .qbanner-bad .qbanner-title { color: var(--bad); }
 
 .qbanner-review { background: #F1F3F7; }
