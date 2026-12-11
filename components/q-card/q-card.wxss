@@ -87,11 +87,12 @@
 }
 
 .opt {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 16rpx;
+  gap: 12rpx;
   min-height: 104rpx;
-  padding: 18rpx 20rpx;
+  padding: 18rpx 26rpx 18rpx 14rpx;   /* 右侧留 26rpx 给标记，标记绝对定位不占文字宽度 */
   border-radius: 16rpx;
   border: 2rpx solid var(--line);
   background: #fff;
@@ -100,12 +101,12 @@
 
 .optkey {
   flex: none;
-  width: 52rpx;
-  height: 52rpx;
+  width: 42rpx;
+  height: 42rpx;
   border-radius: 50%;
   background: #F1F3F7;
   color: var(--text-2);
-  font-size: 26rpx;
+  font-size: 22rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -135,12 +136,14 @@
 
 /* 对错标记：始终占位，避免作答后挤窄选项文字导致换行变化 */
 .markslot {
-  flex: none;
-  width: 32rpx;            /* 实际占位 = 32 - 12 = 20rpx，文字宽度不变 */
-  margin-right: -12rpx;    /* 标记整体右移，贴近选项边框 */
+  position: absolute;
+  right: 4rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20rpx;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 .mark { font-size: 20rpx; font-weight: 600; line-height: 1.4; }
