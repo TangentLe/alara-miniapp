@@ -708,7 +708,7 @@ t-duo-0119,图片题,multi,25,电离辐射是指其携带的能量足以使物�
 t-duo-0120,图片题,multi,26,闪烁探测器具有分辨时间短、探测效率高和能测量射线能量等优点，是目前应用最广的辐射探测器之一。下列探测器中属于无机闪烁体探测器的是,碘化钠,碘化铯,硫化锌,锂玻璃,,/pkg/assets/images/35cf8b6d108b.jpg,/pkg/assets/images/3336d29e139c.jpg,/pkg/assets/images/5a0898494c0e.jpg,/pkg/assets/images/c787e88696b0.jpg,,ABCD,,
 t-duo-0121,图片题,multi,27,下列探测器中属于半导体探测器有,金硅面垒,平面硅（PIPS）,高纯锗,锂玻璃,,/pkg/assets/images/c787e88696b0.jpg,/pkg/assets/images/cbe3c6d77dd7.jpg,/pkg/assets/images/ae104b63300f.jpg,/pkg/assets/images/355ae10a0789.jpg,,ABC,,
 t-duo-0122,图片题,multi,28,下列探测器中属于闪烁体探测器有,电离室,平面硅（PIPS）,液体闪烁器,碘化铯,,/pkg/assets/images/4ab5927f72c8.jpg,/pkg/assets/images/ae104b63300f.jpg,/pkg/assets/images/e2c975231935.jpg,/pkg/assets/images/3336d29e139c.jpg,,CD,,
-t-duo-0123,图片题,multi,29,下列探测器中常用于中子探测的有,硫化锌,BF3正比计数器,3He 正比计数器,锂玻璃,,/pkg/assets/images/5a0898494c0e.jpg,/pkg/assets/images/74b00f641f40.jpg,/pkg/assets/images/6beaea4889ba.jpg,/pkg/assets/images/2e12b1e3db8f.jpg,,ABCD,,
+t-duo-0123,图片题,multi,29,下列探测器中常用于中子探测的有,硫化锌,BF_{3}正比计数器,3He 正比计数器,锂玻璃,,/pkg/assets/images/5a0898494c0e.jpg,/pkg/assets/images/74b00f641f40.jpg,/pkg/assets/images/6beaea4889ba.jpg,/pkg/assets/images/2e12b1e3db8f.jpg,,ABCD,,
 t-duo-0124,图片题,multi,30,核试验的类型包括以下哪些方式,地上核试验,地下核试验,高空核试验,水下核试验,,,,,,,ABCD,,
 t-duo-0125,图片题,multi,31,电离辐射是指其携带的能量足以使物质原子或分子中的电子成为自由态，从而使这些原子或分子发生电离现象的辐射。下列属于电离辐射的是,电脑,灯源,电子加速器,辐照灭菌,,,,,,,CD,,
 t-duo-0126,图片题,multi,32,气体探测器收集的带电粒子数目与电压关系曲线如下图。下列描述正确的是,Ⅰ区内收集的离子对数目随收集电压而增加,Ⅱ区内工作气体中产生的离子对被完全收集，因而在一定的电压范围内，收集离子对数目不随工作电压而变化,Ⅲ区内随着电压增加，电子在被收集前被加速,Ⅳ区内随着电压的增加，气体的放大倍数与收集到的总电量成正比的严格关系被打破,,,,,,,ABCD,/pkg/assets/images/ca7edca044b2.jpg,
