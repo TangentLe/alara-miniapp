@@ -154,3 +154,26 @@
 
 
 
+
+
+/* 密集排版（跨度 > 2 个月）：每行 2 周，格子更小 */
+.hm-grid.dense { gap: 5rpx; }
+
+.hm-grid.dense .hm-cell {
+  width: calc((100% - 65rpx) / 14);
+  height: 34rpx;
+  border-radius: 6rpx;
+  font-size: 14rpx;
+}
+
+.hm-grid.dense .hm-month {
+  font-size: 11rpx;
+  top: 0;
+  left: 1rpx;
+}
+
+.hm-grid.dense .hm-star {
+  font-size: 12rpx;
+  top: 0;
+  right: 1rpx;
+}

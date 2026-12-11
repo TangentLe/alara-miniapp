@@ -31,8 +31,14 @@ function buildHeatmap(examDate) {
   const exam = examDate ? new Date(examDate + 'T00:00:00') : null
   if (exam && !isNaN(exam) && exam > today) end = exam
 
-  // 最多显示 5 周（35 天），保证首屏能放下按钮
-  if (Math.round((end - start) / DAY) + 1 > 35) start = new Date(end.getTime() - 34 * DAY)
+  let rangeDays = Math.round((end - start) / DAY) + 1
+  // 超过 2 个月（60 天）改用密集排版：每行 2 周（14 格），格子更小
+  const dense = rangeDays > 60
+  const cap = dense ? 112 : 35
+  if (rangeDays > cap) {
+    start = new Date(end.getTime() - (cap - 1) * DAY)
+    rangeDays = cap
+  }
 
   const cells = []
   const pad = (start.getDay() + 6) % 7   // 周一=0
@@ -65,7 +71,7 @@ function buildHeatmap(examDate) {
     else break
   }
   const totalDays = Math.round((end - start) / DAY) + 1
-  return { cells, weekLabel: WEEK_LABEL, streak, totalDays, doneDays: doneDays.length }
+  return { cells, weekLabel: WEEK_LABEL, streak, totalDays, dense, doneDays: doneDays.length }
 }
 
 Page({
