@@ -330,7 +330,7 @@ Page({
     const snapPane = (h, idx) => ({
       dir, kind: 'snap', idx,
       q: h.q, opts: h.opts, states: h.states, submitted: true,
-      banner: { type: 'review', title: '回看', sub: '已作答' },
+      banner: null,
       multi: h.q.type === 'multi'
     })
     if (dir === 'prev') {
@@ -458,7 +458,7 @@ Page({
       correct: h.correct,
       answerText: h.answerText,
       submitted: true,
-      banner: { type: 'review', title: '回看', sub: '已作答 · 左右滑动切换' },
+      banner: null,
       multi: h.q.type === 'multi',
       dragX: 0, sidePane: null,
       scrollTop: 0

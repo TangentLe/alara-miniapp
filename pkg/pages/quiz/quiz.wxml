@@ -103,7 +103,7 @@
 
   <!-- 底部操作 -->
   <view wx:if="{{!finished && q}}" class="footer">
-    <view wx:if="{{reviewing}}" class="hint t3">右滑看更早的题 · 左滑回到当前题</view>
+    <view wx:if="{{reviewing}}" class="hint"></view>
     <view wx:elif="{{multi && !submitted}}" class="btn-row">
       <view class="btn btn-plain btn-all" bindtap="onSelectAll">全选</view>
       <view class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
