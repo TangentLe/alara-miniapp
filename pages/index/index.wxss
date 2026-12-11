@@ -95,29 +95,23 @@
 }
 
 .hm-wd {
-  width: calc((100% - 60rpx) / 7);
   text-align: center;
   font-size: 22rpx;
   color: var(--text-3);
+  flex: none;
 }
 
-.hm-week.dense { gap: 5rpx; }
-
-.hm-week.dense .hm-wd {
-  width: calc((100% - 65rpx) / 14);
-  font-size: 16rpx;
-}
+.hm-week.dense .hm-wd { font-size: 16rpx; }
 
 .hm-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 8rpx;
+  align-content: flex-start;
 }
 
 .hm-cell {
   position: relative;
-  width: calc((100% - 60rpx) / 7);
-  height: 58rpx;
+  flex: none;
   border-radius: 8rpx;
   background: #EFF1F5;
   box-sizing: border-box;
@@ -164,12 +158,7 @@
 
 
 /* 密集排版（跨度 > 2 个月）：每行 2 周，格子更小 */
-.hm-grid.dense { gap: 5rpx; }
-
 .hm-grid.dense .hm-cell {
-  width: calc((100% - 65rpx) / 14);
-  height: 34rpx;
-  border-radius: 6rpx;
   font-size: 14rpx;
 }
 

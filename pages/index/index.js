@@ -34,7 +34,9 @@ function buildHeatmap(examDate) {
   let rangeDays = Math.round((end - start) / DAY) + 1
   // 超过 2 个月（60 天）改用密集排版：每行 2 周（14 格），格子更小
   const dense = rangeDays > 60
-  const cap = dense ? 112 : 35
+  const rows = dense ? 8 : 4                      // 固定行数，卡片高度不随日期多少变化
+  const cols = dense ? 14 : 7
+  const cap = rows * cols
   if (rangeDays > cap) {
     start = new Date(end.getTime() - (cap - 1) * DAY)
     rangeDays = cap
@@ -72,7 +74,11 @@ function buildHeatmap(examDate) {
   }
   const totalDays = Math.round((end - start) / DAY) + 1
   const weekLabel = dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
-  return { cells, weekLabel, streak, totalDays, dense, doneDays: doneDays.length }
+  // 正方形格子：按 750rpx 设计宽度算（卡片内宽 ≈ 638rpx）
+  const cell = dense ? 41 : 84
+  const gap = dense ? 5 : 8
+  const gridH = rows * cell + (rows - 1) * gap
+  return { cells, weekLabel, streak, totalDays, dense, cell, gap, gridH, doneDays: doneDays.length }
 }
 
 Page({

@@ -55,15 +55,16 @@
       <text class="t3">连续 {{hm.streak}} 天 · 今日 {{stats.todayDone}} 题</text>
     </view>
 
-    <view class="hm-week {{hm.dense ? 'dense' : ''}}">
-      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
+    <view class="hm-week {{hm.dense ? 'dense' : ''}}" style="gap: {{hm.gap}}rpx;">
+      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index" style="width: {{hm.cell}}rpx;">{{item}}</text>
     </view>
 
-    <view class="hm-grid {{hm.dense ? 'dense' : ''}}">
+    <view class="hm-grid {{hm.dense ? 'dense' : ''}}" style="height: {{hm.gridH}}rpx; gap: {{hm.gap}}rpx;">
       <view
         wx:for="{{hm.cells}}"
         wx:key="key"
         class="hm-cell {{item.empty ? 'pad' : 'lv' + item.level}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
+        style="width: {{hm.cell}}rpx; height: {{hm.cell}}rpx;"
       >
         <text wx:if="{{!item.empty}}">{{item.label}}</text>
         <text wx:if="{{item.month}}" class="hm-month">{{item.month}}月</text>
