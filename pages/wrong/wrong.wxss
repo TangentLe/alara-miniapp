@@ -58,12 +58,6 @@
   margin: 0 32rpx;
 }
 
-.stat-note {
-  margin: 16rpx 8rpx 40rpx;
-  font-size: 24rpx;
-  line-height: 1.6;
-}
-
 /* 入口卡片 */
 .grid {
   display: flex;
@@ -184,8 +178,6 @@
 .hd { padding: 4rpx 0 16rpx; }
 
 .stats { padding: 28rpx 32rpx; }
-
-.stat-note { margin-bottom: 20rpx; }
 
 .fav-entry { padding: 22rpx 32rpx; margin-bottom: 20rpx; }
 
