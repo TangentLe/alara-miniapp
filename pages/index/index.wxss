@@ -192,3 +192,5 @@
 }
 
 .hm-grid.dense .hm-month-cell { font-size: 15rpx; }
+
+.screen { height: 100vh; overflow: hidden; }

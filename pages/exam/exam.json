@@ -1,6 +1,8 @@
 {
   "navigationBarTitleText": "",
   "usingComponents": {
-    "progress-bar": "/components/progress-bar/progress-bar"
-  }
+    "progress-bar": "/components/progress-bar/progress-bar",
+    "app-header": "/components/app-header/app-header"
+  },
+  "navigationStyle": "custom"
 }

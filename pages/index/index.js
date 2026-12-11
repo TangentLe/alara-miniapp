@@ -1,5 +1,6 @@
 const store = require('../../utils/store')
 const tabSwipe = require('../../utils/tabswipe')
+const navbar = require('../../utils/navbar')
 const pkg = require('../../utils/pkg')
 const bank = require('../../utils/bank')
 
@@ -81,7 +82,8 @@ function buildHeatmap(examDate) {
 Page({
   data: {
     dragX: 0,
-    enterCls: '',
+    enterHide: false,
+    navTop: 0,
     dragging: false,
     stats: null,
     todayLabel: '',
@@ -100,6 +102,14 @@ Page({
       setTimeout(() => this.goSetup(), 120)
     }
   },
+  onLoad() {
+    this.setData({ navTop: navbar.topPadding() })
+  },
+
+  onHide() {
+    tabSwipe.leave(this)
+  },
+
 
   goSetup() {
     wx.navigateTo({ url: '/pages/setup/setup' })

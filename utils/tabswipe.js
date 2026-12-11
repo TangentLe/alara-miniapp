@@ -77,7 +77,7 @@ function handlers(index) {
   }
 }
 
-/** 页面 onShow 时调用：新页从对应方向滑入 */
+/** 页面 onShow 时调用：新页从对应方向（先隐藏）滑入 */
 function enter(page, index) {
   const g = appGlobal()
   const dir = g.tabEnter
@@ -87,11 +87,23 @@ function enter(page, index) {
   let d = dir
   if (!d && typeof last === 'number' && last !== index) d = index > last ? 1 : -1
 
-  // 用两套同名动画交替，强制每次切换都重新播放
-  page._fx = !page._fx
-  const suffix = page._fx ? '' : '2'
-  const cls = d > 0 ? 'tab-in-right' + suffix : d < 0 ? 'tab-in-left' + suffix : ''
-  page.setData({ dragX: 0, dragging: false, enterCls: cls })
+  if (!d) {
+    page.setData({ dragX: 0, dragging: false, enterHide: false })
+    return
+  }
+  // 第一步：内容保持隐藏并挪到进入方向（此时屏幕上看不到内容，不会闪）
+  page.setData({ dragX: d * win() * 0.32, dragging: true, enterHide: true })
+  // 第二步：先恢复过渡并显示内容
+  setTimeout(() => {
+    page.setData({ dragging: false, enterHide: false })
+    // 第三步：下一帧再归位，确保过渡真正生效
+    setTimeout(() => page.setData({ dragX: 0 }), 32)
+  }, 32)
 }
 
-module.exports = { TABS, handlers, enter }
+/** 页面 onHide 时调用：把内容藏起来，下次回来第一帧不会显示在原位 */
+function leave(page) {
+  page.setData({ enterHide: true, dragX: 0 })
+}
+
+module.exports = { TABS, handlers, enter, leave }

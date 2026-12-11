@@ -1,6 +1,7 @@
 // 错题回顾入口（tabBar 页）：总错题 / 待复习统计 + 错题分布 + 入口
 const store = require('../../utils/store')
 const tabSwipe = require('../../utils/tabswipe')
+const navbar = require('../../utils/navbar')
 const bank = require('../../utils/bank')
 const pkg = require('../../utils/pkg')
 
@@ -19,7 +20,8 @@ function countPending(wrong) {
 Page({
   data: {
     dragX: 0,
-    enterCls: '',
+    enterHide: false,
+    navTop: 0,
     dragging: false,
     total: 0,
     pending: 0,
@@ -59,6 +61,14 @@ Page({
       dist: dist
     })
   },
+  onLoad() {
+    this.setData({ navTop: navbar.topPadding() })
+  },
+
+  onHide() {
+    tabSwipe.leave(this)
+  },
+
 
   goCards() {
     pkg.ensure(ok => { if (ok) wx.navigateTo({ url: '/pkg/pages/cards/cards' }) })

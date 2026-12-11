@@ -1,6 +1,9 @@
+<view class="screen">
+<app-header />
+
 <view
-  class="page {{dragging ? 'swipe-dragging' : 'swipe-anim'}} {{enterCls}}"
-  style="transform: translateX({{dragX}}px);"
+  class="page {{dragging ? 'swipe-dragging' : 'swipe-anim'}} {{enterHide ? 'enter-hide' : ''}}"
+  style="transform: translateX({{dragX}}px); padding-top: {{navTop}}px;"
   bindtouchstart="onSwipeStart"
   bindtouchmove="onSwipeMove"
   bindtouchend="onSwipeEnd"
@@ -80,4 +83,5 @@
     </view>
     <view class="btn btn-ghost" bindtap="goPractice">去刷题</view>
   </block>
+</view>
 </view>

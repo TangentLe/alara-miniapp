@@ -1,6 +1,7 @@
 // 模拟考试入口：展示卷面构成、知识结构，并列出最近几次成绩
 const store = require('../../utils/store')
 const tabSwipe = require('../../utils/tabswipe')
+const navbar = require('../../utils/navbar')
 const pkg = require('../../utils/pkg')
 
 const RECENT_LIMIT = 5
@@ -8,7 +9,8 @@ const RECENT_LIMIT = 5
 Page({
   data: {
     dragX: 0,
-    enterCls: '',
+    enterHide: false,
+    navTop: 0,
     dragging: false,
     cats: [
       { name: '基础知识', pct: 30, color: '#2B6BE4' },
@@ -25,6 +27,14 @@ Page({
     }
     this.loadRecent()
   },
+  onLoad() {
+    this.setData({ navTop: navbar.topPadding() })
+  },
+
+  onHide() {
+    tabSwipe.leave(this)
+  },
+
 
   loadRecent() {
     const raw = store.getHistory()
