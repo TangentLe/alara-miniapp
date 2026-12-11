@@ -32,6 +32,19 @@
     <text wx:if="{{banner.sub}}" class="qbanner-sub">{{banner.sub}}</text>
   </view>
 
+  <!-- 单选答对：选项上方的小烟花 -->
+  <view wx:if="{{celebrate}}" class="fx">
+    <view class="fx-ring"></view>
+    <view class="fx-dot fx-d1"></view>
+    <view class="fx-dot fx-d2"></view>
+    <view class="fx-dot fx-d3"></view>
+    <view class="fx-dot fx-d4"></view>
+    <view class="fx-dot fx-d5"></view>
+    <view class="fx-dot fx-d6"></view>
+    <view class="fx-dot fx-d7"></view>
+    <view class="fx-dot fx-d8"></view>
+  </view>
+
   <!-- 选项全是图片：2×2 宫格 -->
   <view class="optgrid" wx:if="{{grid}}">
     <view

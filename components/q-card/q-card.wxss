@@ -316,3 +316,60 @@
 .tile.shake {
   animation: optShake .42s ease-in-out;
 }
+
+
+/* ── 单选答对的小烟花（不占布局高度，飘在选项上方）───── */
+.fx {
+  position: relative;
+  height: 0;
+  pointer-events: none;
+}
+
+.fx-ring {
+  position: absolute;
+  left: 50%;
+  top: 2rpx;
+  width: 26rpx;
+  height: 26rpx;
+  margin-left: -13rpx;
+  border-radius: 50%;
+  border: 4rpx solid var(--ok);
+  opacity: 0;
+  animation: fxRing .72s ease-out forwards;
+}
+
+@keyframes fxRing {
+  0%   { transform: scale(.2); opacity: .9; }
+  70%  { opacity: .45; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+.fx-dot {
+  position: absolute;
+  left: 50%;
+  top: 6rpx;
+  width: 12rpx;
+  height: 12rpx;
+  margin-left: -6rpx;
+  border-radius: 50%;
+  opacity: 0;
+  animation: .78s ease-out forwards;
+}
+
+.fx-d1 { background: #FFB020; animation-name: fxd1; }
+.fx-d2 { background: #12A150; animation-name: fxd2; }
+.fx-d3 { background: #2B6BE4; animation-name: fxd3; }
+.fx-d4 { background: #E5484D; animation-name: fxd4; }
+.fx-d5 { background: #7B61FF; animation-name: fxd5; }
+.fx-d6 { background: #00A3B5; animation-name: fxd6; }
+.fx-d7 { background: #D6409F; animation-name: fxd7; }
+.fx-d8 { background: #E8A33D; animation-name: fxd8; }
+
+@keyframes fxd1 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(-120rpx,-70rpx) scale(.3);opacity:0} }
+@keyframes fxd2 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(-52rpx,-86rpx) scale(.3);opacity:0} }
+@keyframes fxd3 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(6rpx,-96rpx) scale(.3);opacity:0} }
+@keyframes fxd4 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(64rpx,-74rpx) scale(.3);opacity:0} }
+@keyframes fxd5 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(96rpx,-34rpx) scale(.3);opacity:0} }
+@keyframes fxd6 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(-104rpx,-8rpx) scale(.3);opacity:0} }
+@keyframes fxd7 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(44rpx,-98rpx) scale(.3);opacity:0} }
+@keyframes fxd8 { 0%{transform:translate(0,0) scale(1);opacity:1} 100%{transform:translate(-32rpx,-104rpx) scale(.3);opacity:0} }
