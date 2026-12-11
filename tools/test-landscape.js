@@ -101,8 +101,15 @@ function isLong(q) {
   card.onQChange(q)
   return card.data.longStem
 }
-const longIds = require('../data/questions').filter(isLong).map(q => q.id).sort()
-assert.deepEqual(longIds, ['f3-duo-0129', 'f3-duo-0139', 'f3-duo-0152', 'f3-duo-0153'])
+const longQuestions = require('../data/questions').filter(isLong)
+assert.equal(longQuestions.length, 15)
+const law30 = bank.byId('f2-duo-0143')
+assert(isLong(law30))
+assert(!isLong({ ...law30, opts: [] }))
+assert(isLong({ ...law30, opts: law30.opts.slice().reverse() }))
+const boundary = { stem: '题'.repeat(100), opts: [{ t: '项'.repeat(99) }, { i: 'image.png' }] }
+assert(!isLong(boundary))
+assert(isLong({ ...boundary, opts: [...boundary.opts, { t: '字' }] }))
 assert(isLong(bank.byId('f3-duo-0139')))
 assert(!isLong({ stem: '题'.repeat(116) + ' ^{60}Co ' }))
 assert(isLong({ stem: '题'.repeat(121) }))

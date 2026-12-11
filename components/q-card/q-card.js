@@ -3,6 +3,20 @@ const imgDims = require('../../data/image-dims.js')
 const store = require('../../utils/store.js')
 
 const LONG_STEM_LIMIT = 120
+const LONG_QUESTION_MIN = 200
+
+// 不计空白和核素上下标标记。使用题库原选项，避免打乱顺序或切题时混入上一题的选项。
+function textLength(text) {
+  return (text || '').replace(/[\s^_{}]/g, '').length
+}
+
+function isLongQuestion(q) {
+  if (!q) return false
+  const stem = textLength(q.stem)
+  if (stem > LONG_STEM_LIMIT) return true
+  const total = (q.opts || []).reduce((sum, option) => sum + textLength(option.t), stem)
+  return total >= LONG_QUESTION_MIN
+}
 
 Component({
   properties: {
@@ -41,9 +55,7 @@ Component({
         this._questionId = q.id
         if (this.data.split) this.setData({ resetTop: this.data.resetTop ? 0 : 1 })
       }
-      // 忽略空白和核素上下标标记。切换题目时同时清除上一题的长题状态。
-      const length = ((q && q.stem) || '').replace(/[\s^_{}]/g, '').length
-      this.setData({ longStem: length > LONG_STEM_LIMIT, fav: !!(q && q.id && store.isFav(q.id)) })
+      this.setData({ longStem: isLongQuestion(q), fav: !!(q && q.id && store.isFav(q.id)) })
       if (!q || !q.imgs || !q.imgs.length) {
         if (this.data.figs && this.data.figs.length) this.setData({ figs: [] })
         return
