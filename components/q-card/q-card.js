@@ -2,6 +2,7 @@ const previewUtil = require('../../utils/preview.js')
 const imgDims = require('../../data/image-dims.js')
 const store = require('../../utils/store.js')
 
+const LONG_STEM_LIMIT = 120
 
 Component({
   properties: {
@@ -20,6 +21,7 @@ Component({
 
   data: {
     resetTop: 0,
+    longStem: false,
     figs: [],
     fav: false,
     grid: false          // 选项全是图片时用 2×2 宫格
@@ -39,7 +41,9 @@ Component({
         this._questionId = q.id
         if (this.data.split) this.setData({ resetTop: this.data.resetTop ? 0 : 1 })
       }
-      if (q && q.id) this.setData({ fav: store.isFav(q.id) })
+      // 忽略空白和核素上下标标记。切换题目时同时清除上一题的长题状态。
+      const length = ((q && q.stem) || '').replace(/[\s^_{}]/g, '').length
+      this.setData({ longStem: length > LONG_STEM_LIMIT, fav: !!(q && q.id && store.isFav(q.id)) })
       if (!q || !q.imgs || !q.imgs.length) {
         if (this.data.figs && this.data.figs.length) this.setData({ figs: [] })
         return

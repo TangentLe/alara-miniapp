@@ -443,6 +443,7 @@
 .tablet-heading .tag, .tablet-heading .fav { font-size: 14px; padding: 0 12px; }
 .tablet-heading .fav-ic { font-size: 18px; }
 .tablet-heading .qnum { font-size: 14px; }
+.tablet-heading.long-stem .qhead { margin-bottom: 0; }
 .tablet-heading .stem {
   max-height: 30vh;
   overflow-y: auto;

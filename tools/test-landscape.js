@@ -91,4 +91,20 @@ pending([{ height: 130 }, { height: 80 }])
 assert.equal(quiz.data.bodyPx, 634)
 assert.equal(quiz.data.bodyH, 586)
 assert.equal(home.data.navTop, 99)
-console.log('横竖屏、分屏、折叠、拖动中旋转、试卷和答题状态验证通过')
+// 使用真实题卡的属性观察器，覆盖长短题连续切换及上下标符号。
+let card
+global.Component = component => {
+  card = { ...component.methods, data: { ...component.data, split: true }, setData: current.setData }
+}
+require('../components/q-card/q-card')
+function isLong(q) {
+  card.onQChange(q)
+  return card.data.longStem
+}
+const longIds = require('../data/questions').filter(isLong).map(q => q.id).sort()
+assert.deepEqual(longIds, ['f3-duo-0129', 'f3-duo-0139', 'f3-duo-0152', 'f3-duo-0153'])
+assert(isLong(bank.byId('f3-duo-0139')))
+assert(!isLong({ stem: '题'.repeat(116) + ' ^{60}Co ' }))
+assert(isLong({ stem: '题'.repeat(121) }))
+assert(!isLong(null))
+console.log('横竖屏、分屏、折叠、长短题切换、拖动中旋转、试卷和答题状态验证通过')

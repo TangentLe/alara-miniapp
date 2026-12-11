@@ -1,7 +1,7 @@
 <view wx:if="{{split}}" class="split {{tablet ? 'tablet' : ''}}">
   <!-- 题干超长时单独滚动，换题后按题号重建以回到顶部。 -->
   <block wx:if="{{tablet}}">
-    <view class="tablet-heading" wx:for="{{[q]}}" wx:key="id">
+    <view class="tablet-heading {{longStem ? 'long-stem' : ''}}" wx:for="{{[q]}}" wx:key="id">
       <include src="./heading.wxml" />
     </view>
   </block>
@@ -12,6 +12,7 @@
         <block wx:if="{{!tablet}}">
           <include src="./heading.wxml" />
         </block>
+        <iso-text wx:if="{{tablet && longStem}}" class="stem" text="{{q.stem}}" />
         <include src="./prompt.wxml" />
       </view>
     </scroll-view>
