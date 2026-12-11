@@ -33,13 +33,20 @@
   <view class="card kcard">
     <view class="card-title">知识结构</view>
 
-    <view class="krow" wx:for="{{cats}}" wx:key="name">
-      <view class="khead between">
-        <text class="kname">{{item.name}}</text>
-        <text class="kpct mono">{{item.pct}}%</text>
-      </view>
-      <view class="kbar">
-        <progress-bar value="{{item.pct}}" total="{{100}}" />
+    <view class="segbar">
+      <view
+        class="seg"
+        wx:for="{{cats}}"
+        wx:key="name"
+        style="width: {{item.pct}}%; background: {{item.color}};"
+      ></view>
+    </view>
+
+    <view class="seglegend">
+      <view class="sl" wx:for="{{cats}}" wx:key="name">
+        <view class="sl-dot" style="background: {{item.color}};"></view>
+        <text class="sl-name">{{item.name}}</text>
+        <text class="sl-pct">{{item.pct}}%</text>
       </view>
     </view>
 

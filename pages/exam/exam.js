@@ -7,9 +7,9 @@ const RECENT_LIMIT = 3
 Page({
   data: {
     cats: [
-      { name: '基础知识', pct: 30 },
-      { name: '法律法规', pct: 30 },
-      { name: '专业实务', pct: 40 }
+      { name: '基础知识', pct: 30, color: '#2B6BE4' },
+      { name: '法律法规', pct: 30, color: '#12A150' },
+      { name: '专业实务', pct: 40, color: '#E8A33D' }
     ],
     recent: []
   },

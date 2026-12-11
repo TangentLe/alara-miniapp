@@ -31,14 +31,41 @@
 
 .kcard { margin-top: 24rpx; }
 
-.krow { padding: 8rpx 0 20rpx; }
+/* 知识结构：一条进度条分三段颜色 */
+.segbar {
+  display: flex;
+  height: 18rpx;
+  border-radius: 999rpx;
+  overflow: hidden;
+  background: var(--line);
+  margin: 6rpx 0 20rpx;
+}
 
-.khead { margin-bottom: 10rpx; }
+.seg { height: 100%; }
 
-.kname { font-size: 28rpx; color: var(--text-2); }
-.kpct { font-size: 28rpx; color: var(--text-3); }
+.seg + .seg { border-left: 2rpx solid #FFFFFF; }
 
-.kbar { width: 100%; }
+.seglegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx 32rpx;
+}
+
+.sl {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.sl-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sl-name { font-size: 26rpx; color: var(--text-2); }
+.sl-pct { font-size: 26rpx; color: var(--text-3); }
 
 .knote {
   font-size: 24rpx;
