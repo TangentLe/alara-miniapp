@@ -192,6 +192,7 @@ Page({
 
   load(i, anim, force, extra) {
     const { queue, mode, total } = this.data
+    this._live = null
     let idx = i
     // 顺序模式：跳过已经做过的题（包括随机模式刷过的）；答题卡跳转时 force 不做跳过
     if (mode === 'order' && !force) {
@@ -462,6 +463,15 @@ Page({
   showSnapshot(pos, extra) {
     const h = this.data.history[pos]
     if (!h) return
+    // 首次进入回看时，把当前题的现场（含选项顺序）存起来，回来时原样恢复
+    if (!this.data.reviewing) {
+      const d = this.data
+      this._live = {
+        idx: d.idx, q: d.q, opts: d.opts, states: d.states,
+        selected: d.selected, submitted: d.submitted, correct: d.correct,
+        answerText: d.answerText, banner: d.banner, multi: d.multi
+      }
+    }
     this.setData(Object.assign({
       viewPos: pos,
       reviewing: true,
@@ -481,10 +491,32 @@ Page({
     }, extra || {}))
   },
 
-  /** 回看模式下点按钮：直接回到当前正在做的题 */
+  /** 回到当前正在做的题：恢复进入回看前的现场，选项顺序保持原样 */
   backToLive(extra) {
-    this.load(this.data.liveIdx, null, false,
-      Object.assign({ reviewing: false, viewPos: this.data.history.length, anim: '' }, extra || {}))
+    const live = this._live
+    if (!live) {
+      this.load(this.data.liveIdx, null, false,
+        Object.assign({ reviewing: false, viewPos: this.data.history.length, anim: '' }, extra || {}))
+      return
+    }
+    this.setData(Object.assign({
+      idx: live.idx,
+      q: live.q,
+      opts: live.opts,
+      states: live.states,
+      selected: live.selected,
+      submitted: live.submitted,
+      correct: live.correct,
+      answerText: live.answerText,
+      banner: live.banner,
+      multi: live.multi,
+      reviewing: false,
+      viewPos: this.data.history.length,
+      anim: '',
+      dragX: 0,
+      sidePane: null,
+      scrollTop: this.nextScrollTop()
+    }, extra || {}))
   },
 
   next() {
