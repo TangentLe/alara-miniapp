@@ -136,7 +136,8 @@
 /* 对错标记：始终占位，避免作答后挤窄选项文字导致换行变化 */
 .markslot {
   flex: none;
-  width: 20rpx;
+  width: 32rpx;            /* 实际占位 = 32 - 12 = 20rpx，文字宽度不变 */
+  margin-right: -12rpx;    /* 标记整体右移，贴近选项边框 */
   display: flex;
   align-items: center;
   justify-content: flex-end;
