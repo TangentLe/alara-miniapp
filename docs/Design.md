@@ -83,6 +83,17 @@
 
 ---
 
+## 4.0 日夜模式与横屏（v2.0.3）
+
+- **日夜模式**：`utils/theme.js` 维护单一开关（存于 `qz_settings.darkMode`）。
+  `app.wxss` 定义两套 CSS 变量，页面根节点加 `.theme-dark` 即可整体换色（不重排布局）；
+  入口在首页右下角浮动按钮和刷题页导航栏右侧，切换后 `wx.setNavigationBarColor` / `setBackgroundColor` 同步系统栏颜色。
+- **横屏（平板 / 手机横屏）**：`app.json` 开 `resizable` + `window.pageOrientation: "auto"`；
+  `utils/navbar.js` 统一按微信胶囊实际坐标计算状态栏、导航高度、右侧安全区，并在 `onResize` 时重算。
+  首页在宽窗口变为双栏网格；刷题/组卷答题页改为左右分栏（题干左、选项右，各自独立滚动），
+  免去「选项被底部按钮挤住」；选项在平板下整体靠下，贴近操作条。
+- 自测脚本：`tools/test-theme.js`、`tools/test-landscape.js`（Node 环境模拟 wx，不进小程序包）。
+
 ## 4.1 品牌头（v2.0.2 末）
 
 - 三个首页入口共用 `navigationStyle: custom`，自绘顶部品牌条 `components/app-header`：
