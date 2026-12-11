@@ -12,6 +12,16 @@
   overflow: hidden;
   font-size: 15px;
 }
+/* 平板固定整个答题视口，顶栏留在布局流中，只让下方两栏滚动。 */
+@media (min-height: 550px) {
+  .wrap.landscape, .paper.landscape {
+    position: fixed;
+    top: 0; right: 0; bottom: 0; left: 0;
+    height: auto;
+    min-height: 0;
+    overscroll-behavior-y: none;
+  }
+}
 .landscape .navbar, .landscape .topbar { flex: none; }
 .landscape .navbar-inner, .landscape .topbar-row {
   padding-left: calc(var(--gutter) + env(safe-area-inset-left));

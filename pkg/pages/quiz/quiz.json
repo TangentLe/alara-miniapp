@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "刷题",
   "navigationStyle": "custom",
+  "disableScroll": true,
   "usingComponents": {
     "q-card": "/components/q-card/q-card",
     "progress-bar": "/components/progress-bar/progress-bar",

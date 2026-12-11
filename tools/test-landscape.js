@@ -3,6 +3,8 @@ const assert = require('node:assert/strict')
 const config = require('../app.json')
 assert.equal(config.resizable, true)
 assert.equal(config.window.pageOrientation, 'auto')
+// 刷题页使用内部 scroll-view，外层滚动会带动自定义导航和日夜开关。
+assert.equal(require('../pkg/pages/quiz/quiz.json').disableScroll, true)
 
 const memory = { qz_examDate: '2030-01-01' }
 let win = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }

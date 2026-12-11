@@ -450,6 +450,9 @@
   margin-bottom: 0;
 }
 .tablet .prompt-pad { padding-top: 12px; }
+.tablet .prompt-pane, .tablet .options-pane, .tablet-heading .stem {
+  overscroll-behavior-y: contain;
+}
 
 /* 选项整组贴近操作条，超高时从顶部开始滚动。 */
 .tablet .options-pad::before { content: none; }
