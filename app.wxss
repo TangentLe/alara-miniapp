@@ -111,5 +111,5 @@ view, text, scroll-view { box-sizing: border-box; }
 
 
 /* 主 tab 内容区左右滑动切换 */
-.swipe-anim { transition: transform .34s cubic-bezier(.34, 1.56, .64, 1); }
+.swipe-anim { transition: transform .34s cubic-bezier(.34, 1.056, .64, 1); }
 .swipe-dragging { transition: none; }
