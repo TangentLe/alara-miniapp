@@ -69,3 +69,74 @@
   flex-direction: column;
   gap: 24rpx;
 }
+
+
+/* ── 首页纵向布局：按钮沉底 ───────────────── */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.actions {
+  margin-top: auto;
+  padding-top: 40rpx;
+}
+
+/* ── 刷题打卡格子 ───────────────────────── */
+.hm { margin-top: 24rpx; padding: 24rpx 24rpx 20rpx; flex: 0 0 auto; }
+
+.hm-week {
+  display: flex;
+  gap: 10rpx;
+  margin: 16rpx 0 8rpx;
+}
+
+.hm-wd {
+  width: calc((100% - 60rpx) / 7);
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+}
+
+.hm-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.hm-cell {
+  width: calc((100% - 60rpx) / 7);
+  height: 44rpx;
+  border-radius: 8rpx;
+  background: #EFF1F5;
+  box-sizing: border-box;
+}
+
+.hm-cell.pad { background: transparent; }
+
+.lv0 { background: #EFF1F5; color: #B6BEC9; }
+.lv1 { background: #D8E4FA; color: #4C6FA8; }
+.lv2 { background: #A9C4F2; color: #2F5AA0; }
+.lv3 { background: #6E9AE6; color: #fff; }
+.lv4 { background: #2B6BE4; color: #fff; }
+
+.hm-cell.future { background: #F7F8FA; color: #C7CDD6; }
+.hm-cell.today { box-shadow: 0 0 0 3rpx var(--brand) inset; }
+.hm-cell.exam { box-shadow: 0 0 0 3rpx var(--warn) inset; }
+
+.hm-foot { margin-top: 18rpx; }
+
+.hm-legend {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.hm-dot {
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 4rpx;
+}

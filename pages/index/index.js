@@ -1,15 +1,76 @@
 const store = require('../../utils/store')
 const bank = require('../../utils/bank')
 
+const DAY = 86400000
+const WEEK_LABEL = ['一', '二', '三', '四', '五', '六', '日']
+
+function ymd(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+}
+
+function levelOf(n) {
+  if (!n) return 0
+  if (n <= 2) return 1
+  if (n <= 5) return 2
+  if (n <= 9) return 3
+  return 4
+}
+
+/** 生成「开始做题 → 考试」的打卡格子（按周一对齐，最多 8 周） */
+function buildHeatmap(examDate) {
+  const daily = store.getDaily()
+  const today = new Date(); today.setHours(0, 0, 0, 0)
+  const doneDays = Object.keys(daily)
+
+  let start = today
+  doneDays.forEach(k => {
+    const d = new Date(k + 'T00:00:00')
+    if (!isNaN(d) && d < start) start = d
+  })
+  let end = today
+  const exam = examDate ? new Date(examDate + 'T00:00:00') : null
+  if (exam && !isNaN(exam) && exam > today) end = exam
+
+  // 最多显示 6 周（42 天），避免把按钮挤出首屏
+  if (Math.round((end - start) / DAY) + 1 > 42) start = new Date(end.getTime() - 41 * DAY)
+
+  const cells = []
+  const pad = (start.getDay() + 6) % 7   // 周一=0
+  for (let i = 0; i < pad; i++) cells.push({ key: 'pad' + i, empty: true })
+  for (let t = start.getTime(); t <= end.getTime(); t += DAY) {
+    const d = new Date(t)
+    const key = ymd(d)
+    const n = daily[key] || 0
+    cells.push({
+      key,
+      label: d.getDate(),
+      count: n,
+      level: levelOf(n),
+      isToday: key === ymd(today),
+      future: d > today,
+      exam: exam && key === ymd(exam)
+    })
+  }
+  // 连续打卡天数（从今天往前数）
+  let streak = 0
+  for (let t = today.getTime(); ; t -= DAY) {
+    if ((daily[ymd(new Date(t))] || 0) > 0) streak++
+    else break
+  }
+  const totalDays = Math.round((end - start) / DAY) + 1
+  return { cells, weekLabel: WEEK_LABEL, streak, totalDays, doneDays: doneDays.length }
+}
+
 Page({
   data: {
     stats: null,
-    todayLabel: ''
+    todayLabel: '',
+    hm: null
   },
 
   onShow() {
     const s = store.getStats(bank.TOTAL)
-    this.setData({ stats: s })
+    this.setData({ stats: s, hm: buildHeatmap(s.examDate) })
     // 首次进入且未设置考试日期，直接引导
     if (!s.examDate) {
       setTimeout(() => this.goSetup(), 120)

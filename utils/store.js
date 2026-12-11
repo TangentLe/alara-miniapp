@@ -124,6 +124,20 @@ function getStats(total) {
   }
 }
 
+/** 按天统计做题量：{ 'YYYY-MM-DD': n } */
+function getDaily() {
+  const p = getProgress()
+  const out = {}
+  for (const id in p) {
+    const t = p[id] && p[id].t
+    if (!t) continue
+    const d = new Date(t)
+    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    out[key] = (out[key] || 0) + 1
+  }
+  return out
+}
+
 /** 收藏 */
 function getFavs() { return read(K.fav, {}) }
 
@@ -154,6 +168,6 @@ module.exports = {
   getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
   getWrong, addWrong, removeWrong, wrongCount,
   getHistory, addHistory,
-  getFavs, isFav, setFav, toggleFav, favCount,
+  getFavs, isFav, setFav, toggleFav, favCount, getDaily,
   getStats, getSettings, setSettings
 }

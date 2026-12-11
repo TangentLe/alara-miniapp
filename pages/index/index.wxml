@@ -49,6 +49,38 @@
     <text class="tip-go">去设置 →</text>
   </view>
 
+  <view class="card hm" wx:if="{{hm}}">
+    <view class="between">
+      <text class="t2">刷题打卡</text>
+      <text class="t3">连续 {{hm.streak}} 天 · 今日 {{stats.todayDone}} 题</text>
+    </view>
+
+    <view class="hm-week">
+      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="*this">{{item}}</text>
+    </view>
+
+    <view class="hm-grid">
+      <view
+        wx:for="{{hm.cells}}"
+        wx:key="key"
+        class="hm-cell {{item.empty ? 'pad' : 'lv' + item.level}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
+      ></view>
+    </view>
+
+    <view class="hm-foot between">
+      <text class="t3">开始做题 → 考试（{{hm.totalDays}} 天）</text>
+      <view class="hm-legend">
+        <text class="t3">少</text>
+        <view class="hm-dot lv0"></view>
+        <view class="hm-dot lv1"></view>
+        <view class="hm-dot lv2"></view>
+        <view class="hm-dot lv3"></view>
+        <view class="hm-dot lv4"></view>
+        <text class="t3">多</text>
+      </view>
+    </view>
+  </view>
+
   <view class="actions">
     <view class="btn btn-primary" bindtap="startRandom">随机刷题</view>
     <view class="btn btn-ghost" bindtap="startOrder">顺序刷题</view>
