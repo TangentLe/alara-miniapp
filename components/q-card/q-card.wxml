@@ -37,7 +37,7 @@
     <view
       wx:for="{{opts}}"
       wx:key="k"
-      class="tile opt-{{states[item.k] || 'normal'}}"
+      class="tile opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
       data-k="{{item.k}}"
       bindtap="onTapOption"
     >
@@ -62,7 +62,7 @@
     <view
       wx:for="{{opts}}"
       wx:key="k"
-      class="opt opt-{{states[item.k] || 'normal'}}"
+      class="opt opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
       data-k="{{item.k}}"
       bindtap="onTapOption"
     >

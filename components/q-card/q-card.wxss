@@ -300,3 +300,19 @@
 
 .qbanner-review { background: #F1F3F7; }
 .qbanner-review .qbanner-title { color: var(--text-2); }
+
+
+/* 单选答错：错误选项抖一下 */
+@keyframes optShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10rpx); }
+  30% { transform: translateX(10rpx); }
+  45% { transform: translateX(-8rpx); }
+  60% { transform: translateX(6rpx); }
+  80% { transform: translateX(-3rpx); }
+}
+
+.opt.shake,
+.tile.shake {
+  animation: optShake .42s ease-in-out;
+}
