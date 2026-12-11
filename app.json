@@ -5,7 +5,9 @@
     "pages/wrong/wrong",
     "pages/setup/setup"
   ],
+  "resizable": true,
   "window": {
+    "pageOrientation": "auto",
     "navigationBarBackgroundColor": "#FFFFFF",
     "navigationBarTitleText": "辐射安全题库",
     "navigationBarTextStyle": "black",

@@ -22,3 +22,7 @@
 
 
 
+@media (orientation: landscape) {
+  .bar { padding-left: calc(18px + env(safe-area-inset-left)); }
+  .avatar { width: 30px; height: 30px; border-radius: 9px; }
+}

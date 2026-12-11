@@ -1,0 +1,55 @@
+  <!-- 选项全是图片：2×2 宫格 -->
+  <view class="optgrid" wx:if="{{grid}}">
+    <view
+      wx:for="{{opts}}"
+      wx:key="k"
+      class="tile opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
+      data-k="{{item.k}}"
+      bindtap="onTapOption"
+    >
+      <image
+        class="tileimg"
+        src="{{item.i}}"
+        mode="aspectFit"
+        data-src="{{item.i}}"
+        catchlongpress="preview"
+      />
+      <view class="tilefoot">
+        <view class="optkey">{{item.k}}</view>
+        <text wx:if="{{item.t}}" class="tiletext">{{item.t}}</text>
+      </view>
+      <text wx:if="{{states[item.k] === 'right'}}" class="mark ok tilemark">✓</text>
+      <text wx:if="{{states[item.k] === 'wrong'}}" class="mark bad tilemark">✗</text>
+    </view>
+  </view>
+
+  <!-- 普通选项 -->
+  <view class="opts" wx:else>
+    <view
+      wx:for="{{opts}}"
+      wx:key="k"
+      class="opt opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
+      data-k="{{item.k}}"
+      bindtap="onTapOption"
+    >
+      <view class="optkey">{{item.k}}</view>
+      <view class="optbody">
+        <view wx:if="{{item.i}}" class="optimgbox">
+          <image
+            class="optimg"
+            src="{{item.i}}"
+            mode="aspectFit"
+            style="height: 180rpx; width: {{item.iw || 560}}rpx;"
+            data-src="{{item.i}}"
+            catchtap="preview"
+          />
+        </view>
+        <iso-text wx:if="{{item.t}}" class="opttext" text="{{item.t}}" />
+      </view>
+      <view class="markslot">
+        <text wx:if="{{states[item.k] === 'right'}}" class="mark ok">✓</text>
+        <text wx:elif="{{states[item.k] === 'wrong'}}" class="mark bad">✗</text>
+        <text wx:else class="mark ghost">✓</text>
+      </view>
+    </view>
+  </view>

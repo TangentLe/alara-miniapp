@@ -1,3 +1,5 @@
+@import "../landscape.wxss";
+
 .paper {
   min-height: 100vh;
   background: var(--bg);
@@ -172,3 +174,18 @@
 
 .sheet-foot .btn-primary { border-radius: 44rpx; }
 .sheet-close { height: 80rpx; }
+
+.landscape.paper .topbar { background: var(--card); border-bottom: 1px solid var(--line); }
+.landscape .counter { font-size: 15px; }
+.landscape .topbar-row { gap: 12px; }
+.landscape .bbtn { gap: 3px; }
+.landscape .bbtn-count { font-size: 12px; }
+.landscape .wide-tip { font-size: 12px; }
+.landscape.paper .sheet { padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.landscape .sheet-head { padding: 0 16px; margin: 0; }
+.landscape .sheet-grid { margin: 6px 0; }
+.landscape .sheet-foot { flex-direction: row; padding: 0 16px; margin: 0; gap: 10px; }
+.landscape .sheet-foot .btn { flex: 1; }
+@media (max-width: 959px) {
+  .landscape .wide-tip, .landscape .bbtn-count { display: none; }
+}

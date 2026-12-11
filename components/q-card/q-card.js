@@ -10,6 +10,7 @@ Component({
     // 选项状态映射 { A: 'normal'|'sel'|'right'|'wrong'|'missed' }
     states: { type: Object, value: {} },
     disabled: { type: Boolean, value: false },
+    split: { type: Boolean, value: false },
     // 可用高度(px)：题目固定顶部，选项在剩余空间里垂直居中；0 表示不限制
     avail: { type: Number, value: 0 },
     // 答题结果提示条（显示在选项上方）：{ type:'ok'|'bad'|'review', title, sub }
@@ -17,6 +18,7 @@ Component({
   },
 
   data: {
+    resetTop: 0,
     figs: [],
     fav: false,
     grid: false          // 选项全是图片时用 2×2 宫格
@@ -31,6 +33,11 @@ Component({
 
     /** 题干配图按真实比例算出显示尺寸（高度上限 220rpx），避免留白边 */
     onQChange(q) {
+      // 试卷点选时也会更新 q，只有真正换题才复位左右两栏。
+      if (q && q.id !== this._questionId) {
+        this._questionId = q.id
+        if (this.data.split) this.setData({ resetTop: this.data.resetTop ? 0 : 1 })
+      }
       if (q && q.id) this.setData({ fav: store.isFav(q.id) })
       if (!q || !q.imgs || !q.imgs.length) {
         if (this.data.figs && this.data.figs.length) this.setData({ figs: [] })

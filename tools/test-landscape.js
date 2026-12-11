@@ -1,0 +1,91 @@
+// node tools/test-landscape.js — 用真实题库验证窗口变化不会触发重新组卷或打乱选项。
+const assert = require('node:assert/strict')
+const config = require('../app.json')
+assert.equal(config.resizable, true)
+assert.equal(config.window.pageOrientation, 'auto')
+
+const memory = { qz_examDate: '2030-01-01' }
+let win = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }
+let pending
+global.wx = {
+  getStorageSync: key => memory[key],
+  setStorageSync: (key, value) => { memory[key] = value },
+  getWindowInfo: () => win,
+  getMenuButtonBoundingClientRect: () => ({
+    top: win.statusBarHeight + 6, height: 32, left: win.windowWidth - 98
+  }),
+  createSelectorQuery: () => ({
+    in() { return this },
+    select() { return this },
+    boundingClientRect() {},
+    exec(cb) { pending = cb }
+  })
+}
+const bank = require('../utils/bank')
+let current
+global.Page = page => {
+  page.setData = function (data, callback) {
+    Object.assign(this.data, data)
+    if (callback) callback()
+  }
+  current = page
+}
+function load(path) {
+  require('../' + path)
+  current.onLoad({ mode: 'order' })
+  current.onShow()
+  return current
+}
+const home = load('pages/index/index')
+const quiz = load('pkg/pages/quiz/quiz')
+const paper = load('pkg/pages/paper/paper')
+home.onSelect({ index: 2 })
+quiz.load(quiz.data.queue.findIndex(id => bank.byId(id).type === 'multi'))
+quiz.onChoose({ detail: { k: 'B' } })
+paper.render(40)
+paper.onChoose({ detail: { k: 'C' } })
+const session = JSON.stringify(paper.paper)
+const options = quiz.data.opts
+const qid = quiz.data.q.id
+const originalStorage = JSON.stringify(memory)
+function resize(width, height, status, wide) {
+  win = { windowWidth: width, windowHeight: height, statusBarHeight: status }
+  for (const page of [quiz, paper, home]) page.onResize({ size: win })
+  assert.equal(home.data.active, 2)
+  assert.equal(home.data.landscape, wide)
+  for (const page of [quiz, paper]) {
+    assert.equal(page.data.nav.landscape, wide)
+    assert.equal(page.data.nav.statusBarHeight, status)
+    assert.equal(page.data.nav.navHeight, 44)
+  }
+  assert.equal(quiz.data.q.id, qid)
+  assert.equal(quiz.data.opts, options)
+  assert.deepEqual(quiz.data.selected, ['B'])
+  assert.equal(paper.data.idx, 40)
+  assert.equal(paper.data.states.C, 'sel')
+  assert.equal(JSON.stringify(paper.paper), session)
+  assert.equal(JSON.stringify(memory), originalStorage)
+}
+quiz.onReady()
+quiz.onTouchStart({ touches: [{ clientX: 20, clientY: 80 }] })
+quiz.onTouchMove({ touches: [{ clientX: 140, clientY: 80 }] })
+assert(quiz.data.dragging)
+resize(844, 390, 0, true)
+assert.equal(quiz.data.dragX, 0)
+assert(!quiz.data.dragging)
+pending([{ height: 160 }, { height: 94 }])
+assert.equal(quiz.data.bodyPx, 0, '过期的竖屏测量结果不得覆盖横屏')
+paper.openSheet()
+resize(740, 670, 24, true)
+resize(670, 740, 24, false)
+resize(1180, 820, 24, true)
+resize(512, 820, 24, false)
+resize(600, 600, 24, false)
+resize(568, 320, 0, true)
+resize(390, 844, 47, false)
+assert(paper.data.sheetOpen)
+pending([{ height: 130 }, { height: 80 }])
+assert.equal(quiz.data.bodyPx, 634)
+assert.equal(quiz.data.bodyH, 586)
+assert.equal(home.data.navTop, 99)
+console.log('横竖屏、分屏、折叠、拖动中旋转、试卷和答题状态验证通过')

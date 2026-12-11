@@ -58,7 +58,7 @@
           <text class="kval mono">{{item.n}} 道 · {{item.pct}}%</text>
         </view>
         <view class="kbar">
-          <progress-bar value="{{item.n}}" total="{{total}}" h="{{14}}" />
+          <progress-bar value="{{item.n}}" total="{{total}}" h="{{landscape ? 7 : 14}}" />
         </view>
       </view>
     </view>
@@ -71,6 +71,6 @@
       <view class="empty-title">还没有错题</view>
       <view class="empty-sub t3">刷题或考试时做错的题会自动收进这里</view>
     </view>
-    <view class="btn btn-ghost" data-initial="{{initial}}" data-index="0" bindtap="{{motion.tap}}">去刷题</view>
+    <view class="btn btn-ghost go-practice" data-initial="{{initial}}" data-index="0" bindtap="{{motion.tap}}">去刷题</view>
   </block>
 </view>

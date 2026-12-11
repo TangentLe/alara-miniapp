@@ -150,10 +150,19 @@ Page({
 
   toggleTheme: theme.toggle,
 
-  onResize() {
+  onResize(event) {
     this._winW = null
-    this.setData({ nav: navbar.metrics() }, () => this.measure())
+    this._sx = this._side = null
+    this._dragging = false
+    clearTimeout(this._turnTimer)
+    this._settling = false
+    this.setData({
+      nav: navbar.metrics(event && event.size),
+      dragging: false, dragX: 0, sidePane: null
+    }, () => this.measure())
   },
+
+  onUnload() { clearTimeout(this._turnTimer) },
 
   onReady() {
     this.measure()
@@ -161,11 +170,14 @@ Page({
 
   /** 算出做题区高度：窗口高度 - 顶栏高度 - 悬浮操作条高度 */
   measure() {
+    const version = this._measurement = (this._measurement || 0) + 1
+    if (this.data.nav.landscape) return
     const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
     const q = wx.createSelectorQuery().in(this)
     q.select('.navbar').boundingClientRect()
     q.select('.footer').boundingClientRect()
     q.exec(res => {
+      if (version !== this._measurement || this.data.nav.landscape) return
       const nav = res[0]
       const foot = res[1]
       if (!nav || !nav.height) return
@@ -415,16 +427,16 @@ Page({
     const out = dx > 0 ? w : -w
     this._settling = true
     this.setData({ dragging: false, dragX: out })
-    setTimeout(() => {
+    this._turnTimer = setTimeout(() => {
       // 阶段1：侧边题此刻铺满屏幕，先让主体在背后换成目标题（视觉不变，避免闪回旧题）
       const keep = { dragging: true, dragX: out, sidePane: this.data.sidePane }
       if (side.dir === 'prev') this.showSnapshot(side.idx, keep)
       else if (side.kind === 'snap') this.showSnapshot(side.idx, keep)
       else this.backToLive(keep)
       // 阶段2：主体已渲染成新题，撤掉侧边题并把主体瞬移回 0（此时无过渡，不会回弹）
-      setTimeout(() => {
+      this._turnTimer = setTimeout(() => {
         this.setData({ dragX: 0, sidePane: null })
-        setTimeout(() => {
+        this._turnTimer = setTimeout(() => {
           this.setData({ dragging: false })
           this._settling = false
         }, 40)

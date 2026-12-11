@@ -13,16 +13,24 @@ module.exports = function home(initial) {
       active: initial,
       tabs: ['刷题', '模拟', '错题'],
       navTop: 0,
+      landscape: false,
       ...practice.data,
       ...exam.data,
       ...wrong.data
     },
 
-    onLoad() {
-      this.setData({ navTop: navbar.topPadding() })
+    onLoad() { this.updateLayout() },
+
+    updateLayout(size) {
+      const nav = navbar.metrics(size)
+      const navTop = Math.round(nav.statusBarHeight + nav.navHeight) + (nav.landscape ? 2 : 8)
+      if (navTop !== this.data.navTop || nav.landscape !== this.data.landscape) {
+        this.setData({ navTop, landscape: nav.landscape })
+      }
     },
 
     onShow() {
+      this.updateLayout()
       theme.sync(this)
       practice.refresh.call(this)
       exam.refresh.call(this)
@@ -34,8 +42,8 @@ module.exports = function home(initial) {
 
     toggleTheme: theme.toggle,
 
-    onResize() {
-      this.setData({ navTop: navbar.topPadding() })
+    onResize(event) {
+      this.updateLayout(event && event.size)
     },
 
     onHide() {

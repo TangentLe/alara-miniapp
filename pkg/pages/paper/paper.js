@@ -1,3 +1,4 @@
+const navbar = require('../../../utils/navbar')
 const theme = require('../../../utils/theme')
 // 答题页：一次生成 50 题整卷，可前后翻题 / 答题卡跳转；交卷前不判分、不显示对错
 const store = require('../../../utils/store')
@@ -48,37 +49,21 @@ Page({
     isFirst: true,
     isLast: false,
     isMulti: false,
-    statusBar: 20,
-    rightPad: 16
+    nav: navbar.metrics()
   },
 
   onShow() { theme.sync(this) },
 
   onLoad() {
-    this.setupNav()
+    this.setData({ nav: navbar.metrics() })
     this.paper = this.createPaper()
     this.setData({ total: this.paper.qids.length })
     this.persist()
     this.render(0)
   },
 
-  /** 自定义导航栏：状态栏高度 + 避让右上角胶囊按钮 */
-  setupNav() {
-    let statusBar = 20
-    let rightPad = 16
-    try {
-      const win = wx.getWindowInfo
-        ? wx.getWindowInfo()
-        : (wx.getSystemInfoSync ? wx.getSystemInfoSync() : null)
-      if (win && win.statusBarHeight) statusBar = win.statusBarHeight
-      const menu = wx.getMenuButtonBoundingClientRect
-        ? wx.getMenuButtonBoundingClientRect()
-        : null
-      if (menu && win && win.windowWidth && menu.left) {
-        rightPad = Math.max(win.windowWidth - menu.left + 8, 8)
-      }
-    } catch (e) {}
-    this.setData({ statusBar: statusBar, rightPad: rightPad })
+  onResize(event) {
+    this.setData({ nav: navbar.metrics(event && event.size) })
   },
 
   /** 抽 50 题，并为每题生成一次性的选项展示顺序（整卷内保持不变） */

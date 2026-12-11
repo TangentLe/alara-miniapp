@@ -1,0 +1,40 @@
+  <view class="qhead">
+    <view class="tags" bindtap="onHeadTap">
+      <text class="tag tag-cat">{{q.cat}}</text>
+      <text class="tag {{q.type === 'single' ? 'tag-single' : 'tag-multi'}}">{{q.type === 'single' ? '单选' : '多选'}}</text>
+      <text class="qnum t3">第 {{q.num}} 题</text>
+    </view>
+    <view class="fav {{fav ? 'on' : ''}}" catchtap="onToggleFav">
+      <text class="fav-ic">{{fav ? '★' : '☆'}}</text>
+      <text class="fav-t">{{fav ? '已收藏' : '收藏'}}</text>
+    </view>
+  </view>
+
+  <iso-text class="stem" text="{{q.stem}}" />
+
+  <view class="figs" wx:if="{{figs.length}}">
+    <view class="figline" wx:for="{{figs}}" wx:key="src">
+      <image
+        class="fig"
+        src="{{item.src}}"
+        mode="aspectFit"
+        style="width: {{item.w}}rpx; height: {{item.h}}rpx;"
+        data-src="{{item.src}}"
+        bindtap="preview"
+      />
+    </view>
+    <view class="figtip t3">点击放大</view>
+  </view>
+
+  <view id="feedback" wx:if="{{banner}}" class="qbanner qbanner-{{banner.type}}">
+    <view class="qbanner-row">
+      <text class="qbanner-title">{{banner.title}}</text>
+      <text wx:if="{{banner.sub}}" class="qbanner-sub">{{banner.sub}}</text>
+    </view>
+    <view wx:if="{{banner.exp}}" class="qbanner-exp">
+      <text class="qbanner-exp-label">解析</text>
+      <view class="qbanner-exp-text">
+        <iso-text text="{{banner.exp}}" />
+      </view>
+    </view>
+  </view>

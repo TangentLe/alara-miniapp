@@ -1,0 +1,159 @@
+/* 仅为横向窗口设置双栏，长内容仍在原面板内纵向滚动。 */
+.wide-home {
+  --pad: 15px;
+  --space: 14px;
+  --body-size: 15px;
+  --note-size: 13px;
+  --headline: 23px;
+  --figure: 27px;
+  --day: 32px;
+  --button: 45px;
+  --dock: 50px;
+  --tab-width: 240px;
+  --dock-gap: 12px;
+  font-size: var(--body-size);
+}
+.wide-home .panel .page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  gap: var(--space) calc(var(--space) * 2);
+  align-content: start;
+  align-items: start;
+  min-height: 0;
+  max-width: 1180px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 5px calc(20px + env(safe-area-inset-right)) 8px calc(20px + env(safe-area-inset-left));
+}
+.wide-home .panel .card {
+  min-width: 0;
+  padding: var(--pad);
+  margin: 0;
+  border-radius: 15px;
+  border-width: 1px;
+}
+.wide-home .page .head, .wide-home .page .hd {
+  grid-column: 1;
+  margin: 0;
+  padding: 0;
+  line-height: 1.3;
+}
+.wide-home .h1, .wide-home .hd-title { font-size: var(--headline); line-height: 1.3; }
+.wide-home .btn { height: var(--button); font-size: var(--body-size); border-radius: 11px; }
+.wide-home .page .divider { margin: 9px 0; height: 1px; }
+.wide-home .card-title, .wide-home .entry-title, .wide-home .empty-title,
+.wide-home .hm-title, .wide-home .row-name, .wide-home .pass-line,
+.wide-home .today-label, .wide-home .stat-label, .wide-home .tip-title,
+.wide-home .entry-arrow, .wide-home .kname { font-size: var(--body-size); }
+.wide-home .card-title { margin-bottom: 8px; }
+.wide-home .t3, .wide-home .link, .wide-home .tip-go, .wide-home .kval,
+.wide-home .stat-unit, .wide-home .sl-name, .wide-home .sl-pct { font-size: var(--note-size); }
+.wide-home .big, .wide-home .today-num, .wide-home .stat-num { font-size: var(--figure); }
+.wide-home .today-done, .wide-home .row-score, .wide-home .his-score { font-size: calc(var(--body-size) + 2px); }
+
+/* 左侧任务和入口，右侧日历。周标题与日期共用网格，不依赖 rpx 舍入。 */
+.wide-home .practice-panel .pcard, .wide-home .practice-panel .tip { grid-column: 1; }
+.wide-home .practice-panel .bar { margin: 8px 0; }
+.wide-home .practice-panel .days { margin-top: 5px; }
+.wide-home .practice-panel .actions { grid-column: 1; flex-direction: row; padding: 0; gap: 10px; }
+.wide-home .actions .btn { flex: 1; }
+.wide-home .hm { grid-column: 2; grid-row: 1 / 5; }
+.wide-home .hm-week, .wide-home .hm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.wide-home .hm-week { margin: 10px 0 6px; }
+.wide-home .hm-wd, .wide-home .hm-cell { font-size: var(--note-size); }
+.wide-home .hm-cell { height: var(--day); border-radius: 6px; }
+.wide-home .hm-week.dense, .wide-home .hm-grid.dense { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
+.wide-home .hm-week.dense .hm-wd, .wide-home .hm-grid.dense .hm-cell { font-size: 10px; }
+.wide-home .hm-grid.dense .hm-cell { height: 22px; border-radius: 4px; }
+.wide-home .hm-grid.dense .hm-star { font-size: 8px; top: 0; right: 0; }
+.wide-home .hm-month, .wide-home .hm-star { font-size: 9px; top: 1px; }
+.wide-home .hm-cell.today { box-shadow: inset 0 0 0 1px var(--brand); }
+.wide-home .hm-cell.exam { box-shadow: inset 0 0 0 1px var(--warn); }
+
+/* 模拟页保留完整卷面信息，开始考试不受记录条数影响。 */
+.wide-home .exam-panel .paper-info { grid-column: 1; grid-row: 2; }
+.wide-home .exam-panel .kcard { grid-column: 1; grid-row: 3; }
+.wide-home .exam-panel .hcard { grid-column: 2; grid-row: 1 / 3; align-self: stretch; }
+.wide-home .exam-panel .exam-start { grid-column: 2; grid-row: 3; }
+.wide-home .paper-row { min-height: 25px; padding: 0; }
+.wide-home .segbar { height: 8px; margin: 5px 0 10px; }
+.wide-home .seglegend { gap: 4px 12px; }
+.wide-home .sl { gap: 4px; }
+.wide-home .sl-dot { width: 7px; height: 7px; }
+.wide-home .his { min-height: 38px; }
+.wide-home .his .gap16 { gap: 8px; }
+.wide-home .his-date { min-width: 0; }
+.wide-home .tag { font-size: 12px; height: 23px; padding: 0 7px; border-radius: 5px; }
+
+/* 错题页左侧统计与收藏，右侧分布与重做。 */
+.wide-home .wrong-panel .stats { grid-column: 1; grid-row: 2; }
+.wide-home .wrong-panel .fav-entry { grid-column: 1; grid-row: 3; }
+.wide-home .wrong-panel .grid { grid-column: 1; grid-row: 4; gap: 8px; margin: 0; }
+.wide-home .wrong-panel .dist-card, .wide-home .wrong-panel .empty {
+  grid-column: 2; grid-row: 1 / 4; align-self: stretch;
+}
+.wide-home .wrong-panel .redo, .wide-home .wrong-panel .go-practice {
+  grid-column: 2; grid-row: 4; margin: 0;
+}
+.wide-home .stat-label, .wide-home .entry-desc { margin-top: 3px; }
+.wide-home .stat-split { height: 40px; margin: 0 15px; }
+.wide-home .fav-star { font-size: 23px; }
+.wide-home .fav-left { gap: 10px; }
+.wide-home .entry { min-height: 0; }
+.wide-home .krow { padding-bottom: 8px; }
+.wide-home .krow:last-child { padding-bottom: 0; }
+.wide-home .khead { margin-bottom: 3px; }
+.wide-home .pill {
+  width: var(--tab-width); height: var(--dock); padding: 5px;
+  bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
+  font-size: var(--body-size);
+}
+.wide-home .home-theme {
+  width: var(--dock); height: var(--dock);
+  left: calc(50% + var(--tab-width) / 2 + 14px); right: auto;
+  bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
+}
+
+@media (max-height: 500px) {
+  .wide-home {
+    --pad: 10px; --space: 9px; --body-size: 14px; --note-size: 12px;
+    --headline: 19px; --figure: 22px; --day: 27px; --button: 39px;
+    --dock: 43px; --tab-width: 212px; --dock-gap: 6px;
+  }
+  .wide-home .page .divider { margin: 5px 0; }
+  .wide-home .practice-panel .bar { margin: 3px 0; }
+  .wide-home .card-title { margin-bottom: 4px; }
+  .wide-home .paper-row { min-height: 21px; }
+  .wide-home .segbar { margin-bottom: 5px; }
+  .wide-home .krow { padding-bottom: 5px; }
+  .wide-home .entry-desc { display: none; }
+  .wide-home .fav-entry .entry-desc { display: block; }
+}
+@media (min-width: 1000px) and (min-height: 650px) {
+  .wide-home {
+    --pad: 22px; --space: 20px; --body-size: 17px; --note-size: 15px;
+    --headline: 28px; --figure: 36px; --day: 46px; --button: 54px;
+    --dock: 60px; --tab-width: 306px; --dock-gap: 20px;
+  }
+  .wide-home .panel .page { padding-top: 18px; }
+  .wide-home .hm-grid.dense .hm-cell { font-size: 13px; height: 35px; }
+  .wide-home .hm-week.dense .hm-wd { font-size: 13px; }
+  .wide-home .hm-week, .wide-home .hm-grid { gap: 10px; }
+  .wide-home .his { min-height: 52px; }
+  .wide-home .paper-row { min-height: 38px; }
+}
+
+/* 矮屏给悬浮导航单独留出区域，滚到底也不会挡住操作。 */
+.wide-home .home {
+  bottom: calc(var(--dock) + var(--dock-gap) + 6px + env(safe-area-inset-bottom));
+}
+@media (max-height: 360px) {
+  .wide-home { --pad: 8px; --space: 6px; --figure: 19px; --button: 36px; --dock: 40px; }
+  .wide-home .practice-panel .days { margin-top: 2px; }
+  .wide-home .practice-panel .pcard { line-height: 1.35; }
+}

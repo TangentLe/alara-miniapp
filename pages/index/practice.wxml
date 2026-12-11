@@ -17,7 +17,7 @@
     </view>
 
     <view class="bar">
-      <progress-bar value="{{stats.answered}}" total="{{stats.total}}" />
+      <progress-bar h="{{landscape ? 8 : 0}}" value="{{stats.answered}}" total="{{stats.total}}" />
     </view>
 
     <view class="between">
@@ -55,16 +55,16 @@
   <view class="card hm" wx:if="{{hm}}">
     <view class="hm-title">日历</view>
 
-    <view class="hm-week {{hm.dense ? 'dense' : ''}}" style="width: {{hm.gridW}}rpx; gap: {{hm.gap}}rpx;">
-      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index" style="width: {{hm.cell}}rpx;">{{item}}</text>
+    <view class="hm-week {{hm.dense ? 'dense' : ''}}" style="{{landscape ? '' : 'width: ' + hm.gridW + 'rpx; gap: ' + hm.gap + 'rpx;'}}">
+      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index" style="{{landscape ? '' : 'width: ' + hm.cell + 'rpx;'}}">{{item}}</text>
     </view>
 
-    <view class="hm-grid {{hm.dense ? 'dense' : ''}}" style="width: {{hm.gridW}}rpx; height: {{hm.gridH}}rpx; gap: {{hm.gap}}rpx;">
+    <view class="hm-grid {{hm.dense ? 'dense' : ''}}" style="{{landscape ? '' : 'width: ' + hm.gridW + 'rpx; height: ' + hm.gridH + 'rpx; gap: ' + hm.gap + 'rpx;'}}">
       <view
         wx:for="{{hm.cells}}"
         wx:key="key"
         class="hm-cell {{item.empty ? 'pad' : 'lv' + item.level}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
-        style="width: {{hm.cell}}rpx; height: {{hm.cell}}rpx;"
+        style="{{landscape ? '' : 'width: ' + hm.cell + 'rpx; height: ' + hm.cell + 'rpx;'}}"
       >
         <text wx:if="{{!item.empty && !item.monthCell}}">{{item.label}}</text>
         <text wx:if="{{item.monthCell}}" class="hm-month-cell">{{item.month}}月</text>

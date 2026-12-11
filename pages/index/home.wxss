@@ -1,6 +1,7 @@
 @import "./practice.wxss";
 @import "./exam.wxss";
 @import "./wrong.wxss";
+@import "./landscape.wxss";
 
 .home {
   position: fixed;

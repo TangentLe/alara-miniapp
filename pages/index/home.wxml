@@ -1,4 +1,4 @@
-<view class="home-root {{darkMode ? 'theme-dark' : ''}}">
+<view class="home-root {{landscape ? 'wide-home' : ''}} {{darkMode ? 'theme-dark' : ''}}">
 <app-header />
 <view class="home" style="top: {{navTop}}px; --panel-height: calc(100vh - {{navTop}}px);"
   data-initial="{{initial}}" bindtouchstart="{{motion.start}}" bindtouchmove="{{motion.move}}"
@@ -11,7 +11,7 @@
       <scroll-view class="exam-scroll" scroll-y show-scrollbar="{{false}}">
         <include src="./exam.wxml" />
       </scroll-view>
-      <view class="exam-footer">
+      <view wx:if="{{!landscape}}" class="exam-footer">
         <view class="btn btn-primary" bindtap="start">开始考试</view>
       </view>
     </view>

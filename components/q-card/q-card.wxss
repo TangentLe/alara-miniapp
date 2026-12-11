@@ -347,3 +347,96 @@
 .tile.shake {
   animation: optShake .42s ease-in-out;
 }
+
+/* 只在横屏答题时启用。两栏各自滚动，中线留白避开折叠处。 */
+.split {
+  --head-height: 24px;
+  --head-gap: 12px;
+  --stem-line: calc(var(--reading) * 1.65);
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: flex;
+  overflow: hidden;
+}
+.prompt-pane, .options-pane {
+  flex: none;
+  width: 50%;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.options-pane { height: calc(100% - var(--action-height)); }
+.prompt-pad {
+  padding: var(--gutter) var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom)) calc(var(--gutter) + env(safe-area-inset-left));
+}
+.options-pad {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--choice-gap) calc(var(--gutter) + env(safe-area-inset-right)) var(--choice-gap) var(--gutter);
+}
+/* 选项从题干第一行下方起排。空间不足时，仅压缩上方留白。 */
+.options-pad::before {
+  content: '';
+  flex: 0 1 calc(var(--gutter) + var(--head-height) + var(--head-gap) + var(--stem-line) + 5px - var(--choice-gap));
+  min-height: 0;
+}
+.split .qhead, .split .tags { gap: 5px; flex-wrap: wrap; }
+.split .qhead { margin-bottom: var(--head-gap); }
+.split .tag, .split .fav {
+  padding: 0 7px;
+  height: var(--head-height);
+  box-sizing: border-box;
+  font-size: 12px;
+  line-height: var(--head-height);
+  border-radius: 7px;
+}
+.split .qnum, .split .figtip { font-size: 12px; }
+.split .fav-ic { font-size: 14px; }
+.split .stem {
+  display: block;
+  font-size: var(--reading);
+  line-height: var(--stem-line);
+  word-break: break-word;
+  margin-bottom: 12px;
+}
+.split .figs, .split .figline { margin-bottom: 8px; }
+.split .fig { max-width: 100%; max-height: 44vh; background: transparent; }
+.split .figtip { margin-top: 4px; }
+.split .qbanner { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; gap: 4px; }
+.split .qbanner-row { flex-wrap: wrap; gap: 5px 12px; }
+.split .qbanner-title { font-size: var(--choice); }
+.split .qbanner-sub, .split .qbanner-exp-text, .split .qbanner-exp-label { font-size: 14px; }
+.split .qbanner-exp { margin-top: 5px; gap: 3px; }
+.split .opts, .split .optgrid { flex: none; margin-top: 0; gap: var(--choice-gap); }
+.split .opt, .split .tile {
+  box-sizing: border-box;
+  min-height: var(--choice-height);
+  gap: 9px;
+  padding: 7px 21px 7px 10px;
+  border-width: 1px;
+  border-radius: 11px;
+}
+.split .optkey { width: 23px; height: 23px; font-size: 12px; }
+.split .opttext, .split .tiletext { font-size: var(--choice); line-height: 1.5; }
+.split .markslot { width: 18px; right: 2px; }
+.split .mark { font-size: 13px; }
+.split .optimg { max-width: 100%; max-height: 28vh; }
+.split .tile { width: calc((100% - var(--choice-gap)) / 2); padding: 7px; }
+.split .tileimg { height: 21vh; max-height: 180px; }
+.split .tilefoot { margin-top: 4px; min-height: 22px; gap: 6px; }
+.split .tilemark { top: 5px; right: 6px; }
+
+/* 展开屏和平板：有余量时撑开选项组，末项留在右手靠近按钮的位置。
+   组和选项都不压缩，长内容优先使用上方空白，超出后在右栏滚动。 */
+@media (min-height: 550px) {
+  .split .opts, .split .optgrid { flex: 1 0 auto; }
+  .split .opts { justify-content: space-between; }
+  .split .optgrid { align-content: space-between; }
+  .split .opt {
+    flex: none;
+    min-height: clamp(var(--choice-height), 11vh, 104px);
+    padding: 10px 26px 10px 15px;
+  }
+}
