@@ -22,21 +22,20 @@
 }
 
 .item {
-  width: 104rpx;
+  min-width: 132rpx;
   height: 88rpx;
+  padding: 0 20rpx;
   border-radius: 999rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background .2s ease, transform .2s ease;
+  font-size: 28rpx;
+  color: #C7CDD6;
+  transition: background .2s ease, color .2s ease;
 }
 
 .item.on {
   background: #FFFFFF;
-  transform: scale(1.02);
-}
-
-.icon {
-  width: 44rpx;
-  height: 44rpx;
+  color: #1A1D21;
+  font-weight: 500;
 }

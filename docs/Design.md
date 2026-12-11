@@ -87,8 +87,8 @@
 
 - `app.json` 设 `tabBar.custom = true`，`custom-tab-bar/` 组件渲染悬浮胶囊：
   深色 `#1A1D21` 胶囊、圆角 999rpx、居中悬浮于底部（`bottom: env(safe-area-inset-bottom) + 20rpx`），
-  选中项为白色胶囊 + 深色图标，未选中为浅灰图标。
-- 三个图标：刷题=对勾圆环、考试=层叠横条、错题=循环箭头（PNG，`custom-tab-bar/icons/`，深浅两套）。
+  选中项为白色胶囊 + 深色文字，未选中为浅灰文字（纯文字导航，无图标）。
+- 三个文字：刷题 / 模拟 / 错题，字号 28rpx。
 - 页面在 `onShow` 里同步 `getTabBar().setData({selected})`；首页/错题页底部留 150rpx，考试页 footer 抬到胶囊上方（bottom 150rpx）。
 - 滑动切换与点击胶囊都通过 `wx.switchTab`，选中态由目标页 onShow 同步。
 

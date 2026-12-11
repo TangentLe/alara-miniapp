@@ -7,12 +7,6 @@
       data-index="{{index}}"
       data-path="{{item.path}}"
       bindtap="onTap"
-    >
-      <image
-        class="icon"
-        src="/custom-tab-bar/icons/{{item.icon}}-{{selected === index ? 'on' : 'off'}}.png"
-        mode="aspectFit"
-      />
-    </view>
+    >{{item.label}}</view>
   </view>
 </view>
