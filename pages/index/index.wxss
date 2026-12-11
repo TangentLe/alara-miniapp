@@ -8,6 +8,12 @@
 
 .link { font-size: 26rpx; color: var(--brand); }
 
+.head-date {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
 .pcard { padding: 32rpx; }
 
 .big {

@@ -1,7 +1,10 @@
 <view class="page">
   <view class="head between">
     <text class="h1">刷题</text>
-    <text class="link" bindtap="goSetup">{{stats.examDate ? stats.examDate : '设置考试日期'}}</text>
+    <view class="head-date" bindtap="goSetup">
+      <text wx:if="{{stats.examDate}}" class="t3">考试日</text>
+      <text class="link">{{stats.examDate ? stats.examDate : '设置考试日期'}}</text>
+    </view>
   </view>
 
   <view class="card pcard">
