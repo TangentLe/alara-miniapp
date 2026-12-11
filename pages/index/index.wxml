@@ -55,8 +55,8 @@
       <text class="t3">连续 {{hm.streak}} 天 · 今日 {{stats.todayDone}} 题</text>
     </view>
 
-    <view class="hm-week" wx:if="{{!hm.dense}}">
-      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="*this">{{item}}</text>
+    <view class="hm-week {{hm.dense ? 'dense' : ''}}">
+      <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
 
     <view class="hm-grid {{hm.dense ? 'dense' : ''}}">

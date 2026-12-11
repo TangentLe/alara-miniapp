@@ -101,6 +101,13 @@
   color: var(--text-3);
 }
 
+.hm-week.dense { gap: 5rpx; }
+
+.hm-week.dense .hm-wd {
+  width: calc((100% - 65rpx) / 14);
+  font-size: 16rpx;
+}
+
 .hm-grid {
   display: flex;
   flex-wrap: wrap;

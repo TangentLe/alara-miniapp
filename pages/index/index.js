@@ -71,7 +71,8 @@ function buildHeatmap(examDate) {
     else break
   }
   const totalDays = Math.round((end - start) / DAY) + 1
-  return { cells, weekLabel: WEEK_LABEL, streak, totalDays, dense, doneDays: doneDays.length }
+  const weekLabel = dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
+  return { cells, weekLabel, streak, totalDays, dense, doneDays: doneDays.length }
 }
 
 Page({
