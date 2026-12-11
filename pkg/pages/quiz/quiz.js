@@ -448,23 +448,36 @@ Page({
   onOpenSheet() {
     const { queue, idx } = this.data
     const prog = store.getProgress()
-    const cells = []
-    let lastGroup = ''
+    // 与页面顶部一致：按「部分 · 题型」分组，编号用题目本身的题号（每个部分各自从 1 开始）
+    const ORDER = [
+      ['基础知识', 'single'], ['基础知识', 'multi'],
+      ['法律法规', 'single'], ['法律法规', 'multi'],
+      ['专业实务', 'single'], ['专业实务', 'multi'],
+      ['图片题', 'single'], ['图片题', 'multi']
+    ]
+    const buckets = {}
     let done = 0, right = 0, wrong = 0
     queue.forEach((id, i) => {
       const q = bank.byId(id)
       if (!q) return
-      const group = q.cat + ' · ' + (q.type === 'single' ? '单选' : '多选')
-      if (group !== lastGroup) {
-        cells.push({ kind: 'head', label: group, key: 'h' + i })
-        lastGroup = group
-      }
-      const rec = prog[id]
-      const s = rec ? rec.s : 0
-      if (s === 1) { done++; right++ }
-      else if (s === 2) { done++; wrong++ }
-      cells.push({ kind: 'cell', i, n: i + 1, s, cur: i === idx, key: 'c' + i })
+      const key = q.cat + '|' + q.type
+      ;(buckets[key] = buckets[key] || []).push({ i, q })
+      const s = prog[id] ? prog[id].s : 0
+      if (s === 1) { done++; right++ } else if (s === 2) { done++; wrong++ }
     })
+
+    const cells = []
+    ORDER.forEach(([cat, type], gi) => {
+      const list = buckets[cat + '|' + type]
+      if (!list || !list.length) return
+      list.sort((a, b) => a.q.num - b.q.num)
+      cells.push({ kind: 'head', label: cat + ' · ' + (type === 'single' ? '单选' : '多选'), key: 'h' + gi })
+      list.forEach(({ i, q }) => {
+        const s = prog[q.id] ? prog[q.id].s : 0
+        cells.push({ kind: 'cell', i, n: q.num, s, cur: i === idx, key: 'c' + i })
+      })
+    })
+
     this.setData({ sheetOpen: true, sheetCells: cells, sheetDone: done, sheetRight: right, sheetWrong: wrong, sheetView: 'c' + idx })
   },
 
