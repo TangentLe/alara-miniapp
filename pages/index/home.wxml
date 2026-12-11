@@ -1,0 +1,36 @@
+<app-header />
+<view class="home" style="top: {{navTop}}px; --panel-height: calc(100vh - {{navTop}}px);"
+  data-initial="{{initial}}" bindtouchstart="{{motion.start}}" bindtouchmove="{{motion.move}}"
+  bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
+  <view class="deck" style="transform: translate3d({{-100 * initial}}%,0,0);">
+    <scroll-view class="panel" scroll-y show-scrollbar="{{false}}" aria-hidden="{{active !== 0}}">
+      <include src="./practice.wxml" />
+    </scroll-view>
+    <view class="panel exam" aria-hidden="{{active !== 1}}">
+      <scroll-view class="exam-scroll" scroll-y show-scrollbar="{{false}}">
+        <include src="./exam.wxml" />
+      </scroll-view>
+      <view class="exam-footer">
+        <view class="btn btn-primary" bindtap="start">开始考试</view>
+      </view>
+    </view>
+    <scroll-view class="panel" scroll-y show-scrollbar="{{false}}" aria-hidden="{{active !== 2}}">
+      <include src="./wrong.wxml" />
+    </scroll-view>
+  </view>
+</view>
+
+<view class="pill" data-initial="{{initial}}"
+  bindtouchstart="{{motion.startNav}}" catchtouchmove="{{motion.move}}"
+  bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
+  <view class="rail">
+    <view wx:for="{{tabs}}" wx:key="*this" class="tab tab-{{index}}" data-index="{{index}}"
+      data-initial="{{initial}}" aria-role="button" aria-label="{{item}}{{active === index ? '，已选中' : ''}}"
+      bindtap="{{motion.tap}}">{{item}}</view>
+    <view class="thumb" aria-hidden="true" style="transform: translate3d({{100 * initial}}%,0,0);">
+      <view class="ink" style="transform: translate3d({{-100 * initial}}%,0,0);">
+        <view wx:for="{{tabs}}" wx:key="*this" class="tab">{{item}}</view>
+      </view>
+    </view>
+  </view>
+</view>

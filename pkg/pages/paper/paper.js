@@ -198,7 +198,7 @@ Page({
       confirmText: '退出',
       success: res => {
         if (!res.confirm) return
-        wx.navigateBack({ delta: 1, fail: () => wx.switchTab({ url: '/pages/exam/exam' }) })
+        wx.navigateBack({ delta: 1, fail: () => wx.reLaunch({ url: '/pages/exam/exam' }) })
       }
     })
   },

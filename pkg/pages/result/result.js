@@ -106,10 +106,10 @@ Page({
   },
 
   again() {
-    wx.switchTab({ url: '/pages/exam/exam' })
+    wx.reLaunch({ url: '/pages/exam/exam' })
   },
 
   home() {
-    wx.switchTab({ url: '/pages/index/index' })
+    wx.reLaunch({ url: '/pages/index/index' })
   }
 })

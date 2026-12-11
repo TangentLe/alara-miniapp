@@ -12,27 +12,6 @@
     "backgroundColor": "#F5F6F8",
     "backgroundTextStyle": "dark"
   },
-  "tabBar": {
-    "color": "#9AA3B0",
-    "selectedColor": "#2B6BE4",
-    "backgroundColor": "#FFFFFF",
-    "borderStyle": "white",
-    "list": [
-      {
-        "pagePath": "pages/index/index",
-        "text": "刷题"
-      },
-      {
-        "pagePath": "pages/exam/exam",
-        "text": "考试"
-      },
-      {
-        "pagePath": "pages/wrong/wrong",
-        "text": "错题"
-      }
-    ],
-    "custom": true
-  },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",

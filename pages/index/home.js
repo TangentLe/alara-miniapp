@@ -1,0 +1,48 @@
+const navbar = require('../../utils/navbar')
+const practice = require('./practice')
+const exam = require('./exam')
+const wrong = require('./wrong')
+
+// 三条已有入口共用一套视图。横滑只移动视图，不改变路由或重新读取题库。
+module.exports = function home(initial) {
+  return {
+    data: {
+      initial,
+      active: initial,
+      tabs: ['刷题', '模拟', '错题'],
+      navTop: 0,
+      ...practice.data,
+      ...exam.data,
+      ...wrong.data
+    },
+
+    onLoad() {
+      this.setData({ navTop: navbar.topPadding() })
+    },
+
+    onShow() {
+      practice.refresh.call(this)
+      exam.refresh.call(this)
+      wrong.refresh.call(this)
+      if (this.data.active === 0 && !this.data.stats.examDate) {
+        this.setupTimer = setTimeout(() => this.goSetup(), 120)
+      }
+    },
+
+    onHide() {
+      clearTimeout(this.setupTimer)
+    },
+
+    onUnload() {
+      clearTimeout(this.setupTimer)
+    },
+
+    onSelect(selection) {
+      this.setData({ active: selection.index })
+    },
+
+    ...practice.actions,
+    ...exam.actions,
+    ...wrong.actions
+  }
+}

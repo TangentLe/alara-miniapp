@@ -1,0 +1,149 @@
+// 位置单位为一屏，速度单位为屏/秒。手势和动画只在视图层更新 transform。
+function clamp(x, low, high) {
+  return Math.min(high, Math.max(low, x))
+}
+
+function state(event, owner) {
+  var s = owner.getState()
+  if (s.pos === undefined) {
+    s.pos = event.currentTarget.dataset.initial * 1
+    s.target = s.pos
+    s.run = 0
+    s.deck = owner.selectComponent('.deck')
+    s.thumb = owner.selectComponent('.thumb')
+    s.ink = owner.selectComponent('.ink')
+  }
+  return s
+}
+
+function translate(node, x) {
+  node.setStyle({ transform: 'translate3d(' + (x * 100) + '%,0,0)' })
+}
+
+function draw(s, x) {
+  s.pos = x
+  translate(s.deck, -x)
+  // 滑块在首尾只允许轻微越界，保持在底座内。
+  var tab = clamp(x, -0.045, 2.045)
+  translate(s.thumb, tab)
+  translate(s.ink, -tab)
+}
+
+// 欠阻尼弹簧的解析解。以实际时间采样，帧率变化时动画时长不变。
+function settle(owner, s, target, velocity) {
+  var run = ++s.run
+  var offset = s.pos - target
+  // 接近落点时限制初速度，避免快速甩动后滑过头。
+  var limit = Math.min(5, Math.abs(offset) * 16 + 0.4)
+  var speed = clamp(velocity, -limit, limit)
+  var startTime = getDate().getTime()
+  var decay = 16
+  var frequency = 12
+  var b = (speed + decay * offset) / frequency
+  if (s.target !== target) {
+    s.target = target
+    owner.callMethod('onSelect', { index: target })
+  }
+  function frame() {
+    if (run !== s.run) return
+    var t = (getDate().getTime() - startTime) / 1000
+    var angle = frequency * t
+    var delta = Math.exp(-decay * t) * (offset * Math.cos(angle) + b * Math.sin(angle))
+    if (t >= 0.48 || (t > 0.29 && Math.abs(delta) < 0.0005)) {
+      draw(s, target)
+      return
+    }
+    draw(s, target + delta)
+    owner.requestAnimationFrame(frame)
+  }
+  owner.requestAnimationFrame(frame)
+}
+
+function start(event, owner) {
+  var s = state(event, owner)
+  if (event.touches.length !== 1) return cancel(event, owner)
+  var point = event.touches[0]
+  s.nav = false
+  s.x = point.clientX
+  s.y = point.clientY
+  s.lastX = s.x
+  s.lastTime = event.timeStamp
+  s.velocity = 0
+  s.drag = false
+  s.tracking = true
+  s.blockTap = false
+}
+
+function startNav(event, owner) {
+  start(event, owner)
+  owner.getState().nav = true
+}
+
+function move(event, owner) {
+  var s = owner.getState()
+  if (!s.tracking) return
+  if (event.touches.length !== 1) return cancel(event, owner)
+  var point = event.touches[0]
+  var dx = point.clientX - s.x
+  var dy = point.clientY - s.y
+  if (!s.drag) {
+    if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return
+    if (Math.abs(dx) < Math.abs(dy) * 1.15) {
+      s.tracking = false
+      return
+    }
+    s.drag = true
+    s.blockTap = true
+    s.run++
+    s.base = s.pos
+    var width = s.nav ? s.thumb.getBoundingClientRect().width : s.deck.getBoundingClientRect().width
+    s.factor = (s.nav ? 1 : -1) / Math.max(1, width)
+  }
+  var dt = event.timeStamp - s.lastTime
+  if (dt > 0) {
+    var v = (point.clientX - s.lastX) * s.factor * 1000 / dt
+    s.velocity = dt > 80 ? 0 : 0.3 * s.velocity + 0.7 * v
+    s.lastX = point.clientX
+    s.lastTime = event.timeStamp
+  }
+  var x = s.base + dx * s.factor
+  var edge = clamp(x, 0, 2)
+  var over = x - edge
+  draw(s, edge + over * 0.32 / (1 + 2 * Math.abs(over)))
+  return false
+}
+
+function end(event, owner) {
+  var s = owner.getState()
+  s.tracking = false
+  if (!s.drag) return
+  s.drag = false
+  var speed = event.timeStamp - s.lastTime > 80 ? 0 : s.velocity
+  // 边界阻尼同样作用于释放速度，避免甩到尽头时仍继续大幅外移。
+  if (s.pos < 0 || s.pos > 2) speed = speed * 0.15
+  var bias = clamp(speed * 0.15, -0.46, 0.46)
+  var target = clamp(Math.round(s.pos + bias), 0, 2)
+  if (!s.nav) {
+    var from = clamp(Math.round(s.base), 0, 2)
+    if (Math.abs(s.pos - from) >= 0.30 && (s.pos - from) * speed >= 0) {
+      target = from + (s.pos > from ? 1 : -1)
+    }
+    target = clamp(target, Math.max(0, from - 1), Math.min(2, from + 1))
+  }
+  settle(owner, s, target, speed)
+}
+
+function cancel(event, owner) {
+  var s = owner.getState()
+  s.tracking = false
+  if (s.drag) settle(owner, s, s.target, 0)
+  s.drag = false
+}
+
+function tap(event, owner) {
+  var s = state(event, owner)
+  var target = event.currentTarget.dataset.index * 1
+  if (!s.blockTap && target !== s.target) settle(owner, s, target, 0)
+}
+
+module.exports = { start: start, startNav: startNav, move: move, end: end, cancel: cancel, tap: tap }

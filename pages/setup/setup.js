@@ -44,7 +44,7 @@ Page({
       if (getCurrentPages().length > 1) {
         wx.navigateBack()
       } else {
-        wx.switchTab({ url: '/pages/index/index' })
+        wx.reLaunch({ url: '/pages/index/index' })
       }
     }, 350)
   }

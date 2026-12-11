@@ -542,12 +542,12 @@ Page({
   },
 
   goHome() {
-    wx.switchTab({ url: '/pages/index/index' })
+    wx.reLaunch({ url: '/pages/index/index' })
   },
 
   back() {
     if (this.data.finished) {
-      wx.switchTab({ url: '/pages/index/index' })
+      wx.reLaunch({ url: '/pages/index/index' })
       return
     }
     wx.showModal({

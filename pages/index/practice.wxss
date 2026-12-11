@@ -1,0 +1,174 @@
+.practice-panel .head { margin-bottom: 32rpx; }
+
+.practice-panel .h1 {
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.practice-panel .link { font-size: 26rpx; color: var(--brand); }
+
+.practice-panel .head-date {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.practice-panel .pcard { padding: 32rpx; }
+
+.practice-panel .big {
+  font-size: 44rpx;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.practice-panel .bar { margin: 20rpx 0 12rpx; }
+
+/* 今日应刷 */
+.practice-panel .today {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.practice-panel .today-num {
+  font-size: 56rpx;
+  font-weight: 600;
+  color: var(--warn);
+  line-height: 1.1;
+}
+
+.practice-panel .today-label {
+  font-size: 28rpx;
+  color: var(--text-2);
+}
+
+.practice-panel .today-done {
+  font-size: 38rpx;
+  font-weight: 600;
+  color: var(--ok);
+  line-height: 1.2;
+}
+
+.practice-panel .today-extra {
+  font-size: 26rpx;
+  margin-left: 12rpx;
+}
+
+.practice-panel .days { margin-top: 8rpx; font-size: 24rpx; }
+
+.practice-panel .tip {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.practice-panel .tip-title { font-size: 28rpx; font-weight: 500; }
+.practice-panel .tip-sub { font-size: 24rpx; margin-top: 4rpx; }
+.practice-panel .tip-go { font-size: 26rpx; color: var(--brand); flex: none; }
+
+.practice-panel .actions {
+  margin-top: auto;
+  padding-top: 40rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* ── 刷题打卡格子 ───────────────────────── */
+.practice-panel .hm { margin-top: 24rpx; padding: 24rpx 24rpx 20rpx; flex: 0 0 auto; }
+
+.practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
+
+.practice-panel .hm-week {
+  display: flex;
+  margin: 16rpx auto 8rpx;
+}
+
+.practice-panel .hm-wd {
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--text-3);
+  flex: none;
+}
+
+.practice-panel .hm-week.dense .hm-wd { font-size: 16rpx; }
+
+.practice-panel .hm-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  margin: 0 auto;
+}
+
+.practice-panel .hm-cell {
+  position: relative;
+  flex: none;
+  border-radius: 8rpx;
+  background: #EFF1F5;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: #A9B2BE;
+  line-height: 1;
+}
+
+.practice-panel .hm-cell.pad { background: transparent; }
+
+.practice-panel .lv0 { background: #EFF1F5; color: #B6BEC9; }
+.practice-panel .lv1 { background: #D8E4FA; color: #4C6FA8; }
+.practice-panel .lv2 { background: #A9C4F2; color: #2F5AA0; }
+.practice-panel .lv3 { background: #6E9AE6; color: #fff; }
+.practice-panel .lv4 { background: #2B6BE4; color: #fff; }
+
+.practice-panel .hm-cell.future { background: #F7F8FA; color: #D2D7DE; }
+
+.practice-panel .hm-star {
+  position: absolute;
+  top: 4rpx;
+  right: 3rpx;
+  font-size: 16rpx;
+  color: var(--warn);
+  line-height: 1;
+}
+
+.practice-panel .hm-month {
+  position: absolute;
+  top: 1rpx;
+  left: 3rpx;
+  font-size: 15rpx;
+  line-height: 1;
+  opacity: .85;
+}
+.practice-panel .hm-cell.today { box-shadow: 0 0 0 3rpx var(--brand) inset; }
+.practice-panel .hm-cell.exam { box-shadow: 0 0 0 3rpx var(--warn) inset; }
+
+/* 密集排版（跨度 > 2 个月）：每行 2 周，格子更小 */
+.practice-panel .hm-grid.dense .hm-cell {
+  font-size: 14rpx;
+}
+
+.practice-panel .hm-grid.dense .hm-month {
+  font-size: 11rpx;
+  top: 0;
+  left: 1rpx;
+}
+
+.practice-panel .hm-grid.dense .hm-star {
+  font-size: 12rpx;
+  top: 0;
+  right: 1rpx;
+}
+
+/* 密集模式下，每月 1 号格子直接显示月份并居中 */
+.practice-panel .hm-month-cell {
+  font-size: 18rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.practice-panel .hm-grid.dense .hm-month-cell { font-size: 15rpx; }

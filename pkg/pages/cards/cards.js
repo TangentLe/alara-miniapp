@@ -158,7 +158,7 @@ Page({
   noop() {},
 
   goPractice() {
-    wx.switchTab({ url: '/pages/index/index' })
+    wx.reLaunch({ url: '/pages/index/index' })
   },
 
   goBack() {
