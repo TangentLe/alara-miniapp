@@ -51,11 +51,12 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // 科学计数法里常见的固定写法（避免误伤 100MeV、100mSv 这类普通数值）
 const SCI_EXPLICIT = { '103mGy': '10^{3}mGy', '106eV': '10^{6}eV', '103eV': '10^{3}eV' }
 
-/** 题干结尾的「（  ）。」不属于正文，去掉，让题干更干净 */
+/** 题干结尾的「（  ）」和句号不属于正文，去掉，让题干更干净 */
 function stripStemTail(text) {
   if (!text) return text
   return text
     .replace(/[（(]\s*[）)]\s*[。．.]?\s*$/, '')
+    .replace(/[。]+\s*$/, '')        // 结尾句号也去掉
     .replace(/\s+$/, '')
     .trim()
 }
