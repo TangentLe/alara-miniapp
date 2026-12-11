@@ -136,13 +136,13 @@
 /* 对错标记：始终占位，避免作答后挤窄选项文字导致换行变化 */
 .markslot {
   flex: none;
-  width: 38rpx;
+  width: 26rpx;
   display: flex;
   align-items: center;
   justify-content: flex-end;
 }
 
-.mark { font-size: 32rpx; font-weight: 600; line-height: 1.4; }
+.mark { font-size: 26rpx; font-weight: 600; line-height: 1.4; }
 .mark.ghost { visibility: hidden; }
 .mark.ok { color: var(--ok); }
 .mark.bad { color: var(--bad); }
