@@ -404,15 +404,19 @@ Page({
     this._settling = true
     this.setData({ dragging: false, dragX: out })
     setTimeout(() => {
-      // 关掉过渡再瞬移回 0，否则会看到新题“滑回来”的二次动画
-      this.setData({ dragX: 0, sidePane: null, dragging: true })
-      if (side.dir === 'prev') this.showSnapshot(side.idx)
-      else if (side.kind === 'snap') this.showSnapshot(side.idx)
-      else this.backToLive()
+      // 阶段1：侧边题此刻铺满屏幕，先让主体在背后换成目标题（视觉不变，避免闪回旧题）
+      const keep = { dragging: true, dragX: out, sidePane: this.data.sidePane }
+      if (side.dir === 'prev') this.showSnapshot(side.idx, keep)
+      else if (side.kind === 'snap') this.showSnapshot(side.idx, keep)
+      else this.backToLive(keep)
+      // 阶段2：主体已渲染成新题，撤掉侧边题并把主体瞬移回 0（此时无过渡，不会回弹）
       setTimeout(() => {
-        this.setData({ dragging: false })
-        this._settling = false
-      }, 50)
+        this.setData({ dragX: 0, sidePane: null })
+        setTimeout(() => {
+          this.setData({ dragging: false })
+          this._settling = false
+        }, 40)
+      }, 120)
     }, 240)
   },
 
