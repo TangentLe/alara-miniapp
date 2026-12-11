@@ -47,12 +47,12 @@
   <view wx:if="{{!finished && q}}" class="stage" style="{{nav.landscape ? '' : 'height:' + bodyPx + 'px;'}}">
     <view wx:if="{{sidePane}}" class="side-pane {{sidePane.dir}} {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);">
       <view class="body-inner">
-        <q-card split="{{nav.landscape}}" q="{{sidePane.q}}" opts="{{sidePane.opts}}" states="{{sidePane.states}}" disabled="{{true}}" avail="{{bodyH}}" banner="{{sidePane.banner}}" />
+        <q-card split="{{nav.landscape}}" tablet="{{nav.tablet}}" q="{{sidePane.q}}" opts="{{sidePane.opts}}" states="{{sidePane.states}}" disabled="{{true}}" avail="{{bodyH}}" banner="{{sidePane.banner}}" />
       </view>
     </view>
 
     <view wx:if="{{nav.landscape}}" class="body {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);">
-      <q-card split="{{true}}" q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
+      <q-card split="{{true}}" tablet="{{nav.tablet}}" q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
     </view>
     <scroll-view wx:else class="body {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);" scroll-y scroll-top="{{scrollTop}}">
       <view class="body-inner {{anim}}">

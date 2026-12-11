@@ -55,6 +55,7 @@ function resize(width, height, status, wide) {
   assert.equal(home.data.landscape, wide)
   for (const page of [quiz, paper]) {
     assert.equal(page.data.nav.landscape, wide)
+    assert.equal(page.data.nav.tablet, wide && height >= 550)
     assert.equal(page.data.nav.statusBarHeight, status)
     assert.equal(page.data.nav.navHeight, 44)
   }
@@ -76,6 +77,8 @@ assert(!quiz.data.dragging)
 pending([{ height: 160 }, { height: 94 }])
 assert.equal(quiz.data.bodyPx, 0, '过期的竖屏测量结果不得覆盖横屏')
 paper.openSheet()
+resize(960, 549, 24, true)
+resize(960, 550, 24, true)
 resize(740, 670, 24, true)
 resize(670, 740, 24, false)
 resize(1180, 820, 24, true)

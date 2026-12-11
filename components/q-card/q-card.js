@@ -11,6 +11,7 @@ Component({
     states: { type: Object, value: {} },
     disabled: { type: Boolean, value: false },
     split: { type: Boolean, value: false },
+    tablet: { type: Boolean, value: false },
     // 可用高度(px)：题目固定顶部，选项在剩余空间里垂直居中；0 表示不限制
     avail: { type: Number, value: 0 },
     // 答题结果提示条（显示在选项上方）：{ type:'ok'|'bad'|'review', title, sub }
