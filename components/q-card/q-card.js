@@ -13,9 +13,7 @@ Component({
     // 可用高度(px)：题目固定顶部，选项在剩余空间里垂直居中；0 表示不限制
     avail: { type: Number, value: 0 },
     // 答题结果提示条（显示在选项上方）：{ type:'ok'|'bad'|'review', title, sub }
-    banner: { type: Object, value: null },
-    // 单选答对时在选项上方放个小烟花
-    celebrate: { type: Boolean, value: false }
+    banner: { type: Object, value: null }
   },
 
   data: {

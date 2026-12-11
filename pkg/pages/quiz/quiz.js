@@ -98,8 +98,7 @@ Page({
     sheetRight: 0,
     sheetWrong: 0,
     sheetView: '',
-    banner: null,
-    celebrate: false
+    banner: null
   },
 
   onLoad(query) {
@@ -221,7 +220,6 @@ Page({
       correct: false,
       answerText: '',
       banner: null,
-      celebrate: false,
       multi: q.type === 'multi'
     }, () => { if (anim) this.setData({ anim }) })
   },
@@ -301,15 +299,12 @@ Page({
       banner: ok
         ? { type: 'ok', title: '回答正确' }
         : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText },
-      celebrate: ok && q.type === 'single',
       history: history, viewPos: history.length, reviewing: false
     })
     this.refreshToday()
 
     if (ok) {
-      // 单选答对留出时间看烟花，其余快速进入下一题
-      const delay = q.type === 'single' ? 900 : 300
-      setTimeout(() => this.next(), delay)
+      setTimeout(() => this.next(), 260)
     }
   },
 
@@ -419,7 +414,6 @@ Page({
       answerText: h.answerText,
       submitted: true,
       banner: { type: 'review', title: '回看', sub: '已作答 · 右滑继续往前' },
-      celebrate: false,
       multi: h.q.type === 'multi',
       scrollTop: 0
     }, () => this.setData({ anim: 'slide-back' }))
