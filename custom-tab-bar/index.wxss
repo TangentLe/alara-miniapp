@@ -1,0 +1,42 @@
+.tabwrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 500;
+  display: flex;
+  justify-content: center;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20rpx);
+  pointer-events: none;
+}
+
+.pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 10rpx;
+  background: #1A1D21;
+  border-radius: 999rpx;
+  box-shadow: 0 12rpx 32rpx rgba(20, 24, 30, .22);
+}
+
+.item {
+  width: 104rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.item.on {
+  background: #FFFFFF;
+  transform: scale(1.02);
+}
+
+.icon {
+  width: 44rpx;
+  height: 44rpx;
+}

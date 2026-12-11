@@ -29,6 +29,9 @@ Page({
 
   onShow() {
     tabSwipe.enter(this, 2)
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 2 })
+    }
     // 从刷题 / 组卷 / 复习卡返回时都要刷新统计
     const wrong = store.getWrong()
     const ids = Object.keys(wrong)

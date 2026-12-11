@@ -1,4 +1,4 @@
-.exam-page { padding-bottom: 220rpx; }
+.exam-page { padding-bottom: 340rpx; }
 
 .card { padding-top: 22rpx; }
 
@@ -105,7 +105,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 150rpx);
   padding: 20rpx 32rpx 24rpx;
   background: var(--bg);
 }

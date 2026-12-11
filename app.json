@@ -30,7 +30,8 @@
         "pagePath": "pages/wrong/wrong",
         "text": "错题"
       }
-    ]
+    ],
+    "custom": true
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",

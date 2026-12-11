@@ -1,0 +1,18 @@
+<view class="tabwrap">
+  <view class="pill">
+    <view
+      wx:for="{{list}}"
+      wx:key="path"
+      class="item {{selected === index ? 'on' : ''}}"
+      data-index="{{index}}"
+      data-path="{{item.path}}"
+      bindtap="onTap"
+    >
+      <image
+        class="icon"
+        src="/custom-tab-bar/icons/{{item.icon}}-{{selected === index ? 'on' : 'off'}}.png"
+        mode="aspectFit"
+      />
+    </view>
+  </view>
+</view>

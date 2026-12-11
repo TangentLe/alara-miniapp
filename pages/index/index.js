@@ -89,6 +89,9 @@ Page({
 
   onShow() {
     tabSwipe.enter(this, 0)
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 })
+    }
     const s = store.getStats(bank.TOTAL)
     this.setData({ stats: s, hm: buildHeatmap(s.examDate) })
     // 首次进入且未设置考试日期，直接引导
