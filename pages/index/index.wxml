@@ -55,11 +55,11 @@
       <text class="t3">连续 {{hm.streak}} 天 · 今日 {{stats.todayDone}} 题</text>
     </view>
 
-    <view class="hm-week {{hm.dense ? 'dense' : ''}}" style="gap: {{hm.gap}}rpx;">
+    <view class="hm-week {{hm.dense ? 'dense' : ''}}" style="width: {{hm.gridW}}rpx; gap: {{hm.gap}}rpx;">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index" style="width: {{hm.cell}}rpx;">{{item}}</text>
     </view>
 
-    <view class="hm-grid {{hm.dense ? 'dense' : ''}}" style="height: {{hm.gridH}}rpx; gap: {{hm.gap}}rpx;">
+    <view class="hm-grid {{hm.dense ? 'dense' : ''}}" style="width: {{hm.gridW}}rpx; height: {{hm.gridH}}rpx; gap: {{hm.gap}}rpx;">
       <view
         wx:for="{{hm.cells}}"
         wx:key="key"

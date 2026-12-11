@@ -90,8 +90,7 @@
 
 .hm-week {
   display: flex;
-  gap: 10rpx;
-  margin: 16rpx 0 8rpx;
+  margin: 16rpx auto 8rpx;
 }
 
 .hm-wd {
@@ -107,6 +106,7 @@
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
+  margin: 0 auto;
 }
 
 .hm-cell {
