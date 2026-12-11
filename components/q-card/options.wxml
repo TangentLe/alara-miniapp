@@ -16,7 +16,7 @@
       />
       <view class="tilefoot">
         <view class="optkey">{{item.k}}</view>
-        <text wx:if="{{item.t}}" class="tiletext">{{item.t}}</text>
+        <iso-text wx:if="{{item.t}}" class="tiletext" text="{{item.t}}" />
       </view>
       <text wx:if="{{states[item.k] === 'right'}}" class="mark ok tilemark">✓</text>
       <text wx:if="{{states[item.k] === 'wrong'}}" class="mark bad tilemark">✗</text>
