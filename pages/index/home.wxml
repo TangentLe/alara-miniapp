@@ -29,6 +29,7 @@
       data-initial="{{initial}}" aria-role="button" aria-label="{{item}}{{active === index ? '，已选中' : ''}}"
       bindtap="{{motion.tap}}">{{item}}</view>
     <view class="thumb" aria-hidden="true" style="transform: translate3d({{100 * initial}}%,0,0);">
+      <view class="glint" style="transform: translate3d({{(initial - 1) * 28}}%,0,0);"></view>
       <view class="ink" style="transform: translate3d({{-100 * initial}}%,0,0);">
         <view wx:for="{{tabs}}" wx:key="*this" class="tab">{{item}}</view>
       </view>

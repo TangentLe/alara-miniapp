@@ -10,7 +10,10 @@ function state(event, owner) {
     s.target = s.pos
     s.run = 0
     s.deck = owner.selectComponent('.deck')
+    s.rail = owner.selectComponent('.rail')
     s.thumb = owner.selectComponent('.thumb')
+    s.glint = owner.selectComponent('.glint')
+    s.stretch = 0
     s.ink = owner.selectComponent('.ink')
   }
   return s
@@ -20,19 +23,28 @@ function translate(node, x) {
   node.setStyle({ transform: 'translate3d(' + (x * 100) + '%,0,0)' })
 }
 
-function draw(s, x) {
+function draw(s, x, stretch) {
   s.pos = x
   translate(s.deck, -x)
   // 滑块在首尾只允许轻微越界，保持在底座内。
   var tab = clamp(x, -0.045, 2.045)
-  translate(s.thumb, tab)
-  translate(s.ink, -tab)
+  // 两端预留内边距，拉伸时不越出底座。反向缩放以滑块中心为原点。
+  var room = clamp(Math.min(tab, 2 - tab) * 8, 0, 1)
+  s.stretch = clamp(stretch, -0.3, room)
+  var sx = 1 + s.stretch * 0.16
+  var sy = 1 - s.stretch * 0.06
+  s.thumb.setStyle({ transform: 'translate3d(' + (tab * 100) + '%,0,0) scale(' + sx + ',' + sy + ')' })
+  s.ink.setStyle({ transform: 'scale(' + (1 / sx) + ',' + (1 / sy) + ') translate3d(' + (-tab * 100) + '%,0,0)' })
+  translate(s.glint, (tab - 1) * 0.28)
 }
 
 // 欠阻尼弹簧的解析解。以实际时间采样，帧率变化时动画时长不变。
 function settle(owner, s, target, velocity) {
   var run = ++s.run
   var offset = s.pos - target
+  // 沿用松手瞬间的形变。点击切换时，按剩余距离给滑块一次拉伸。
+  var held = s.stretch
+  var pulse = Math.min(1, Math.abs(offset)) * (1 - Math.max(0, held))
   // 接近落点时限制初速度，避免快速甩动后滑过头。
   var limit = Math.min(5, Math.abs(offset) * 16 + 0.4)
   var speed = clamp(velocity, -limit, limit)
@@ -50,10 +62,11 @@ function settle(owner, s, target, velocity) {
     var angle = frequency * t
     var delta = Math.exp(-decay * t) * (offset * Math.cos(angle) + b * Math.sin(angle))
     if (t >= 0.48 || (t > 0.29 && Math.abs(delta) < 0.0005)) {
-      draw(s, target)
+      draw(s, target, 0)
       return
     }
-    draw(s, target + delta)
+    var stretch = Math.exp(-10 * t) * (held * Math.cos(20 * t) + pulse * 1.8 * Math.sin(20 * t))
+    draw(s, target + delta, stretch)
     owner.requestAnimationFrame(frame)
   }
   owner.requestAnimationFrame(frame)
@@ -96,7 +109,9 @@ function move(event, owner) {
     s.blockTap = true
     s.run++
     s.base = s.pos
-    var width = s.nav ? s.thumb.getBoundingClientRect().width : s.deck.getBoundingClientRect().width
+    s.baseStretch = s.stretch
+    // 动画中途接手时滑块仍在变形，按固定轨道宽度换算拖动距离。
+    var width = s.nav ? s.rail.getBoundingClientRect().width / 3 : s.deck.getBoundingClientRect().width
     s.factor = (s.nav ? 1 : -1) / Math.max(1, width)
   }
   var dt = event.timeStamp - s.lastTime
@@ -109,7 +124,8 @@ function move(event, owner) {
   var x = s.base + dx * s.factor
   var edge = clamp(x, 0, 2)
   var over = x - edge
-  draw(s, edge + over * 0.32 / (1 + 2 * Math.abs(over)))
+  var pull = Math.min(1, Math.abs(dx * s.factor) * 3)
+  draw(s, edge + over * 0.32 / (1 + 2 * Math.abs(over)), s.baseStretch + (1 - s.baseStretch) * pull)
   return false
 }
 
