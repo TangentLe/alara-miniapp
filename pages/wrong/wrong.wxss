@@ -154,7 +154,7 @@
   margin-bottom: 20rpx;
 }
 
-.krow { padding: 0 0 12rpx; }
+.krow { padding: 0 0 20rpx; }
 .khead { margin-bottom: 6rpx; }
 .kname { font-size: 28rpx; color: var(--text-2); }
 .kval { font-size: 28rpx; color: var(--text-3); }

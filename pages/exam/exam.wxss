@@ -1,5 +1,7 @@
 .exam-page { padding-bottom: 220rpx; }
 
+.card { padding-top: 22rpx; }
+
 .head { margin-bottom: 32rpx; }
 
 .h1 {
