@@ -51,10 +51,11 @@ cd <本地工具链>
 题库源文件是 **`bank/questions.csv`**，可以直接用 Excel 打开编辑，改完执行：
 
 ```bash
-node tools/build-bank.js
+node tools/build-bank.js     # 手动构建一次
+node tools/watch-bank.js     # 监听模式：改了保存就自动重建，Ctrl+C 退出
 ```
 
-脚本会校验并生成 `data/questions.js`（运行时用的模块）。
+脚本会校验并生成 `data/questions.js`（运行时用的模块）。校验不通过会指出具体行号和原因，不会覆盖原文件。
 
 **CSV 列说明**
 
