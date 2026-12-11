@@ -1,7 +1,6 @@
 <view class="page exam-page">
   <view class="head">
     <text class="h1">随机组卷</text>
-    <text class="sub t3">按正式卷面随机抽题，交卷后统一判分</text>
   </view>
 
   <view class="card">
