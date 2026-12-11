@@ -8,6 +8,7 @@ const RECENT_LIMIT = 5
 Page({
   data: {
     dragX: 0,
+    enterCls: '',
     dragging: false,
     cats: [
       { name: '基础知识', pct: 30, color: '#2B6BE4' },

@@ -1,5 +1,5 @@
 <view
-  class="page {{dragging ? 'swipe-dragging' : 'swipe-anim'}}"
+  class="page {{dragging ? 'swipe-dragging' : 'swipe-anim'}} {{enterCls}}"
   style="transform: translateX({{dragX}}px);"
   bindtouchstart="onSwipeStart"
   bindtouchmove="onSwipeMove"

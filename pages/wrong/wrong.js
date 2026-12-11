@@ -19,6 +19,7 @@ function countPending(wrong) {
 Page({
   data: {
     dragX: 0,
+    enterCls: '',
     dragging: false,
     total: 0,
     pending: 0,

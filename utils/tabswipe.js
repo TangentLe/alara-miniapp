@@ -86,13 +86,12 @@ function enter(page, index) {
   g.lastTab = index
   let d = dir
   if (!d && typeof last === 'number' && last !== index) d = index > last ? 1 : -1
-  if (!d) {
-    page.setData({ dragX: 0, dragging: false })
-    return
-  }
-  const w = win()
-  page.setData({ dragX: d * w, dragging: true })
-  setTimeout(() => page.setData({ dragging: false, dragX: 0 }), 20)
+
+  // 用两套同名动画交替，强制每次切换都重新播放
+  page._fx = !page._fx
+  const suffix = page._fx ? '' : '2'
+  const cls = d > 0 ? 'tab-in-right' + suffix : d < 0 ? 'tab-in-left' + suffix : ''
+  page.setData({ dragX: 0, dragging: false, enterCls: cls })
 }
 
 module.exports = { TABS, handlers, enter }

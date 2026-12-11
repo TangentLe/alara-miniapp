@@ -113,3 +113,15 @@ view, text, scroll-view { box-sizing: border-box; }
 /* 主 tab 内容区左右滑动切换 */
 .swipe-anim { transition: transform .34s cubic-bezier(.34, 1.056, .64, 1); }
 .swipe-dragging { transition: none; }
+
+/* 切 tab 入场：动画从第一帧就开始，不会先闪一下完整页面 */
+@keyframes tabInRight {
+  from { transform: translateX(14%); opacity: .6; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+@keyframes tabInLeft {
+  from { transform: translateX(-14%); opacity: .6; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+.tab-in-right, .tab-in-right2 { animation: tabInRight .34s cubic-bezier(.34, 1.056, .64, 1); }
+.tab-in-left, .tab-in-left2  { animation: tabInLeft  .34s cubic-bezier(.34, 1.056, .64, 1) both; }

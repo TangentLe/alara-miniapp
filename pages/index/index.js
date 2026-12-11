@@ -81,6 +81,7 @@ function buildHeatmap(examDate) {
 Page({
   data: {
     dragX: 0,
+    enterCls: '',
     dragging: false,
     stats: null,
     todayLabel: '',
