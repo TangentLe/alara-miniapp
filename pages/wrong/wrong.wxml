@@ -58,7 +58,7 @@
         <text class="kval mono">{{item.n}} 道 · {{item.pct}}%</text>
       </view>
       <view class="kbar">
-        <progress-bar value="{{item.n}}" total="{{total}}" h="{{10}}" />
+        <progress-bar value="{{item.n}}" total="{{total}}" h="{{14}}" />
       </view>
     </view>
   </view>

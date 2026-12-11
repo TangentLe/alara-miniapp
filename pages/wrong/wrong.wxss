@@ -145,7 +145,7 @@
 
 
 /* 错题分布（与组卷页的「知识结构」同款，细条） */
-.dist-card { margin-bottom: 0; padding-top: 22rpx; padding-bottom: 8rpx; }
+.dist-card { margin-bottom: 0; padding-top: 22rpx; padding-bottom: 22rpx; }
 
 .card-title {
   font-size: 28rpx;
