@@ -2,12 +2,11 @@
 <view class="rich">
   <block wx:for="{{iso.parse(text)}}" wx:key="index">
     <text wx:if="{{item.t === 'text'}}" class="plain">{{item.v}}</text>
-    <view wx:else class="iso">
-      <view class="iso-nums">
-        <text class="iso-sup">{{item.sup}}</text>
-        <text wx:if="{{item.sub}}" class="iso-sub">{{item.sub}}</text>
-      </view>
-      <text class="iso-el">{{item.el}}</text>
+    <text wx:elif="{{item.t === 'sup'}}" class="sup">{{item.v}}</text>
+    <text wx:elif="{{item.t === 'sub'}}" class="sub">{{item.v}}</text>
+    <view wx:else class="stack">
+      <text class="stack-sup">{{item.sup}}</text>
+      <text class="stack-sub">{{item.sub}}</text>
     </view>
   </block>
 </view>

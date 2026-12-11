@@ -1,20 +1,4 @@
-// 把带 Unicode 上下标的核素写法解析成「上标在上、下标在下」的竖排片段
-var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹ᵐ'
-var SUB = '₀₁₂₃₄₅₆₇₈₉'
-var SUP_ASCII = '0123456789m'
-var SUB_ASCII = '0123456789'
-var RE_UPPER = getRegExp('[A-Z]')
-var RE_LOWER = getRegExp('[a-z]')
-
-function toAscii(s, from, to) {
-  var r = ''
-  for (var i = 0; i < s.length; i++) {
-    var idx = from.indexOf(s.charAt(i))
-    r += idx >= 0 ? to.charAt(idx) : s.charAt(i)
-  }
-  return r
-}
-
+// 解析 ^{上标} / _{下标} 标记；相邻的「上标+下标」合并成一列竖排（核素符号）
 function parse(text) {
   var out = []
   if (!text) return out
@@ -23,23 +7,31 @@ function parse(text) {
   var len = text.length
   while (i < len) {
     var c = text.charAt(i)
-    if (SUP.indexOf(c) >= 0) {
-      var j = i
-      while (j < len && SUP.indexOf(text.charAt(j)) >= 0) j++
-      var sup = text.substring(i, j)
-      var k = j
-      while (k < len && SUB.indexOf(text.charAt(k)) >= 0) k++
-      var sub = text.substring(j, k)
-      var el = ''
-      if (k < len && RE_UPPER.test(text.charAt(k))) {
-        var e = k + 1
-        if (e < len && RE_LOWER.test(text.charAt(e))) e++
-        el = text.substring(k, e)
-      }
-      if (el) {
+    if ((c === '^' || c === '_') && text.charAt(i + 1) === '{') {
+      var close = text.indexOf('}', i + 2)
+      if (close > 0) {
+        var val = text.substring(i + 2, close)
+        var next = close + 1
+        var kind = c === '^' ? 'sup' : 'sub'
+        var other = c === '^' ? '_' : '^'
+        // 紧跟另一种角标 → 竖排成一列
+        if (text.charAt(next) === other && text.charAt(next + 1) === '{') {
+          var close2 = text.indexOf('}', next + 2)
+          if (close2 > 0) {
+            var val2 = text.substring(next + 2, close2)
+            if (buf) { out.push({ t: 'text', v: buf }); buf = '' }
+            out.push({
+              t: 'stack',
+              sup: kind === 'sup' ? val : val2,
+              sub: kind === 'sup' ? val2 : val
+            })
+            i = close2 + 1
+            continue
+          }
+        }
         if (buf) { out.push({ t: 'text', v: buf }); buf = '' }
-        out.push({ t: 'iso', sup: toAscii(sup, SUP, SUP_ASCII), sub: toAscii(sub, SUB, SUB_ASCII), el: el })
-        i = k + el.length
+        out.push({ t: kind, v: val })
+        i = next
         continue
       }
     }

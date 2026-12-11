@@ -22,41 +22,65 @@ const ROOT = path.resolve(__dirname, '..')
 const CSV = path.join(ROOT, 'bank', 'questions.csv')
 const OUT = path.join(ROOT, 'data', 'questions.js')
 
-/* ── 同位素写法美化：60Co → ⁶⁰Co，226Ra → ²²⁶Ra ───────────────── */
-const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', m: 'ᵐ' }
-const SUB = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
-const toSup = s => String(s).split('').map(c => SUP[c] || c).join('')
-const toSub = s => String(s).split('').map(c => SUB[c] || c).join('')
-
-// 平铺写法 → 正确的上下标（同时含质量数与原子序数的写法单独列）
-const ISO_EXPLICIT = {
-  '22286Ra': toSup(222) + toSub(86) + 'Ra',
-  '21484Po': toSup(214) + toSub(84) + 'Po',
-  '178O': toSup(17) + toSub(8) + 'O',
-  '179O': toSup(17) + toSub(9) + 'O',
-  '179F': toSup(17) + toSub(9) + 'F',
-  '178F': toSup(17) + toSub(8) + 'F',
-  '73Li4': toSup(7) + toSub(3) + 'Li' + toSub(4)
-}
-// 只含质量数的常见核素
+/* ── 角标排版标记 ──────────────────────────────────────────────
+ * 构建时把下面这些平铺写法转成 ^{上标} / _{下标}，由 components/iso-text 渲染：
+ *   60Co → ^{60}Co          22286Ra → ^{222}_{86}Ra
+ *   1×106eV → 1×10^{6}eV    10-19C → 10^{-19}C
+ *   50m2 → 50m^{2}          T1/2 → T_{1/2}
+ * ─────────────────────────────────────────────────────────────── */
 const ISO_SIMPLE = ['1H', '2H', '3H', '3He', '14C', '18F', '60Ni', '60Co', '60mCo',
   '90Sr', '91Y', '99Te', '137Cs', '192Ir', '206Pb', '208Pb', '210Pb', '214Pb',
   '208Tl', '210Po', '226Ra', '252Cf']
+const ISO_EXPLICIT = {
+  '22286Ra': '^{222}_{86}Ra',
+  '21484Po': '^{214}_{84}Po',
+  '178O': '^{17}_{8}O',
+  '179O': '^{17}_{9}O',
+  '179F': '^{17}_{9}F',
+  '178F': '^{17}_{8}F',
+  '73Li4': '^{7}_{3}Li_{4}'
+}
 const ISO_MAP = Object.assign({}, ISO_EXPLICIT)
 ISO_SIMPLE.forEach(tok => {
   const m = tok.match(/^(\d{1,3})(m?)([A-Z][a-z]?)$/)
-  if (m) ISO_MAP[tok] = toSup(m[1]) + (m[2] ? SUP.m : '') + m[3]
+  if (m) ISO_MAP[tok] = '^{' + m[1] + (m[2] || '') + '}' + m[3]
 })
 const ISO_ENTRIES = Object.entries(ISO_MAP).sort((a, b) => b[0].length - a[0].length)
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-function prettyIsotopes(text) {
+// 科学计数法里常见的固定写法（避免误伤 100MeV、100mSv 这类普通数值）
+const SCI_EXPLICIT = { '103mGy': '10^{3}mGy', '106eV': '10^{6}eV', '103eV': '10^{3}eV' }
+
+function prettyText(text) {
   if (!text) return text
   let out = text
+
+  // 1) 同位素（前后不能紧贴数字/字母）
   for (const [plain, rich] of ISO_ENTRIES) {
-    // 前后不能紧贴数字/字母，避免误伤 10MeV、1V 之类
     out = out.replace(new RegExp(`(?<![0-9A-Za-z])${esc(plain)}(?![0-9A-Za-z])`, 'g'), rich)
   }
+
+  // 2) 固定写法的科学计数
+  for (const [plain, rich] of Object.entries(SCI_EXPLICIT)) {
+    out = out.split(plain).join(rich)
+  }
+
+  // 3) ×10ⁿ ：指数 1~2 位，可带负号
+  out = out.replace(/×10(-?)(\d{1,2})(?!\d)/g, (m, sign, exp) => '×10^{' + sign + exp + '}')
+
+  // 3.5) 通用科学计数法：103mGy、107μGy、10-19C
+  out = out.replace(/(?<![0-9])10(?!0)(-?)(\d{1,2})(?![0-9])(?=[A-Za-zμ])/g,
+    (m, sign, exp) => '10^{' + sign + exp + '}')
+
+  // 4) 单位指数：m2 / cm2 / m3 …
+  out = out.replace(/(?<![A-Za-z])(m|cm|mm|km|nm)([23])(?![0-9A-Za-z])/g,
+    (m, unit, exp) => '{{U}}' + unit + '^{' + exp + '}')
+  out = out.split('{{U}}').join('')
+
+  // 5) 半衰期符号
+  out = out.split('T1/2').join('T_{1/2}')
+  out = out.split('1/2T').join('^{1/2}T')
+
   return out
 }
 
@@ -154,12 +178,12 @@ rows.forEach((row, n) => {
 
   const item = {
     id, cat, type, num: Number(col(row, 'num')) || out.length + 1,
-    stem: prettyIsotopes(stem),
-    opts: opts.map(o => ({ k: o.k, t: prettyIsotopes(o.t), i: o.i })),
+    stem: prettyText(stem),
+    opts: opts.map(o => ({ k: o.k, t: prettyText(o.t), i: o.i })),
     ans, imgs
   }
   const exp = col(row, '解析')
-  if (exp) item.exp = prettyIsotopes(exp)   // 没有解析就不写这个字段，省体积
+  if (exp) item.exp = prettyText(exp)   // 没有解析就不写这个字段，省体积
   out.push(item)
 })
 
