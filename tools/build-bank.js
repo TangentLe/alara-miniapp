@@ -51,6 +51,15 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // 科学计数法里常见的固定写法（避免误伤 100MeV、100mSv 这类普通数值）
 const SCI_EXPLICIT = { '103mGy': '10^{3}mGy', '106eV': '10^{6}eV', '103eV': '10^{3}eV' }
 
+/** 题干结尾的「（  ）。」不属于正文，去掉，让题干更干净 */
+function stripStemTail(text) {
+  if (!text) return text
+  return text
+    .replace(/[（(]\s*[）)]\s*[。．.]?\s*$/, '')
+    .replace(/\s+$/, '')
+    .trim()
+}
+
 function prettyText(text) {
   if (!text) return text
   let out = text
@@ -178,7 +187,7 @@ rows.forEach((row, n) => {
 
   const item = {
     id, cat, type, num: Number(col(row, 'num')) || out.length + 1,
-    stem: prettyText(stem),
+    stem: prettyText(stripStemTail(stem)),
     opts: opts.map(o => ({ k: o.k, t: prettyText(o.t), i: o.i })),
     ans, imgs
   }
