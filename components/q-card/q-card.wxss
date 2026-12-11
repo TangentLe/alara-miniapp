@@ -356,7 +356,13 @@
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
   display: flex;
+  flex-direction: column;
   overflow: hidden;
+}
+.split-columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 .prompt-pane, .options-pane {
   flex: none;
@@ -428,14 +434,37 @@
 .split .tilefoot { margin-top: 4px; min-height: 22px; gap: 6px; }
 .split .tilemark { top: 5px; right: 6px; }
 
-/* 平板和展开后的大屏按选项组自身高度靠下排列，不跟随左侧题干。
-   auto 外边距仅吸收剩余空间，内容超高时从顶部开始滚动。 */
-@media (min-height: 550px) {
-  .options-pad::before { content: none; }
-  .split .opts, .split .optgrid { margin-top: auto; }
-  .split .opt {
-    flex: none;
-    min-height: clamp(var(--choice-height), 11vh, 104px);
-    padding: 10px 26px 10px 15px;
-  }
+/* 平板的题头横跨两栏，收藏与选项右边缘对齐。 */
+.tablet-heading {
+  --head-height: 32px;
+  flex: none;
+  padding: var(--gutter) calc(var(--gutter) + env(safe-area-inset-right)) 0 calc(var(--gutter) + env(safe-area-inset-left));
+}
+.tablet-heading .tag, .tablet-heading .fav { font-size: 14px; padding: 0 12px; }
+.tablet-heading .fav-ic { font-size: 18px; }
+.tablet-heading .qnum { font-size: 14px; }
+.tablet-heading.long-stem .qhead { margin-bottom: 0; }
+.tablet-heading .stem {
+  max-height: 30vh;
+  overflow-y: auto;
+  margin-bottom: 0;
+}
+.tablet .prompt-pad { padding-top: 12px; }
+.tablet .prompt-pane, .tablet .options-pane, .tablet-heading .stem {
+  overscroll-behavior-y: contain;
+}
+
+/* 选项整组贴近操作条，超高时从顶部开始滚动。 */
+.tablet .options-pad::before { content: none; }
+.tablet .optgrid, .tablet .opt:first-child { margin-top: auto; }
+.tablet .opts {
+  flex: 1;
+  min-height: 0;
+  justify-content: flex-start;
+}
+.tablet .opt {
+  /* 优先压缩选项内部留白，文字仍按自然高度排版。 */
+  flex: 0 1 clamp(var(--choice-height), 11vh, 104px);
+  min-height: auto;
+  padding: 10px 26px 10px 15px;
 }

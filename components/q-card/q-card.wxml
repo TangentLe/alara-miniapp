@@ -1,17 +1,30 @@
-<view wx:if="{{split}}" class="split">
-  <scroll-view class="prompt-pane" scroll-y scroll-top="{{resetTop}}"
-    scroll-into-view="{{banner && banner.type === 'bad' ? 'feedback' : ''}}">
-    <view class="prompt-pad">
-      <include src="./prompt.wxml" />
+<view wx:if="{{split}}" class="split {{tablet ? 'tablet' : ''}}">
+  <!-- 题干超长时单独滚动，换题后按题号重建以回到顶部。 -->
+  <block wx:if="{{tablet}}">
+    <view class="tablet-heading {{longStem ? 'long-stem' : ''}}" wx:for="{{[q]}}" wx:key="id">
+      <include src="./heading.wxml" />
     </view>
-  </scroll-view>
-  <scroll-view class="options-pane" scroll-y scroll-top="{{resetTop}}">
-    <view class="options-pad">
-      <include src="./options.wxml" />
-    </view>
-  </scroll-view>
+  </block>
+  <view class="split-columns">
+    <scroll-view class="prompt-pane" scroll-y scroll-top="{{resetTop}}"
+      scroll-into-view="{{banner && banner.type === 'bad' ? 'feedback' : ''}}">
+      <view class="prompt-pad">
+        <block wx:if="{{!tablet}}">
+          <include src="./heading.wxml" />
+        </block>
+        <iso-text wx:if="{{tablet && longStem}}" class="stem" text="{{q.stem}}" />
+        <include src="./prompt.wxml" />
+      </view>
+    </scroll-view>
+    <scroll-view class="options-pane" scroll-y scroll-top="{{resetTop}}">
+      <view class="options-pad">
+        <include src="./options.wxml" />
+      </view>
+    </scroll-view>
+  </view>
 </view>
 <view wx:else class="qcard" style="{{avail ? 'min-height: ' + avail + 'px;' : ''}}">
+  <include src="./heading.wxml" />
   <include src="./prompt.wxml" />
   <include src="./options.wxml" />
 </view>

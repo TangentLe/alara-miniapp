@@ -17,7 +17,8 @@ function metrics(size) {
   // 标题通常在屏幕中央。小屏上仅向左挪动避开按钮所需的距离。
   const buttonLeft = width - buttonRight - buttonSize
   const titleCenter = Math.min(width / 2, buttonLeft - 10 - width * 64 / 750)
-  return { landscape, statusBarHeight, navHeight, buttonSize, buttonRight, titleCenter, rightPad: buttonRight + 4 }
+  const tablet = landscape && height >= 550
+  return { landscape, tablet, statusBarHeight, navHeight, buttonSize, buttonRight, titleCenter, rightPad: buttonRight + 4 }
 }
 
 module.exports = { metrics }

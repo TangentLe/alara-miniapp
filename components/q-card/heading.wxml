@@ -1,0 +1,14 @@
+  <view class="qhead">
+    <view class="tags" bindtap="onHeadTap">
+      <text class="tag tag-cat">{{q.cat}}</text>
+      <text class="tag {{q.type === 'single' ? 'tag-single' : 'tag-multi'}}">{{q.type === 'single' ? '单选' : '多选'}}</text>
+      <text class="qnum t3">第 {{q.num}} 题</text>
+      <text wx:if="{{tablet && longStem}}" class="tag tag-cat">长题</text>
+    </view>
+    <view class="fav {{fav ? 'on' : ''}}" catchtap="onToggleFav">
+      <text class="fav-ic">{{fav ? '★' : '☆'}}</text>
+      <text class="fav-t">{{fav ? '已收藏' : '收藏'}}</text>
+    </view>
+  </view>
+
+  <iso-text wx:if="{{!tablet || !longStem}}" class="stem" text="{{q.stem}}" />

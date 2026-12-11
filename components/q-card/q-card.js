@@ -2,6 +2,21 @@ const previewUtil = require('../../utils/preview.js')
 const imgDims = require('../../data/image-dims.js')
 const store = require('../../utils/store.js')
 
+const LONG_STEM_LIMIT = 120
+const LONG_QUESTION_MIN = 200
+
+// 不计空白和核素上下标标记。使用题库原选项，避免打乱顺序或切题时混入上一题的选项。
+function textLength(text) {
+  return (text || '').replace(/[\s^_{}]/g, '').length
+}
+
+function isLongQuestion(q) {
+  if (!q) return false
+  const stem = textLength(q.stem)
+  if (stem > LONG_STEM_LIMIT) return true
+  const total = (q.opts || []).reduce((sum, option) => sum + textLength(option.t), stem)
+  return total >= LONG_QUESTION_MIN
+}
 
 Component({
   properties: {
@@ -11,6 +26,7 @@ Component({
     states: { type: Object, value: {} },
     disabled: { type: Boolean, value: false },
     split: { type: Boolean, value: false },
+    tablet: { type: Boolean, value: false },
     // 可用高度(px)：题目固定顶部，选项在剩余空间里垂直居中；0 表示不限制
     avail: { type: Number, value: 0 },
     // 答题结果提示条（显示在选项上方）：{ type:'ok'|'bad'|'review', title, sub }
@@ -19,6 +35,7 @@ Component({
 
   data: {
     resetTop: 0,
+    longStem: false,
     figs: [],
     fav: false,
     grid: false          // 选项全是图片时用 2×2 宫格
@@ -38,7 +55,7 @@ Component({
         this._questionId = q.id
         if (this.data.split) this.setData({ resetTop: this.data.resetTop ? 0 : 1 })
       }
-      if (q && q.id) this.setData({ fav: store.isFav(q.id) })
+      this.setData({ longStem: isLongQuestion(q), fav: !!(q && q.id && store.isFav(q.id)) })
       if (!q || !q.imgs || !q.imgs.length) {
         if (this.data.figs && this.data.figs.length) this.setData({ figs: [] })
         return

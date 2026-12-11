@@ -13,6 +13,7 @@
     <view class="card qcard-wrap" wx:if="{{q}}">
       <q-card
         split="{{nav.landscape}}"
+        tablet="{{nav.tablet}}"
         q="{{q}}"
         opts="{{opts}}"
         states="{{states}}"

@@ -3,6 +3,8 @@ const assert = require('node:assert/strict')
 const config = require('../app.json')
 assert.equal(config.resizable, true)
 assert.equal(config.window.pageOrientation, 'auto')
+// 刷题页使用内部 scroll-view，外层滚动会带动自定义导航和日夜开关。
+assert.equal(require('../pkg/pages/quiz/quiz.json').disableScroll, true)
 
 const memory = { qz_examDate: '2030-01-01' }
 let win = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }
@@ -55,6 +57,7 @@ function resize(width, height, status, wide) {
   assert.equal(home.data.landscape, wide)
   for (const page of [quiz, paper]) {
     assert.equal(page.data.nav.landscape, wide)
+    assert.equal(page.data.nav.tablet, wide && height >= 550)
     assert.equal(page.data.nav.statusBarHeight, status)
     assert.equal(page.data.nav.navHeight, 44)
   }
@@ -76,6 +79,8 @@ assert(!quiz.data.dragging)
 pending([{ height: 160 }, { height: 94 }])
 assert.equal(quiz.data.bodyPx, 0, '过期的竖屏测量结果不得覆盖横屏')
 paper.openSheet()
+resize(960, 549, 24, true)
+resize(960, 550, 24, true)
 resize(740, 670, 24, true)
 resize(670, 740, 24, false)
 resize(1180, 820, 24, true)
@@ -88,4 +93,27 @@ pending([{ height: 130 }, { height: 80 }])
 assert.equal(quiz.data.bodyPx, 634)
 assert.equal(quiz.data.bodyH, 586)
 assert.equal(home.data.navTop, 99)
-console.log('横竖屏、分屏、折叠、拖动中旋转、试卷和答题状态验证通过')
+// 使用真实题卡的属性观察器，覆盖长短题连续切换及上下标符号。
+let card
+global.Component = component => {
+  card = { ...component.methods, data: { ...component.data, split: true }, setData: current.setData }
+}
+require('../components/q-card/q-card')
+function isLong(q) {
+  card.onQChange(q)
+  return card.data.longStem
+}
+const longQuestions = require('../data/questions').filter(isLong)
+assert.equal(longQuestions.length, 15)
+const law30 = bank.byId('f2-duo-0143')
+assert(isLong(law30))
+assert(!isLong({ ...law30, opts: [] }))
+assert(isLong({ ...law30, opts: law30.opts.slice().reverse() }))
+const boundary = { stem: '题'.repeat(100), opts: [{ t: '项'.repeat(99) }, { i: 'image.png' }] }
+assert(!isLong(boundary))
+assert(isLong({ ...boundary, opts: [...boundary.opts, { t: '字' }] }))
+assert(isLong(bank.byId('f3-duo-0139')))
+assert(!isLong({ stem: '题'.repeat(116) + ' ^{60}Co ' }))
+assert(isLong({ stem: '题'.repeat(121) }))
+assert(!isLong(null))
+console.log('横竖屏、分屏、折叠、长短题切换、拖动中旋转、试卷和答题状态验证通过')
