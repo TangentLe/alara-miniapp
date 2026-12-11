@@ -108,6 +108,13 @@ Page({
       idx = Math.min(pos.order || 0, queue.length - 1)
     } else if (mode === 'random') {
       queue = bank.buildQueue('random')
+    } else if (mode === 'fav') {
+      // 收藏刷题：只刷收藏过的题，按题库顺序
+      const favs = store.getFavs()
+      queue = bank.buildQueue('order').filter(id => favs[id])
+      if (!queue.length) {
+        wx.showToast({ title: '暂无收藏', icon: 'none' })
+      }
     } else if (mode === 'wrong') {
       const w = store.getWrong()
       queue = Object.keys(w).sort((a, b) => (w[b].c || 0) - (w[a].c || 0))
@@ -116,9 +123,9 @@ Page({
       }
     }
 
-    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做' }[mode] || '刷题'
+    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题' }[mode] || '刷题'
 
-    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode !== 'wrong' }, () => {
+    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode !== 'wrong' && mode !== 'fav' }, () => {
       this.refreshToday()
       if (!queue.length) {
         this.setData({ finished: true, rate: 0 })

@@ -22,6 +22,17 @@
   </view>
   <view class="stat-note t3">做错 1~2 次的题计为待复习，复习卡会按错误次数排序。</view>
 
+  <view class="card fav-entry" bindtap="goFav" hover-class="entry-hover">
+    <view class="fav-left">
+      <text class="fav-star">★</text>
+      <view>
+        <view class="entry-title">我的收藏</view>
+        <view class="entry-desc t3">收藏了 {{favCount}} 道题，点这里刷收藏题</view>
+      </view>
+    </view>
+    <text class="entry-arrow">→</text>
+  </view>
+
   <block wx:if="{{hasWrong}}">
     <view class="grid">
       <view class="card entry" bindtap="goCards" hover-class="entry-hover">

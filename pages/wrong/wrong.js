@@ -17,7 +17,8 @@ Page({
   data: {
     total: 0,
     pending: 0,
-    hasWrong: false
+    hasWrong: false,
+    favCount: 0
   },
 
   onShow() {
@@ -27,7 +28,8 @@ Page({
     this.setData({
       total: total,
       pending: countPending(wrong),
-      hasWrong: total > 0
+      hasWrong: total > 0,
+      favCount: store.favCount()
     })
   },
 
@@ -41,6 +43,14 @@ Page({
 
   goRedo() {
     wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=wrong' })
+  },
+
+  goFav() {
+    if (!this.data.favCount) {
+      wx.showToast({ title: '还没有收藏的题', icon: 'none' })
+      return
+    }
+    wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=fav' })
   },
 
   goPractice() {
