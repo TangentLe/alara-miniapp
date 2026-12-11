@@ -154,8 +154,8 @@
 }
 
 
-/* 错题分布（与组卷页的「知识结构」同款） */
-.dist-card { margin-bottom: 24rpx; }
+/* 错题分布（与组卷页的「知识结构」同款，细条） */
+.dist-card { margin-bottom: 20rpx; padding-top: 22rpx; padding-bottom: 8rpx; }
 
 .card-title {
   font-size: 28rpx;
@@ -164,7 +164,46 @@
   margin-bottom: 20rpx;
 }
 
-.krow { padding: 0 0 18rpx; }
-.khead { margin-bottom: 10rpx; }
-.kname { font-size: 28rpx; color: var(--text-2); }
+.krow { padding: 0 0 12rpx; }
+.khead { margin-bottom: 6rpx; }
+.kname { font-size: 26rpx; color: var(--text-2); }
 .kbar { width: 100%; }
+
+
+/* ── 单屏布局：内容不滚动，错题重做固定在底部 ───────── */
+.stage { display: flex; flex-direction: column; gap: 20rpx; }
+
+
+/* ── 单屏：不滚动，错题重做固定底部 ─────────────── */
+.page {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding-bottom: 24rpx;
+}
+
+.hd { padding: 4rpx 0 16rpx; }
+
+.stats { padding: 28rpx 32rpx; }
+
+.stat-note { margin-bottom: 20rpx; }
+
+.fav-entry { padding: 22rpx 32rpx; margin-bottom: 20rpx; }
+
+.grid { margin-bottom: 20rpx; }
+
+.redo { margin-top: auto; }
+
+.redo-hint { margin-top: 10rpx; margin-bottom: 0; }
+
+/* 空状态：占满剩余空间并居中，按钮仍在底部 */
+.empty {
+  flex: 1;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
