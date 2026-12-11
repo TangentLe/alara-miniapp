@@ -20,7 +20,7 @@
         bindtap="preview"
       />
     </view>
-    <view class="figtip t3">点击图片可放大查看</view>
+    <view class="figtip t3">点击放大</view>
   </view>
 
   <view class="opts">
