@@ -1,5 +1,13 @@
 // node tools/test-theme.js — 在内存中模拟微信页面和本地设置，不读写用户数据。
 const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const quizMarkup = readFileSync(join(__dirname, '../pkg/pages/quiz/quiz.wxml'), 'utf8')
+const button = quizMarkup.match(/<view class="quiz-theme"[^>]*>/)[0]
+const tap = button.match(/catchtap="([^"]+)"/)[1]
+assert.doesNotMatch(button, /catchtouch/)
+assert.match(quizMarkup, /<view [^>]*class="stage"[^>]*bindtouchstart="onTouchStart"/)
+assert.doesNotMatch(quizMarkup.split('class="stage"')[0], /bindtouchstart="onTouchStart"/)
 const storage = { qz_settings: { vibrate: false }, qz_examDate: '2030-01-01' }
 let width = 375
 let front, background
@@ -57,7 +65,7 @@ function checkToggle() {
   const before = JSON.stringify(quiz.data)
   const expected = JSON.parse(before)
   expected.darkMode = !expected.darkMode
-  quiz.toggleTheme()
+  quiz[tap]()
   assert.deepEqual(JSON.parse(JSON.stringify(quiz.data)), expected)
 }
 checkToggle()

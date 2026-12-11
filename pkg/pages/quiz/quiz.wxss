@@ -50,22 +50,22 @@
 
 .nav-title { font-size: 30rpx; font-weight: 500; }
 
+/* 整块区域直接接收 tap，图标不截获触摸，翻页只在答题区响应。 */
 .quiz-theme {
   position: absolute;
+  z-index: 3;
   top: 50%;
-  transform: translateY(-50%);
+  margin-top: -22px;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+  box-sizing: border-box;
 }
 .quiz-theme .theme-toggle {
   background: var(--muted);
+  pointer-events: none;
 }
-.quiz-theme .theme-toggle::after {
-  content: '';
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  left: -5px;
-  right: -5px;
-}
+.quiz-theme-pressed .theme-toggle { transform: scale(.9); }
 
 /* 对错计数：放在胶囊下方，避免被遮挡 */
 .meta-row {

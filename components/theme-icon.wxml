@@ -1,0 +1,5 @@
+  <view class="theme-moon" aria-hidden="true"></view>
+  <view class="theme-sun" aria-hidden="true">
+    <view class="sun-rays"></view>
+    <view class="sun-rays sun-diagonal"></view>
+  </view>
