@@ -27,6 +27,11 @@
     <view class="figtip t3">点击放大</view>
   </view>
 
+  <view wx:if="{{banner}}" class="qbanner qbanner-{{banner.type}}">
+    <text class="qbanner-title">{{banner.title}}</text>
+    <text wx:if="{{banner.sub}}" class="qbanner-sub">{{banner.sub}}</text>
+  </view>
+
   <!-- 选项全是图片：2×2 宫格 -->
   <view class="optgrid" wx:if="{{grid}}">
     <view

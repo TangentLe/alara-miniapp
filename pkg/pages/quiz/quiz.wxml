@@ -43,17 +43,7 @@
   <!-- 做题区 -->
   <scroll-view wx:if="{{!finished && q}}" class="body" style="height: {{bodyPx}}px;" scroll-y scroll-top="{{scrollTop}}">
     <view class="body-inner {{anim}}" style="transform: translateX({{dragX}}px); transition: {{dragging ? 'none' : 'transform .18s ease'}};">
-      <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
-
-      <view wx:if="{{reviewing && submitted}}" class="result result-review">
-      <text class="result-title">回看</text>
-      <text class="result-sub">已作答 · 右滑继续往前</text>
-    </view>
-
-    <view wx:if="{{submitted && !reviewing}}" class="result {{correct ? 'result-ok' : 'result-bad'}}">
-        <text class="result-title">{{correct ? '回答正确' : '回答错误'}}</text>
-        <text class="result-sub" wx:if="{{!correct}}">正确答案：{{answerText}}</text>
-      </view>
+      <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
 
       <view wx:if="{{submitted && !reviewing && !correct && q.exp}}" class="explain">
         <text class="explain-title">解析</text>

@@ -97,7 +97,8 @@ Page({
     sheetDone: 0,
     sheetRight: 0,
     sheetWrong: 0,
-    sheetView: ''
+    sheetView: '',
+    banner: null
   },
 
   onLoad(query) {
@@ -218,6 +219,7 @@ Page({
       submitted: false,
       correct: false,
       answerText: '',
+      banner: null,
       multi: q.type === 'multi'
     }, () => { if (anim) this.setData({ anim }) })
   },
@@ -294,6 +296,9 @@ Page({
 
     this.setData({
       states, answerText, submitted: true, correct: ok, selected, stat,
+      banner: ok
+        ? { type: 'ok', title: '回答正确' }
+        : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText },
       history: history, viewPos: history.length, reviewing: false
     })
     this.refreshToday()
@@ -408,6 +413,7 @@ Page({
       correct: h.correct,
       answerText: h.answerText,
       submitted: true,
+      banner: { type: 'review', title: '回看', sub: '已作答 · 右滑继续往前' },
       multi: h.q.type === 'multi',
       scrollTop: 0
     }, () => this.setData({ anim: 'slide-back' }))

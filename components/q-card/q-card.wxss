@@ -272,3 +272,26 @@
 }
 
 .tile.opt-missed .optkey { background: var(--ok-weak); color: var(--ok); }
+
+
+/* 答题结果提示条（选项上方） */
+.qbanner {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  margin: 4rpx 0 18rpx;
+  padding: 16rpx 24rpx;
+  border-radius: 12rpx;
+}
+
+.qbanner-title { font-size: 28rpx; font-weight: 500; line-height: 1.4; }
+.qbanner-sub { font-size: 26rpx; color: var(--text-2); line-height: 1.4; }
+
+.qbanner-ok { background: var(--ok-weak); }
+.qbanner-ok .qbanner-title { color: var(--ok); }
+
+.qbanner-bad { background: var(--bad-weak); }
+.qbanner-bad .qbanner-title { color: var(--bad); }
+
+.qbanner-review { background: #F1F3F7; }
+.qbanner-review .qbanner-title { color: var(--text-2); }
