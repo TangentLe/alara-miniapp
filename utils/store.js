@@ -1,6 +1,7 @@
 // 全局存储层：考试日期 / 刷题进度 / 错题本 / 组卷历史
 const K = {
   exam: 'qz_examDate',
+  daily: 'qz_daily',
   progress: 'qz_progress',   // { [qid]: {s:0|1|2, n:次数, t:时间戳} }
   position: 'qz_position',   // { order: n }
   wrong: 'qz_wrong',         // { [qid]: {c:错次, last:时间, src:'quiz'|'exam'} }
@@ -43,7 +44,13 @@ function getProgress() { return read(K.progress, {}) }
 function markAnswer(qid, correct) {
   const p = getProgress()
   const old = p[qid] || { s: 0, n: 0, t: 0 }
-  p[qid] = { s: correct ? 1 : 2, n: (old.n || 0) + 1, t: Date.now() }
+  const now = Date.now()
+  // 首次升级先从旧进度还原每天的可用记录，再覆盖题目的最后作答时间。
+  const daily = getDaily(p)
+  const key = dayKey(new Date(now))
+  daily[key] = (daily[key] || 0) + 1
+  write(K.daily, daily)
+  p[qid] = { s: correct ? 1 : 2, n: (old.n || 0) + 1, t: now }
   write(K.progress, p)
   return p[qid]
 }
@@ -124,15 +131,20 @@ function getStats(total) {
   }
 }
 
-/** 按天统计做题量：{ 'YYYY-MM-DD': n } */
-function getDaily() {
-  const p = getProgress()
+function dayKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+}
+
+/** 日历按提交次数累计。任务进度仍按当天做过的不同题目统计。 */
+function getDaily(progress) {
+  const saved = read(K.daily, null)
+  if (saved) return saved
+  const p = progress || getProgress()
   const out = {}
   for (const id in p) {
     const t = p[id] && p[id].t
     if (!t) continue
-    const d = new Date(t)
-    const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+    const key = dayKey(new Date(t))
     out[key] = (out[key] || 0) + 1
   }
   return out
@@ -168,6 +180,6 @@ module.exports = {
   getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
   getWrong, addWrong, removeWrong, wrongCount,
   getHistory, addHistory,
-  getFavs, isFav, setFav, toggleFav, favCount, getDaily,
+  getFavs, isFav, setFav, toggleFav, favCount, getDaily, dayKey,
   getStats, getSettings, setSettings
 }

@@ -71,20 +71,16 @@
 .wide-home .hm-week.dense .hm-wd, .wide-home .hm-grid.dense .hm-cell { font-size: 10px; }
 .wide-home .hm-grid.dense .hm-cell { height: 22px; border-radius: 4px; }
 .wide-home .hm-grid.dense .hm-star { font-size: 8px; top: 0; right: 0; }
-/* 月初用单行月份替代 1 号。首格有日期时把月份排在日期上方。 */
-.wide-home .hm-grid.dense .hm-month-cell {
-  font-size: clamp(7px, 1.1vw, 13px);
-  white-space: nowrap;
-}
 .wide-home .practice-panel .hm-grid .hm-month {
-  position: static;
-  order: -1;
-  white-space: nowrap;
   font-size: clamp(7px, 1vw, 10px);
   margin-bottom: 1px;
 }
+.wide-home .practice-panel .hm-head { gap: 4px; }
+.wide-home .practice-panel .hm-count, .wide-home .practice-panel .hm-pages { font-size: 12px; }
+.wide-home .practice-panel .hm-pages { gap: 2px; }
+.wide-home .practice-panel .hm-arrow { width: 26px; line-height: 26px; font-size: 21px; }
 .wide-home .hm-star { font-size: 9px; top: 1px; }
-.wide-home .hm-cell.today { box-shadow: inset 0 0 0 1px var(--brand); }
+.wide-home .hm-cell.today.exam, .wide-home .hm-cell.today { box-shadow: inset 0 0 0 1px var(--brand); }
 .wide-home .hm-cell.exam { box-shadow: inset 0 0 0 1px var(--warn); }
 
 /* 模拟页保留完整卷面信息，开始考试不受记录条数影响。 */

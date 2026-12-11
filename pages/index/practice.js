@@ -5,76 +5,54 @@ const bank = require('../../utils/bank')
 const DAY = 86400000
 const WEEK_LABEL = ['一', '二', '三', '四', '五', '六', '日']
 
-function ymd(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+// 用本地年月日对应的整日序号排周，避开夏令时的 23 / 25 小时日。
+function dayNumber(key) {
+  return Date.parse(key + 'T00:00:00Z') / DAY
 }
 
-function levelOf(n) {
-  if (!n) return 0
-  if (n <= 2) return 1
-  if (n <= 5) return 2
-  if (n <= 9) return 3
-  return 4
-}
-
-/** 生成「开始做题 → 考试」的打卡格子（按周一对齐，最多 8 周） */
-function buildHeatmap(examDate) {
+function buildHeatmap(examDate, requestedPage) {
   const daily = store.getDaily()
-  const today = new Date(); today.setHours(0, 0, 0, 0)
-  let start = today
-  Object.keys(daily).forEach(k => {
-    const d = new Date(k + 'T00:00:00')
-    if (!isNaN(d) && d < start) start = d
-  })
-  let end = today
-  const exam = examDate ? new Date(examDate + 'T00:00:00') : null
-  if (exam && !isNaN(exam) && exam > today) end = exam
-
-  let rangeDays = Math.round((end - start) / DAY) + 1
-  // 超过 2 个月（60 天）改用密集排版：每行 2 周（14 格），格子更小
-  const dense = rangeDays > 60
-  const rows = dense ? 6 : 3                      // 固定行数，卡片高度不随日期多少变化
+  const todayKey = store.dayKey(new Date())
+  const today = dayNumber(todayKey)
+  const exam = dayNumber(examDate)
+  const first = Object.keys(daily).filter(k => daily[k] > 0 && k <= todayKey).sort()[0]
+  const start = first ? dayNumber(first) : today
+  const end = exam > today ? exam : today
+  const dense = end - start + 1 > 21
   const cols = dense ? 14 : 7
-  const cap = rows * cols
-  if (rangeDays > cap) {
-    start = new Date(end.getTime() - (cap - 1) * DAY)
-    rangeDays = cap
-  }
-
+  const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
+  // 每页从周一开始，首行补位也占格子。普通模式最多 4 行，密集模式最多 7 行。
+  const cap = cols * (dense ? 7 : 4)
+  const origin = start - pad
+  const pages = Math.ceil((end - origin + 1) / cap)
+  const current = Math.floor((today - origin) / cap)
+  const page = requestedPage == null ? current : Math.max(0, Math.min(pages - 1, requestedPage))
+  const from = origin + page * cap
+  const to = Math.min(end, from + cap - 1)
   const cells = []
-  const pad = (start.getDay() + 6) % 7   // 周一=0
-  for (let i = 0; i < pad; i++) cells.push({ key: 'pad' + i, empty: true })
-  let lastMonth = -1
-  let firstReal = true
-  for (let t = start.getTime(); t <= end.getTime(); t += DAY) {
-    const d = new Date(t)
-    const key = ymd(d)
+  for (let day = from; day <= to; day++) {
+    if (day < start) {
+      cells.push({ key: 'pad' + day, empty: true })
+      continue
+    }
+    const date = new Date(day * DAY)
+    const key = date.toISOString().slice(0, 10)
     const n = daily[key] || 0
-    const m = d.getMonth() + 1
-    const showMonth = firstReal || d.getDate() === 1 || m !== lastMonth
-    if (showMonth) lastMonth = m
-    firstReal = false
+    const label = date.getUTCDate()
+    const weekday = date.getUTCDay()
+    const showDay = !dense || label === 1 || weekday === 1 || weekday === 0 || day === start || day === exam
+    // 连续色阶，刷题量超过十题后仍能体现差异。
+    const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
-      month: showMonth ? m : 0,
-      monthCell: dense && showMonth && d.getDate() === 1,
-      key,
-      label: d.getDate(),
-      count: n,
-      level: levelOf(n),
-      isToday: key === ymd(today),
-      future: d > today,
-      exam: exam && key === ymd(exam)
+      key, count: n, heat, label: showDay ? label : '',
+      month: day === start || day === from || label === 1 ? date.getUTCMonth() + 1 : 0,
+      isToday: day === today, future: day > today, exam: day === exam
     })
   }
-  const totalDays = Math.round((end - start) / DAY) + 1
-  const weekLabel = dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
-  // 正方形格子 + 铺满卡片内宽：间距由 内宽 和 格子大小 反算
-  const innerW = 638                              // 卡片内宽（686 - 左右 padding 24*2）
-  const cell = dense ? 32 : 64
-  const gap = Math.round(((innerW - cols * cell) / (cols - 1)) * 10) / 10
-  const gridW = innerW
-  const gridH = rows * cell + (rows - 1) * gap
-  return { cells, weekLabel, totalDays, dense, cell, gap, gridW, gridH }
+  return {
+    cells, dense, page, pages, todayCount: daily[todayKey] || 0,
+    weekLabel: dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
+  }
 }
 
 module.exports = {
@@ -89,6 +67,12 @@ module.exports = {
   },
 
   actions: {
+    turnCalendar(e) {
+      const page = this.data.hm.page + Number(e.currentTarget.dataset.step)
+      this.setData({ hm: buildHeatmap(this.data.stats.examDate, page) })
+    },
+
+
     goSetup() {
       wx.navigateTo({ url: '/pages/setup/setup' })
     },
