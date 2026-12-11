@@ -22,7 +22,7 @@
           <text class="tag">{{item.cat}} · {{item.typeLabel}}</text>
           <text class="badge mono">错 {{item.c}} 次</text>
         </view>
-        <view class="stem">{{item.stem}}</view>
+        <iso-text class="stem" text="{{item.stem}}" />
         <view class="wfoot">
           <text class="t3">{{item.srcLabel}}</text>
           <text wx:if="{{item.dayText}}" class="t3">最近 {{item.dayText}}</text>

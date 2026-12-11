@@ -1,4 +1,6 @@
 {
   "component": true,
-  "usingComponents": {}
+  "usingComponents": {
+    "iso-text": "/components/iso-text/iso-text"
+  }
 }

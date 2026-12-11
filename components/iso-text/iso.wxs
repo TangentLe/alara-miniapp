@@ -1,0 +1,53 @@
+// 把带 Unicode 上下标的核素写法解析成「上标在上、下标在下」的竖排片段
+var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹ᵐ'
+var SUB = '₀₁₂₃₄₅₆₇₈₉'
+var SUP_ASCII = '0123456789m'
+var SUB_ASCII = '0123456789'
+var RE_UPPER = getRegExp('[A-Z]')
+var RE_LOWER = getRegExp('[a-z]')
+
+function toAscii(s, from, to) {
+  var r = ''
+  for (var i = 0; i < s.length; i++) {
+    var idx = from.indexOf(s.charAt(i))
+    r += idx >= 0 ? to.charAt(idx) : s.charAt(i)
+  }
+  return r
+}
+
+function parse(text) {
+  var out = []
+  if (!text) return out
+  var buf = ''
+  var i = 0
+  var len = text.length
+  while (i < len) {
+    var c = text.charAt(i)
+    if (SUP.indexOf(c) >= 0) {
+      var j = i
+      while (j < len && SUP.indexOf(text.charAt(j)) >= 0) j++
+      var sup = text.substring(i, j)
+      var k = j
+      while (k < len && SUB.indexOf(text.charAt(k)) >= 0) k++
+      var sub = text.substring(j, k)
+      var el = ''
+      if (k < len && RE_UPPER.test(text.charAt(k))) {
+        var e = k + 1
+        if (e < len && RE_LOWER.test(text.charAt(e))) e++
+        el = text.substring(k, e)
+      }
+      if (el) {
+        if (buf) { out.push({ t: 'text', v: buf }); buf = '' }
+        out.push({ t: 'iso', sup: toAscii(sup, SUP, SUP_ASCII), sub: toAscii(sub, SUB, SUB_ASCII), el: el })
+        i = k + el.length
+        continue
+      }
+    }
+    buf += c
+    i++
+  }
+  if (buf) out.push({ t: 'text', v: buf })
+  return out
+}
+
+module.exports = { parse: parse }

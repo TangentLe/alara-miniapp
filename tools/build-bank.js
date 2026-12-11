@@ -22,6 +22,44 @@ const ROOT = path.resolve(__dirname, '..')
 const CSV = path.join(ROOT, 'bank', 'questions.csv')
 const OUT = path.join(ROOT, 'data', 'questions.js')
 
+/* ── 同位素写法美化：60Co → ⁶⁰Co，226Ra → ²²⁶Ra ───────────────── */
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', m: 'ᵐ' }
+const SUB = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉' }
+const toSup = s => String(s).split('').map(c => SUP[c] || c).join('')
+const toSub = s => String(s).split('').map(c => SUB[c] || c).join('')
+
+// 平铺写法 → 正确的上下标（同时含质量数与原子序数的写法单独列）
+const ISO_EXPLICIT = {
+  '22286Ra': toSup(222) + toSub(86) + 'Ra',
+  '21484Po': toSup(214) + toSub(84) + 'Po',
+  '178O': toSup(17) + toSub(8) + 'O',
+  '179O': toSup(17) + toSub(9) + 'O',
+  '179F': toSup(17) + toSub(9) + 'F',
+  '178F': toSup(17) + toSub(8) + 'F',
+  '73Li4': toSup(7) + toSub(3) + 'Li' + toSub(4)
+}
+// 只含质量数的常见核素
+const ISO_SIMPLE = ['1H', '2H', '3H', '3He', '14C', '18F', '60Ni', '60Co', '60mCo',
+  '90Sr', '91Y', '99Te', '137Cs', '192Ir', '206Pb', '208Pb', '210Pb', '214Pb',
+  '208Tl', '210Po', '226Ra', '252Cf']
+const ISO_MAP = Object.assign({}, ISO_EXPLICIT)
+ISO_SIMPLE.forEach(tok => {
+  const m = tok.match(/^(\d{1,3})(m?)([A-Z][a-z]?)$/)
+  if (m) ISO_MAP[tok] = toSup(m[1]) + (m[2] ? SUP.m : '') + m[3]
+})
+const ISO_ENTRIES = Object.entries(ISO_MAP).sort((a, b) => b[0].length - a[0].length)
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+function prettyIsotopes(text) {
+  if (!text) return text
+  let out = text
+  for (const [plain, rich] of ISO_ENTRIES) {
+    // 前后不能紧贴数字/字母，避免误伤 10MeV、1V 之类
+    out = out.replace(new RegExp(`(?<![0-9A-Za-z])${esc(plain)}(?![0-9A-Za-z])`, 'g'), rich)
+  }
+  return out
+}
+
 const CATS = ['基础知识', '法律法规', '专业实务', '图片题']
 const TYPES = ['single', 'multi']
 const KEYS = ['A', 'B', 'C', 'D', 'E']
@@ -114,9 +152,14 @@ rows.forEach((row, n) => {
     else if (!fs.existsSync(path.join(ROOT, p.slice(1)))) errors.push(`第 ${line} 行(${id})：图片不存在 ${p}`)
   })
 
-  const item = { id, cat, type, num: Number(col(row, 'num')) || out.length + 1, stem, opts, ans, imgs }
+  const item = {
+    id, cat, type, num: Number(col(row, 'num')) || out.length + 1,
+    stem: prettyIsotopes(stem),
+    opts: opts.map(o => ({ k: o.k, t: prettyIsotopes(o.t), i: o.i })),
+    ans, imgs
+  }
   const exp = col(row, '解析')
-  if (exp) item.exp = exp          // 没有解析就不写这个字段，省体积
+  if (exp) item.exp = prettyIsotopes(exp)   // 没有解析就不写这个字段，省体积
   out.push(item)
 })
 

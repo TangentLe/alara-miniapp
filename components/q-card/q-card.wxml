@@ -7,7 +7,7 @@
     <text class="qnum t3">第 {{q.num}} 题</text>
   </view>
 
-  <view class="stem">{{q.stem}}</view>
+  <iso-text class="stem" text="{{q.stem}}" />
 
   <view class="figs" wx:if="{{q.imgs && q.imgs.length}}">
     <view class="figbox" wx:for="{{q.imgs}}" wx:key="*this">
@@ -42,7 +42,7 @@
             catchtap="preview"
           />
         </view>
-        <text wx:if="{{item.t}}" class="opttext">{{item.t}}</text>
+        <iso-text wx:if="{{item.t}}" class="opttext" text="{{item.t}}" />
       </view>
       <view class="markslot">
         <text wx:if="{{states[item.k] === 'right'}}" class="mark ok">✓</text>

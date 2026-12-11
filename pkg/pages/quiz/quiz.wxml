@@ -57,7 +57,7 @@
 
       <view wx:if="{{submitted && !reviewing && !correct && q.exp}}" class="explain">
         <text class="explain-title">解析</text>
-        <text class="explain-text">{{q.exp}}</text>
+        <iso-text class="explain-text" text="{{q.exp}}" />
       </view>
     </view>
   </scroll-view>

@@ -1,0 +1,25 @@
+.rich { display: block; }
+
+.plain { display: inline; }
+
+/* 核素：左侧上下标竖排，右侧元素符号 */
+.iso {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  margin: 0 2rpx;
+}
+
+.iso-nums {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.62em;
+  line-height: 1.05;
+  margin-right: 1rpx;
+  transform: translateY(-2rpx);
+}
+
+.iso-sup, .iso-sub { display: block; }
+
+.iso-el { display: inline-block; }

@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "错题列表",
-  "usingComponents": {}
+  "usingComponents": {
+    "iso-text": "/components/iso-text/iso-text"
+  }
 }

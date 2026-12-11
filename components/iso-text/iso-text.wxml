@@ -1,0 +1,13 @@
+<wxs src="./iso.wxs" module="iso" />
+<view class="rich">
+  <block wx:for="{{iso.parse(text)}}" wx:key="index">
+    <text wx:if="{{item.t === 'text'}}" class="plain">{{item.v}}</text>
+    <view wx:else class="iso">
+      <view class="iso-nums">
+        <text class="iso-sup">{{item.sup}}</text>
+        <text wx:if="{{item.sub}}" class="iso-sub">{{item.sub}}</text>
+      </view>
+      <text class="iso-el">{{item.el}}</text>
+    </view>
+  </block>
+</view>

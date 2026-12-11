@@ -12,7 +12,7 @@
                 <text wx:if="{{current.times}}" class="tag tag-gray">错 {{current.times}} 次</text>
               </view>
             </view>
-            <view class="stem">{{current.q.stem}}</view>
+            <iso-text class="stem" text="{{current.q.stem}}" />
             <view wx:if="{{current.q.imgs.length}}" class="figs">
               <image
                 wx:for="{{current.q.imgs}}"
