@@ -88,6 +88,7 @@ Page({
     anim: '',
     dragX: 0,
     dragging: false,
+    sidePane: null,
     liveIdx: 0,
     barLayers: [],
     barTopColor: '',
@@ -220,7 +221,9 @@ Page({
       correct: false,
       answerText: '',
       banner: null,
-      multi: q.type === 'multi'
+      multi: q.type === 'multi',
+      dragX: 0,
+      sidePane: null
     }, () => { if (anim) this.setData({ anim }) })
   },
 
@@ -314,25 +317,61 @@ Page({
     this._sx = t.clientX
     this._sy = t.clientY
     this._dragging = false
+    if (!this._winW) {
+      const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+      this._winW = info.windowWidth || 375
+    }
   },
 
-  /** 跟手：右滑时内容跟着手指走 */
+  /** 往某个方向滑时，旁边应该露出哪道题 */
+  sideTarget(dir) {
+    const d = this.data
+    if (d.mode === 'wrong' || !d.queue.length) return null
+    const snapPane = (h, idx) => ({
+      dir, kind: 'snap', idx,
+      q: h.q, opts: h.opts, states: h.states, submitted: true,
+      banner: { type: 'review', title: '回看', sub: '已作答' },
+      multi: h.q.type === 'multi'
+    })
+    if (dir === 'prev') {
+      const i = (d.reviewing ? d.viewPos : d.history.length) - 1
+      const h = d.history[i]
+      return h ? snapPane(h, i) : null
+    }
+    if (!d.reviewing) return null
+    const i = d.viewPos + 1
+    if (d.history[i]) return snapPane(d.history[i], i)
+    const lq = bank.byId(d.queue[d.liveIdx])
+    if (!lq) return null
+    return {
+      dir, kind: 'live', idx: d.liveIdx,
+      q: lq, opts: sh.makeOptions(lq), states: {}, submitted: false,
+      banner: null, multi: lq.type === 'multi'
+    }
+  },
+
+  /** 跟手：左右滑动时当前题跟着手指走，旁边露出上一题 / 下一题 */
   onTouchMove(e) {
     const t = e.touches && e.touches[0]
     if (!t || this._sx == null) return
     const dx = t.clientX - this._sx
     const dy = t.clientY - this._sy
     if (!this._dragging) {
-      if (dx > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
         this._dragging = true
         this.setData({ dragging: true, anim: '' })
       } else {
         return
       }
     }
-    // 阻尼：最多跟随 140px
-    const move = Math.min(dx * 0.85, 140)
-    this.setData({ dragX: move > 0 ? move : 0 })
+    const dir = dx > 0 ? 'prev' : 'next'
+    if (!this._side || this._side.dir !== dir) {
+      this._side = this.sideTarget(dir)
+      this.setData({ sidePane: this._side })
+    }
+    const w = this._winW || 375
+    const move = this._side ? Math.max(-w, Math.min(w, dx)) : dx * 0.2
+    this.setData({ dragX: move })
   },
 
   onTouchEnd(e) {
@@ -341,12 +380,28 @@ Page({
     const dx = t.clientX - this._sx
     const dy = t.clientY - this._sy
     this._sx = null
-    if (this._dragging) {
-      this._dragging = false
-      this.setData({ dragging: false, dragX: 0 })
-      // 向右滑：返回上一题（要求横向位移明显大于纵向，避免和竖向滚动冲突）
-      if (dx > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) this.prevQuestion()
+    if (!this._dragging) return
+    this._dragging = false
+    const side = this._side
+    this._side = null
+    const horizontal = Math.abs(dx) > Math.abs(dy) * 1.5
+    const hit = side && horizontal && Math.abs(dx) > 70
+
+    if (!hit) {
+      this.setData({ dragging: false, dragX: 0, sidePane: null })
+      return
     }
+    // 先滑出，再切换内容，形成完整翻页
+    const w = this._winW || 375
+    const out = dx > 0 ? w : -w
+    this.setData({ dragging: false, dragX: out })
+    setTimeout(() => {
+      this.setData({ dragX: 0, sidePane: null })
+      if (!side) return
+      if (side.dir === 'prev') this.showSnapshot(side.idx)
+      else if (side.kind === 'snap') this.showSnapshot(side.idx)
+      else this.backToLive()
+    }, 200)
   },
 
   /** 答题卡：按分类+题型分组列出队列 */
@@ -387,17 +442,7 @@ Page({
 
   noop() {},
 
-  /** 回看上一道做过的题 */
-  prevQuestion() {
-    if (this.data.mode === 'wrong') return
-    const pos = this.data.viewPos
-    if (pos <= 0) {
-      wx.showToast({ title: '已经是第一题了', icon: 'none' })
-      return
-    }
-    this.showSnapshot(pos - 1)
-  },
-
+  /** 回看第 pos 道做过的题 */
   showSnapshot(pos) {
     const h = this.data.history[pos]
     if (!h) return
@@ -413,16 +458,17 @@ Page({
       correct: h.correct,
       answerText: h.answerText,
       submitted: true,
-      banner: { type: 'review', title: '回看', sub: '已作答 · 右滑继续往前' },
+      banner: { type: 'review', title: '回看', sub: '已作答 · 左右滑动切换' },
       multi: h.q.type === 'multi',
+      dragX: 0, sidePane: null,
       scrollTop: 0
-    }, () => this.setData({ anim: 'slide-back' }))
+    })
   },
 
   /** 回看模式下点按钮：直接回到当前正在做的题 */
   backToLive() {
     this.setData({ reviewing: false, viewPos: this.data.history.length, anim: '' })
-    this.load(this.data.liveIdx, 'slide-fwd')
+    this.load(this.data.liveIdx)
   },
 
   next() {

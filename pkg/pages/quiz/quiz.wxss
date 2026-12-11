@@ -121,9 +121,34 @@
 
 /* ── 内容 ─────────────────────────────── */
 /* 高度由 JS 按「窗口高度 - 顶栏 - 悬浮操作条」算出，保证能滚动 */
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
 .body {
   flex: none;
+  height: 100%;
+  transition: transform .22s ease;
 }
+
+.body.dragging { transition: none; }
+
+/* 拖动时从旁边露出的上一题 / 下一题 */
+.side-pane {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  transition: transform .22s ease;
+}
+
+.side-pane.dragging { transition: none; }
+.side-pane.prev { left: -100%; }
+.side-pane.next { left: 100%; }
 
 /* 切题 / 回看过渡 */
 @keyframes slideBack {

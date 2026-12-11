@@ -40,9 +40,16 @@
     </view>
   </view>
 
-  <!-- 做题区 -->
-  <scroll-view wx:if="{{!finished && q}}" class="body" style="height: {{bodyPx}}px;" scroll-y scroll-top="{{scrollTop}}">
-    <view class="body-inner {{anim}}" style="transform: translateX({{dragX}}px); transition: {{dragging ? 'none' : 'transform .18s ease'}};">
+  <!-- 做题区：当前题 + 拖动时露出的相邻题 -->
+  <view wx:if="{{!finished && q}}" class="stage" style="height: {{bodyPx}}px;">
+    <view wx:if="{{sidePane}}" class="side-pane {{sidePane.dir}} {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);">
+      <view class="body-inner">
+        <q-card q="{{sidePane.q}}" opts="{{sidePane.opts}}" states="{{sidePane.states}}" disabled="{{true}}" avail="{{bodyH}}" banner="{{sidePane.banner}}" />
+      </view>
+    </view>
+
+  <scroll-view class="body {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);" scroll-y scroll-top="{{scrollTop}}">
+    <view class="body-inner {{anim}}">
       <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
 
       <view wx:if="{{submitted && !reviewing && !correct && q.exp}}" class="explain">
@@ -51,6 +58,7 @@
       </view>
     </view>
   </scroll-view>
+  </view>
 
   <!-- 成绩小结 -->
   <view wx:if="{{finished}}" class="done">
@@ -95,7 +103,7 @@
 
   <!-- 底部操作 -->
   <view wx:if="{{!finished && q}}" class="footer">
-    <view wx:if="{{reviewing}}" class="btn btn-primary" bindtap="backToLive">回到当前题</view>
+    <view wx:if="{{reviewing}}" class="hint t3">右滑看更早的题 · 左滑回到当前题</view>
     <view wx:elif="{{multi && !submitted}}" class="btn-row">
       <view class="btn btn-plain btn-all" bindtap="onSelectAll">全选</view>
       <view class="btn btn-primary {{selected.length ? '' : 'btn-disabled'}}" bindtap="onConfirm">
@@ -103,6 +111,6 @@
       </view>
     </view>
     <view wx:elif="{{submitted && !correct}}" class="btn btn-primary" bindtap="next">下一题</view>
-    <view wx:else class="hint t3">{{multi ? '可多选，选好后点确认' : '点击选项作答'}}</view>
+    <view wx:else class="hint t3">{{multi ? '可多选，选好后点确认' : '点击作答'}}</view>
   </view>
 </view>
