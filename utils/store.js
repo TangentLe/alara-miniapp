@@ -5,7 +5,8 @@ const K = {
   position: 'qz_position',   // { order: n }
   wrong: 'qz_wrong',         // { [qid]: {c:错次, last:时间, src:'quiz'|'exam'} }
   history: 'qz_examHistory', // [{date, score, pass, right, wrong}]
-  settings: 'qz_settings'
+  settings: 'qz_settings',
+  fav: 'qz_fav'              // { [qid]: 收藏时间戳 }
 }
 
 function read(key, def) {
@@ -123,6 +124,27 @@ function getStats(total) {
   }
 }
 
+/** 收藏 */
+function getFavs() { return read(K.fav, {}) }
+
+function isFav(id) { return !!getFavs()[id] }
+
+function setFav(id, on) {
+  const m = Object.assign({}, getFavs())
+  if (on) m[id] = Date.now()
+  else delete m[id]
+  write(K.fav, m)
+  return on
+}
+
+function toggleFav(id) {
+  const on = !isFav(id)
+  setFav(id, on)
+  return on
+}
+
+function favCount() { return Object.keys(getFavs()).length }
+
 function getSettings() { return read(K.settings, { vibrate: true }) }
 
 function setSettings(s) { write(K.settings, Object.assign(getSettings(), s)) }
@@ -132,5 +154,6 @@ module.exports = {
   getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
   getWrong, addWrong, removeWrong, wrongCount,
   getHistory, addHistory,
+  getFavs, isFav, setFav, toggleFav, favCount,
   getStats, getSettings, setSettings
 }

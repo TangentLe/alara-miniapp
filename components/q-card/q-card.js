@@ -1,5 +1,6 @@
 const previewUtil = require('../../utils/preview.js')
 const imgDims = require('../../data/image-dims.js')
+const store = require('../../utils/store.js')
 
 
 Component({
@@ -14,12 +15,14 @@ Component({
   },
 
   data: {
-    figs: []
+    figs: [],
+    fav: false
   },
 
   methods: {
     /** 题干配图按真实比例算出显示尺寸（高度上限 220rpx），避免留白边 */
     onQChange(q) {
+      if (q && q.id) this.setData({ fav: store.isFav(q.id) })
       if (!q || !q.imgs || !q.imgs.length) {
         if (this.data.figs && this.data.figs.length) this.setData({ figs: [] })
         return
@@ -33,6 +36,15 @@ Component({
         return { src, w: Math.round(d[0] * s), h: Math.round(d[1] * s) }
       })
       this.setData({ figs })
+    },
+
+    /** 收藏 / 取消收藏 */
+    onToggleFav() {
+      const q = this.data.q
+      if (!q || !q.id) return
+      const on = store.toggleFav(q.id)
+      this.setData({ fav: on })
+      wx.showToast({ title: on ? '已收藏' : '已取消收藏', icon: 'none', duration: 900 })
     },
 
     onTapOption(e) {

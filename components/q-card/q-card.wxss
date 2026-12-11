@@ -11,7 +11,30 @@
   margin-bottom: 20rpx;
 }
 
-.qnum { font-size: 24rpx; }
+.qnum { font-size: 24rpx; margin-left: 4rpx; }
+
+/* 收藏按钮 */
+.fav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 44rpx;
+  padding: 0 14rpx;
+  border-radius: 22rpx;
+  border: 1rpx solid var(--line);
+  background: #fff;
+  color: var(--text-3);
+  font-size: 24rpx;
+}
+
+.fav.on {
+  border-color: var(--warn);
+  background: #FFF7EA;
+  color: var(--warn);
+}
+
+.fav-ic { font-size: 26rpx; line-height: 1; }
 
 .tags { display: flex; align-items: center; gap: 10rpx; }
 
