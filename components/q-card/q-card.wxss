@@ -198,7 +198,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin-top: 8rpx;
+  margin-top: auto;   /* 与普通选项一致：贴在做题区底部 */
 }
 
 .tile {
