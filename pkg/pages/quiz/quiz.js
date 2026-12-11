@@ -162,7 +162,7 @@ Page({
     }, () => this.measure())
   },
 
-  onUnload() { clearTimeout(this._turnTimer) },
+  onUnload() { clearTimeout(this._turnTimer); clearTimeout(this._nextTimer) },
 
   onReady() {
     this.measure()
@@ -216,6 +216,7 @@ Page({
   load(i, anim, force, extra) {
     const { queue, mode, total } = this.data
     this._live = null
+    clearTimeout(this._nextTimer)
     let idx = i
     // 顺序模式：跳过已经做过的题（包括随机模式刷过的）；答题卡跳转时 force 不做跳过
     if (mode === 'order' && !force) {
@@ -234,6 +235,8 @@ Page({
     }
     const opts = sh.makeOptions(q)
     const next = {
+      reviewing: false,
+      viewPos: this.data.history.length,
       idx,
       liveIdx: idx,
       q,
@@ -338,13 +341,13 @@ Page({
     this.refreshToday()
 
     if (ok) {
-      setTimeout(() => this.next(), 260)
+      this._nextTimer = setTimeout(() => this.next(), 260)
     }
   },
 
   onTouchStart(e) {
     const t = e.touches && e.touches[0]
-    if (!t || this._settling) return
+    if (!t || this._settling || (this.data.correct && !this.data.reviewing)) return
     this._sx = t.clientX
     this._sy = t.clientY
     this._dragging = false
@@ -372,13 +375,9 @@ Page({
     if (!d.reviewing) return null
     const i = d.viewPos + 1
     if (d.history[i]) return snapPane(d.history[i], i)
-    const lq = bank.byId(d.queue[d.liveIdx])
-    if (!lq) return null
-    return {
-      dir, kind: 'live', idx: d.liveIdx,
-      q: lq, opts: sh.makeOptions(lq), states: {}, submitted: false,
-      banner: null, multi: lq.type === 'multi'
-    }
+    // 拖动预览和松手后的主面板必须共用同一份选项、勾选和解析。
+    const live = this._live
+    return live ? Object.assign({ dir, kind: 'live' }, live) : null
   },
 
   /** 跟手：左右滑动时当前题跟着手指走，旁边露出上一题 / 下一题 */
@@ -530,22 +529,8 @@ Page({
   /** 回到当前正在做的题：恢复进入回看前的现场，选项顺序保持原样 */
   backToLive(extra) {
     const live = this._live
-    if (!live) {
-      this.load(this.data.liveIdx, null, false,
-        Object.assign({ reviewing: false, viewPos: this.data.history.length, anim: '' }, extra || {}))
-      return
-    }
-    this.setData(Object.assign({
-      idx: live.idx,
-      q: live.q,
-      opts: live.opts,
-      states: live.states,
-      selected: live.selected,
-      submitted: live.submitted,
-      correct: live.correct,
-      answerText: live.answerText,
-      banner: live.banner,
-      multi: live.multi,
+    if (!live) return
+    this.setData(Object.assign({}, live, {
       reviewing: false,
       viewPos: this.data.history.length,
       anim: '',
