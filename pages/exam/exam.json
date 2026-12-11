@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "随机组卷",
+  "navigationBarTitleText": "",
   "usingComponents": {
     "progress-bar": "/components/progress-bar/progress-bar"
   }
