@@ -88,6 +88,8 @@
 /* ── 刷题打卡格子 ───────────────────────── */
 .hm { margin-top: 24rpx; padding: 24rpx 24rpx 20rpx; flex: 0 0 auto; }
 
+.hm-title { font-size: 28rpx; color: var(--text-2); }
+
 .hm-week {
   display: flex;
   margin: 16rpx auto 8rpx;
@@ -173,3 +175,13 @@
   top: 0;
   right: 1rpx;
 }
+
+
+/* 密集模式下，每月 1 号格子直接显示月份并居中 */
+.hm-month-cell {
+  font-size: 18rpx;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.hm-grid.dense .hm-month-cell { font-size: 15rpx; }

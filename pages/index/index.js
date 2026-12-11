@@ -20,10 +20,8 @@ function levelOf(n) {
 function buildHeatmap(examDate) {
   const daily = store.getDaily()
   const today = new Date(); today.setHours(0, 0, 0, 0)
-  const doneDays = Object.keys(daily)
-
   let start = today
-  doneDays.forEach(k => {
+  Object.keys(daily).forEach(k => {
     const d = new Date(k + 'T00:00:00')
     if (!isNaN(d) && d < start) start = d
   })
@@ -57,6 +55,7 @@ function buildHeatmap(examDate) {
     firstReal = false
     cells.push({
       month: showMonth ? m : 0,
+      monthCell: dense && showMonth && d.getDate() === 1,
       key,
       label: d.getDate(),
       count: n,
@@ -66,12 +65,6 @@ function buildHeatmap(examDate) {
       exam: exam && key === ymd(exam)
     })
   }
-  // 连续打卡天数（从今天往前数）
-  let streak = 0
-  for (let t = today.getTime(); ; t -= DAY) {
-    if ((daily[ymd(new Date(t))] || 0) > 0) streak++
-    else break
-  }
   const totalDays = Math.round((end - start) / DAY) + 1
   const weekLabel = dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
   // 正方形格子 + 铺满卡片内宽：间距由 内宽 和 格子大小 反算
@@ -80,7 +73,7 @@ function buildHeatmap(examDate) {
   const gap = Math.round(((innerW - cols * cell) / (cols - 1)) * 10) / 10
   const gridW = innerW
   const gridH = rows * cell + (rows - 1) * gap
-  return { cells, weekLabel, streak, totalDays, dense, cell, gap, gridW, gridH, doneDays: doneDays.length }
+  return { cells, weekLabel, totalDays, dense, cell, gap, gridW, gridH }
 }
 
 Page({
