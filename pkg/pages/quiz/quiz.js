@@ -309,7 +309,7 @@ Page({
       states, answerText, submitted: true, correct: ok, selected, stat,
       banner: ok
         ? { type: 'ok', title: '回答正确' }
-        : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText },
+        : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '' },
       history: history, viewPos: history.length, reviewing: false
     })
     this.refreshToday()

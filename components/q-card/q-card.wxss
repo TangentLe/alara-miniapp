@@ -280,10 +280,16 @@
 .qbanner {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 10rpx;
   margin: 4rpx 0 18rpx;
   padding: 16rpx 24rpx;
   border-radius: 12rpx;
+}
+
+.qbanner-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
 }
 
 .qbanner-title { font-size: 28rpx; font-weight: 500; line-height: 1.4; }
@@ -292,13 +298,36 @@
 .qbanner-ok { background: var(--ok-weak); }
 .qbanner-ok .qbanner-title { color: var(--ok); }
 
-.qbanner-bad {
-  background: var(--bad-weak);
+.qbanner-bad { background: var(--bad-weak); }
+
+.qbanner-bad .qbanner-row {
   flex-direction: row;
   align-items: baseline;
   gap: 14rpx;
 }
 .qbanner-bad .qbanner-title { color: var(--bad); }
+
+/* 解析：显示在「回答错误」下方 */
+.qbanner-exp {
+  border-top: 1rpx solid rgba(229, 72, 77, .18);
+  padding-top: 12rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.qbanner-exp-label {
+  font-size: 24rpx;
+  color: var(--bad);
+  opacity: .85;
+  line-height: 1.3;
+}
+
+.qbanner-exp-text {
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--text-2);
+}
 
 .qbanner-review { background: #F1F3F7; }
 .qbanner-review .qbanner-title { color: var(--text-2); }

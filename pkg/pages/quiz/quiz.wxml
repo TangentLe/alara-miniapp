@@ -52,10 +52,6 @@
     <view class="body-inner {{anim}}">
       <q-card q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" avail="{{bodyH}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
 
-      <view wx:if="{{submitted && !reviewing && !correct && q.exp}}" class="explain">
-        <text class="explain-title">解析</text>
-        <iso-text class="explain-text" text="{{q.exp}}" />
-      </view>
     </view>
   </scroll-view>
   </view>

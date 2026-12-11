@@ -28,8 +28,14 @@
   </view>
 
   <view wx:if="{{banner}}" class="qbanner qbanner-{{banner.type}}">
-    <text class="qbanner-title">{{banner.title}}</text>
-    <text wx:if="{{banner.sub}}" class="qbanner-sub">{{banner.sub}}</text>
+    <view class="qbanner-row">
+      <text class="qbanner-title">{{banner.title}}</text>
+      <text wx:if="{{banner.sub}}" class="qbanner-sub">{{banner.sub}}</text>
+    </view>
+    <view wx:if="{{banner.exp}}" class="qbanner-exp">
+      <text class="qbanner-exp-label">解析</text>
+      <iso-text class="qbanner-exp-text" text="{{banner.exp}}" />
+    </view>
   </view>
 
   <!-- 选项全是图片：2×2 宫格 -->
