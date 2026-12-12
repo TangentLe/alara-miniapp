@@ -55,7 +55,6 @@
   <view class="card hm" wx:if="{{hm}}">
     <view class="hm-head between">
       <view class="hm-title">日历</view>
-      <text class="hm-count t3">今日作答 {{hm.todayCount}} 次</text>
       <view wx:if="{{hm.pages > 1}}" class="hm-pages">
         <view data-step="-1" class="hm-arrow {{hm.page === 0 ? 'press-off' : ''}} touch-link" bindtap="turnCalendar" aria-label="上一页" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
         <text>{{hm.page + 1}} / {{hm.pages}}</text>

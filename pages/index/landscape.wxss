@@ -77,7 +77,7 @@
   margin-bottom: 1px;
 }
 .wide-home .practice-panel .hm-head { gap: 4px; }
-.wide-home .practice-panel .hm-count, .wide-home .practice-panel .hm-pages { font-size: 12px; }
+.wide-home .practice-panel .hm-pages { font-size: 12px; }
 .wide-home .practice-panel .hm-pages { gap: 2px; }
 .wide-home .practice-panel .hm-arrow { width: 26px; line-height: 26px; font-size: 21px; }
 .wide-home .hm-star { font-size: 9px; top: 1px; }

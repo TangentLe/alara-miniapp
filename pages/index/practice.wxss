@@ -83,7 +83,7 @@
 .practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
 
 .practice-panel .hm-head { gap: 12rpx; }
-.practice-panel .hm-count, .practice-panel .hm-pages { font-size: 22rpx; }
+.practice-panel .hm-pages { font-size: 22rpx; }
 .practice-panel .hm-pages { display: flex; align-items: center; gap: 6rpx; }
 .practice-panel .hm-arrow {
   color: var(--brand);

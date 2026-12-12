@@ -52,7 +52,7 @@ function buildHeatmap(examDate, requestedPage) {
     })
   }
   return {
-    cells, dense, page, pages, todayCount: daily[todayKey] || 0,
+    cells, dense, page, pages,
     weekLabel: dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
   }
 }
