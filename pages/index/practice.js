@@ -24,8 +24,8 @@ function buildHeatmap(examDate) {
   const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
   const origin = start - pad
   const weeks = Math.ceil((end - origin + 1) / 7)
-  // 横屏能放下六行日期，首尾不足一周也各占一行。
-  const weekColumns = weeks > 6
+  // 横屏超过四行改为按周分列，首尾不足一周也各占一行。
+  const weekColumns = weeks > 4
   // 从首行周一算出今天所在周的起点。
   const monday = today - (today - origin) % 7
   // 长日历从今天前两周开始显示。
@@ -43,7 +43,8 @@ function buildHeatmap(examDate) {
     const label = date.getUTCDate()
     const thisWeek = day >= monday && day < monday + 7
     const monthEnd = label >= 28 && new Date((day + 1) * DAY).getUTCDate() === 1
-    const showDay = !weekColumns || thisWeek || label === 1 || label === 10 || label === 20 || monthEnd
+    const isExam = day === exam
+    const showDay = !weekColumns || isExam || thisWeek || label === 1 || label === 10 || label === 20 || monthEnd
     const month = date.getUTCMonth() + 1
     // 连续色阶，刷题量超过十题后仍能体现差异。
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
@@ -52,7 +53,7 @@ function buildHeatmap(examDate) {
       portraitMonth: day === start || label === 1 ? month : 0,
       nextMonth: key.startsWith(nextMonthKey),
       month: showDay && month !== lastShownMonth ? month : 0,
-      isToday: day === today, future: day > today, exam: day === exam
+      isToday: day === today, future: day > today, exam: isExam
     })
     if (showDay) lastShownMonth = month
   }

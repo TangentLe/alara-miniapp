@@ -69,7 +69,7 @@
   padding: 0;
 }
 .wide-home .actions .btn { width: 100%; }
-/* 横屏六周内每行一周，星期和日期共用列宽。 */
+/* 横屏四周内每行一周，星期和日期共用列宽。 */
 .wide-home .practice-panel .hm {
   grid-column: 2;
   grid-row: 1 / 5;
@@ -94,7 +94,7 @@
 }
 .wide-home .hm-grid { grid-auto-rows: var(--pitch); }
 
-/* 第七周起每列一周，星期固定在左侧。 */
+/* 第五周起每列一周，星期固定在左侧。 */
 .wide-home .hm.week-columns { grid-template-columns: auto minmax(0, 1fr); }
 .wide-home .week-columns .hm-week, .wide-home .week-columns .hm-grid {
   grid-template-columns: none;
