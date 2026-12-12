@@ -10,12 +10,13 @@ function dayNumber(key) {
   return Date.parse(key + 'T00:00:00Z') / DAY
 }
 
-// 今天和考试日最清晰。过去按学习进度渐显，未来按距两端的相对距离渐隐再渐显。
+// 首次刷题日至今天、明天至考试日分别渐显。考试日即使是明天也保持清晰。
 function dateOpacity(day, start, today, exam) {
   if (day === today || day === exam) return 1
+  const tomorrow = today + 1
   const strength = day < today
     ? (day - start) / (today - start)
-    : Math.abs(2 * (day - today) / (exam - today) - 1)
+    : (day - tomorrow) / (exam - tomorrow)
   return +(0.25 + 0.75 * strength).toFixed(4)
 }
 
