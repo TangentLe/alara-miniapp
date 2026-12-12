@@ -22,17 +22,23 @@ const canvas = {
     }
   }
 }
-let scale, text, images, logos
+let scale, text, images, logos, footer, qr
 const ctx = {
   measureText(s) { return { width: parseFloat(this.font.replace('bold ', '')) * s.length } },
-  scale(factor) { scale = factor; text = ''; images = 0; logos = 0 },
+  scale(factor) { scale = factor; text = ''; images = 0; logos = 0; footer = qr = null },
   fillText(s, x, y) {
     assert(x >= 0 && (x + this.measureText(s).width) * scale <= canvas.width + 1, s)
     assert(y > 0 && y * scale < canvas.height, s)
+    if (s === 'RT辐射防护刷题') footer = { x, y }
     text += s
   },
   drawImage(img, x, y, w, h) {
     assert(w > 0 && h > 0)
+    if (img.path === '/assets/quiz-qr.jpg') {
+      assert.equal(qr, null)
+      qr = { x, y, w, h }
+      return
+    }
     if (img.path === '/assets/logo.png') {
       assert.deepEqual([x, y, w, h], [480, 26, 32, 32])
       logos++
@@ -70,6 +76,11 @@ async function test() {
     assert.deepEqual(card.wrong, opts.filter(o => !q.ans.includes(o.origin)))
     await poster.generate(canvas, card)
     assert.equal(logos, 1, q.id)
+    assert(qr && footer, q.id)
+    assert.deepEqual(footer, { x: 28, y: qr.y + qr.h / 2 })
+    assert.equal(qr.w, qr.h)
+    assert.equal(qr.x + qr.w, 540 - 28)
+    assert((qr.y + qr.h + 16) * scale <= canvas.height)
     assert(text.includes(q.cat) && text.includes('第 ' + q.num + ' 题'))
     assert(text.includes('正确答案'))
     assert.equal(text.includes('解析'), !!q.exp, q.id)

@@ -1,6 +1,7 @@
 const angles = require('./symbol-angles')
 const SYMBOL = '/assets/radiation-symbol.png'
 const LOGO = '/assets/logo.png'
+const QR = '/assets/quiz-qr.jpg'
 const WIDTH = 540
 const LEFT = 28
 const INNER = WIDTH - LEFT * 2
@@ -179,7 +180,13 @@ function render(canvas, card, images) {
     y += 49
     paragraph(q.exp, LEFT, INNER - 12, 18, 29)
   }
-  const height = Math.ceil(y + 26)
+  // 二维码原图贴边，四周保留白色净空，避免分隔线干扰识别。
+  const qrSize = 74
+  const qrTop = Math.ceil(y + 36)
+  rect(LEFT, qrTop - 18, INNER, 1, 0, '#D9E4EB')
+  label('RT辐射防护刷题', LEFT, qrTop + qrSize / 2, BLUE, 18, true)
+  draw.push(() => ctx.drawImage(images[QR], WIDTH - LEFT - qrSize, qrTop, qrSize, qrSize))
+  const height = qrTop + qrSize + 22
   const scale = Math.min(2, 4000 / height)
   canvas.width = Math.round(WIDTH * scale)
   canvas.height = Math.ceil(height * scale)
@@ -192,7 +199,7 @@ function render(canvas, card, images) {
 
 async function generate(canvas, card) {
   const optionImages = card.wrong.concat(card.right).map(o => o.i).filter(Boolean)
-  const sources = [LOGO, ...(card.q.imgs || []), ...optionImages]
+  const sources = [LOGO, QR, ...(card.q.imgs || []), ...optionImages]
   const images = {}
   await Promise.all([...new Set(sources.map(src => angles[src] ? SYMBOL : src))].map(async src => {
     images[src] = await loadImage(canvas, src)
