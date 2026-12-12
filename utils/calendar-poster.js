@@ -46,8 +46,9 @@ function render(canvas, calendar, results, images) {
       ctx.stroke()
     }
     const center = x + 32
-    const date = Number(cell.key.slice(5, 7)) + '/' + cell.day
-    text(date, center, y + 16, 14, cell.isToday ? BLUE : muted, cell.isToday, 'center')
+    const date = i === 0 ? Number(cell.key.slice(5, 7)) + '/' + cell.day : String(cell.day)
+    const dateY = y + (cell.count > 0 ? 16 : CELL_HEIGHT / 2)
+    text(date, center, dateY, 14, cell.isToday ? BLUE : muted, cell.isToday, 'center')
     if (cell.count > 0) {
       text(cell.count + ' 题', center, y + 39, 17, INK, true, 'center', 56)
       const rate = accuracy(cell, results)

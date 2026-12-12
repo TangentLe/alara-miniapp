@@ -80,13 +80,13 @@ async function test() {
   const page = home(0)
   page.setData = (patch, cb) => { Object.assign(page.data, patch); if (cb) cb() }
   for (const [dateKey, days, title, firstDay, lastDay] of [
-    ['2026-11-01', 0, '2026年11月', '10/26', '11/1'],
-    ['2026-11-01', 98, '2026年11月', '10/26', '11/1'],
-    ['2026-11-02', 0, '2026年11月', '10/26', '11/2'],
+    ['2026-11-01', 0, '2026年11月', '10/26', '1'],
+    ['2026-11-01', 98, '2026年11月', '10/26', '1'],
+    ['2026-11-02', 0, '2026年11月', '10/26', '2'],
     ['2026-11-09', 0, '2026年11月', '11/9', '11/9'],
-    ['2026-12-12', -7, '2026年12月', '12/7', '12/12'],
-    ['2026-12-31', 365, '2026年12月', '12/21', '12/31'],
-    ['2027-01-01', 1, '2027年1月', '12/21', '1/1']
+    ['2026-12-12', -7, '2026年12月', '12/7', '12'],
+    ['2026-12-31', 365, '2026年12月', '12/21', '31'],
+    ['2027-01-01', 1, '2027年1月', '12/21', '1']
   ]) {
     today = new RealDate(dateKey + 'T12:00:00')
     store.setExamDate(key(days))
@@ -97,7 +97,7 @@ async function test() {
     await task
     assert.equal(page.data.posterTitle, '刷题日历')
     assert.equal(page.data.posterPath, 'wxfile://calendar.png')
-    const dates = commands.filter(c => /^\d+\/\d+$/.test(c.s))
+    const dates = commands.filter(c => /^(?:\d+\/)?\d+$/.test(c.s))
     const thisMonday = -(today.getDay() + 6) % 7
     const first = dates.length > 7 ? thisMonday - 7 : thisMonday
     assert.equal(dates.length, 1 - first)
@@ -113,11 +113,13 @@ async function test() {
     assert(!commands.some(c => /蓝框|累计|刷题量|正确率/.test(c.s)))
     dates.forEach((date, i) => {
       const day = key(first + i)
-      assert.equal(date.s, Number(day.slice(5, 7)) + '/' + Number(day.slice(-2)))
-      assert.equal(date.y, dates[i < 7 ? 0 : 7].y)
-      assert.equal(date.x, dates[i % 7].x)
-      const lines = commands.filter(c => c.x === date.x && c.y > date.y && c.y < date.y + 60)
       const count = memory.qz_daily[day]
+      const top = 140 + Math.floor(i / 7) * 83
+      assert.equal(date.s, i === 0 ? firstDay : String(Number(day.slice(-2))))
+      assert.equal(date.y, top + (count ? 16 : 38))
+      assert.equal(date.align, 'center')
+      assert.equal(date.x, dates[i % 7].x)
+      const lines = commands.filter(c => c.x === date.x && c.y > date.y && c.y < top + 76)
       const rate = ({ '2026-10-31': '50%', '2026-11-01': '67%', '2026-12-21': '0%' })[day]
       const expected = count ? [count + ' 题'] : []
       if (rate) expected.push(rate)
