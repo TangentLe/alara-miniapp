@@ -105,7 +105,7 @@
 .remain-n {
   font-size: 26rpx;
   font-weight: 600;
-  color: var(--warn);
+  color: var(--warn-text);
   margin-left: 4rpx;
 }
 
@@ -201,7 +201,7 @@
   box-sizing: border-box;
   background: var(--card);
   border-top: 1rpx solid var(--line);
-  box-shadow: 0 -6rpx 20rpx rgba(26, 29, 33, 0.06);
+  box-shadow: 0 -6rpx 20rpx rgba(var(--scrim-rgb), .08);
 }
 
 .footer .btn { flex: 1; }
@@ -243,7 +243,7 @@
 .sheet-mask {
   position: fixed;
   left: 0; right: 0; top: 0; bottom: 0;
-  background: rgba(20, 24, 31, .38);
+  background: rgba(var(--scrim-rgb), .38);
   z-index: 60;
 }
 
@@ -253,7 +253,7 @@
   background: var(--card);
   border-radius: 24rpx 24rpx 0 0;
   padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -8rpx 32rpx rgba(20, 24, 31, .12);
+  box-shadow: 0 -8rpx 32rpx rgba(var(--scrim-rgb), .14);
 }
 
 .sheet-hd {

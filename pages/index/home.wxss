@@ -43,11 +43,11 @@
   z-index: 500;
   height: 108rpx;
   padding: 10rpx;
-  --slider-blue: rgba(43, 107, 228, .8);
-  --rim-cool: rgba(56, 200, 238, .34);
-  --rim-warm: rgba(237, 121, 174, .30);
+  --slider-blue: rgba(0, 86, 142, .8);
+  --rim-cool: rgba(106, 179, 155, .34);
+  --rim-warm: rgba(226, 147, 0, .30);
   border-radius: 44rpx;
-  background: linear-gradient(150deg, rgba(255,255,255,.32), transparent 44%, rgba(94,122,167,.08)), var(--glass-bed);
+  background: linear-gradient(150deg, rgba(254,254,254,.32), transparent 44%, rgba(52,113,161,.08)), var(--glass-bed);
   box-shadow: inset 0 0 0 1px var(--line), var(--button-shadow);
   color: var(--text-2);
   font-size: 28rpx;
@@ -70,7 +70,7 @@
   box-shadow:
     inset var(--cool-offset) 0 var(--rim-cool),
     inset -.45px -.3px 0 var(--rim-warm),
-    inset 0 var(--top-glint) rgba(255,255,255,.62);
+    inset 0 var(--top-glint) rgba(254,254,254,.62);
 }
 .rail { position: relative; }
 .home-root .btn {
@@ -121,7 +121,7 @@
   border-radius: 35rpx;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(155deg, rgba(255,255,255,.14), transparent 60%, rgba(123,174,255,.16)), var(--slider-blue);
+  background: linear-gradient(155deg, rgba(254,254,254,.14), transparent 60%, rgba(106,179,155,.16)), var(--slider-blue);
   box-shadow: var(--button-shadow);
   color: var(--on-accent);
 }
@@ -140,9 +140,9 @@
   height: 100%;
   opacity: .48;
   background:
-    radial-gradient(ellipse 50% 42% at 50% 0%, #fff 10%, rgba(255, 255, 255, 0) 100%),
-    linear-gradient(118deg, transparent 26%, rgba(255, 255, 255, .68) 46%, transparent 66%),
-    radial-gradient(ellipse 42% 20% at 50% 101%, rgba(107, 175, 255, .52), transparent);
+    radial-gradient(ellipse 50% 42% at 50% 0%, var(--paper) 10%, rgba(254, 254, 254, 0) 100%),
+    linear-gradient(118deg, transparent 26%, rgba(254, 254, 254, .68) 46%, transparent 66%),
+    radial-gradient(ellipse 42% 20% at 50% 101%, rgba(106, 179, 155, .52), transparent);
 }
 .ink { position: relative; }
 .ink .tab { width: 100%; }
@@ -184,9 +184,9 @@
   border-radius: 50%;
 }
 .theme-dark .pill {
-  --slider-blue: rgba(139, 183, 255, .8);
-  --rim-cool: rgba(93, 206, 255, .25);
-  --rim-warm: rgba(224, 132, 231, .21);
-  background: linear-gradient(155deg, rgba(166,198,255,.09), transparent 60%), var(--glass-bed);
+  --slider-blue: rgba(143, 197, 232, .8);
+  --rim-cool: rgba(133, 204, 181, .25);
+  --rim-warm: rgba(243, 187, 84, .21);
+  background: linear-gradient(155deg, rgba(143,197,232,.09), transparent 60%), var(--glass-bed);
 }
 .theme-dark .glint { opacity: .24; }

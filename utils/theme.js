@@ -9,11 +9,11 @@ function sync(page) {
   if (wx.setNavigationBarColor) {
     wx.setNavigationBarColor({
       frontColor: darkMode ? '#ffffff' : '#000000',
-      backgroundColor: darkMode ? '#1C212B' : '#FFFFFF'
+      backgroundColor: darkMode ? '#182936' : '#FEFEFE'
     })
   }
   if (wx.setBackgroundColor) {
-    wx.setBackgroundColor({ backgroundColor: darkMode ? '#11151D' : '#F5F6F8' })
+    wx.setBackgroundColor({ backgroundColor: darkMode ? '#0E1A24' : '#F2F6F9' })
   }
 }
 
@@ -23,4 +23,7 @@ function toggle() {
   sync(this)
 }
 
-module.exports = { isDark, sync, toggle }
+// 微信原生对话框使用系统外观，按钮取手册中明暗背景均可辨认的辅助色。
+const modal = { confirm: '#3471A1', destructive: '#CA514B' }
+
+module.exports = { isDark, sync, toggle, modal }

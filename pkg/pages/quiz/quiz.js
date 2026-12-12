@@ -6,17 +6,18 @@ const sh = require('../../../utils/shuffle')
 const highlights = require('./highlights')
 
 /** 今日任务进度条：左侧正常填充，右侧尾部按完成轮次堆叠「)」弧线 */
+// 首阶与主按钮同色，其余九阶取手册辅助色的浅色，保留多轮堆叠的区分度。
 const BAR_COLORS = [
-  '#86B4F5', // 雾蓝
-  '#F6B88F', // 杏桃
-  '#7CCFBB', // 薄荷
-  '#F29EB3', // 草莓
-  '#B59AE9', // 香芋
-  '#79CFDF', // 冰蓝
-  '#F1CF7D', // 奶黄
-  '#E9A3D0', // 樱粉
-  '#9ACE94', // 青提
-  '#9B9EE6'  // 蓝莓
+  'var(--brand)', // 天坛蓝
+  '#E9AE40', // 金橙
+  '#8FC6B4', // 青绿
+  '#D77C78', // 珊瑚红
+  '#CA8AB6', // 玫紫
+  '#6794B8', // 辅助蓝
+  '#EDCA40', // 金黄
+  '#E8B2D0', // 粉色
+  '#A1C15E', // 草绿
+  '#7DACA3'  // 松绿
 ]
 const BAR_TIERS = BAR_COLORS.length
 const TAIL_STEP = 2       // 每层尾部占 2%
@@ -610,6 +611,7 @@ Page({
       return
     }
     wx.showModal({
+      confirmColor: theme.modal.confirm,
       title: '退出刷题',
       content: '本轮进度已保存，确定退出吗？',
       confirmText: '退出',

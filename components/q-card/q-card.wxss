@@ -31,7 +31,7 @@
 .fav.on {
   border-color: var(--warn);
   background: var(--fav-bg);
-  color: var(--warn);
+  color: var(--warn-text);
 }
 
 .fav-ic { font-size: 26rpx; line-height: 1; }
@@ -83,7 +83,7 @@
 }
 
 .fig {
-  background: #fff;
+  background: var(--paper);
   border-radius: 8rpx;
 }
 
@@ -149,7 +149,7 @@
 
 .optimg {
   border-radius: 8rpx;
-  background: #fff;
+  background: var(--paper);
 }
 
 /* 对错标记：始终占位，避免作答后挤窄选项文字导致换行变化 */
@@ -219,7 +219,7 @@
   width: 100%;
   height: 200rpx;
   border-radius: 10rpx;
-  background: #fff;
+  background: var(--paper);
 }
 
 .tilefoot {

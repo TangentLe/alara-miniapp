@@ -77,6 +77,7 @@ Page({
     if (!this.data.has) return
     const that = this
     wx.showModal({
+      confirmColor: theme.modal.destructive,
       title: '清空错题',
       content: '将删除全部 ' + this.data.total + ' 道错题记录，清空后不可恢复。',
       confirmText: '清空',

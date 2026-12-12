@@ -27,7 +27,7 @@
 .exam-panel .row-sub { font-size: 24rpx; }
 .exam-panel .row-score { font-size: 32rpx; font-weight: 600; color: var(--text); }
 
-.exam-panel .pass-line { font-size: 26rpx; color: var(--warn); }
+.exam-panel .pass-line { font-size: 26rpx; color: var(--warn-text); }
 
 .exam-panel .kcard { margin-top: 24rpx; }
 

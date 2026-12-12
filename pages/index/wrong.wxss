@@ -37,7 +37,7 @@
 }
 
 .wrong-panel .stat-warn {
-  color: var(--warn);
+  color: var(--warn-text);
 }
 
 .wrong-panel .stat-unit {

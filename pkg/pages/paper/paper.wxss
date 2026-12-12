@@ -108,8 +108,7 @@
   top: 0;
   bottom: 0;
   z-index: 30;
-  background: #10141B;
-  opacity: .54;
+  background: rgba(var(--scrim-rgb), .54);
 }
 
 .sheet {

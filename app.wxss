@@ -1,31 +1,37 @@
-/* 全局样式与设计 token（见 docs/Design.md） */
+/* 北京天坛医院标准色 A-3-01 / A-3-02。界面使用手册的 HEX 值及其明暗变体。 */
 page {
-  --bg: #F5F6F8;
-  --glass-bed: rgba(245, 246, 248, .94);
-  --button-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 2px 0 rgba(38, 63, 103, .11), 0 4px 9px rgba(28, 52, 91, .09);
-  --answer-shadow: 0 1px 3px rgba(28, 52, 91, .07);
-  --press-shadow: inset 0 1px 2px rgba(20, 34, 61, .12), 0 1px 2px rgba(28, 52, 91, .08);
+  --bg: #F2F6F9;
+  --card: #FEFEFE;
+  --paper: #FEFEFE;
+  --text: #162F42;
+  --text-2: #405B70;
+  --text-3: #586F81;
+  --line: #D9E4EB;
+  --muted: #EAF0F5;
+  --brand: #00568E;
+  --brand-weak: #E4F0F8;
+  --on-accent: #FEFEFE;
+  --ok: #2D7064;
+  --ok-weak: #E5F3EE;
+  --ok-text: #245D54;
+  --bad: #B81C22;
+  --bad-weak: #FBECEB;
+  --bad-text: #992329;
+  --warn: #E29300;
+  --warn-text: #925800;
+  --fav-bg: #FFF5E1;
+  --multi-bg: #FFF1D6;
+  --multi-text: var(--warn-text);
+  --chart-blue: var(--brand);
+  --chart-green: #529185;
+  --chart-gold: var(--warn);
+  --highlighter: rgba(232, 184, 0, .42);
+  --glass-bed: rgba(242, 246, 249, .94);
+  --scrim-rgb: 12, 33, 50;
+  --button-shadow: inset 0 1px 0 rgba(254, 254, 254, .22), 0 2px 0 rgba(0, 86, 142, .11), 0 4px 9px rgba(12, 33, 50, .09);
+  --answer-shadow: 0 1px 3px rgba(12, 33, 50, .07);
+  --press-shadow: inset 0 1px 2px rgba(12, 33, 50, .12), 0 1px 2px rgba(12, 33, 50, .08);
   --press-motion: transform .28s cubic-bezier(.18, .86, .28, 1.42), box-shadow .18s ease;
-  --card: #FFFFFF;
-  --text: #1A1D21;
-  --highlighter: rgba(255, 216, 38, .5);
-  --text-2: #5B6472;
-  --text-3: #9AA3B0;
-  --line: #E6E9EF;
-  --brand: #2B6BE4;
-  --brand-weak: #EAF1FE;
-  --ok: #12A150;
-  --ok-weak: #E7F6EC;
-  --bad: #E5484D;
-  --bad-weak: #FDECEC;
-  --warn: #E8A33D;
-  --muted: #F1F3F7;
-  --on-accent: #FFFFFF;
-  --ok-text: #0B6B36;
-  --bad-text: #A8262A;
-  --fav-bg: #FFF7EA;
-  --multi-bg: #FFF0E0;
-  --multi-text: #C4691A;
 
   background: var(--bg);
   color: var(--text);
@@ -34,35 +40,40 @@ page {
   line-height: 1.6;
 }
 
-/* 页面根节点继承日间配色，夜间只覆盖颜色，不重排页面。 */
+/* 夜间用较亮的同色系前景，保留图片的白色衬底。 */
 .theme-dark {
-  --bg: #11151D;
-  --glass-bed: rgba(28, 33, 43, .94);
-  --button-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 2px 0 rgba(0, 0, 0, .28), 0 4px 9px rgba(0, 0, 0, .22);
-  --answer-shadow: 0 1px 3px rgba(0, 0, 0, .16);
-  --press-shadow: inset 0 1px 2px rgba(0, 0, 0, .2), 0 1px 2px rgba(0, 0, 0, .16);
-  --card: #1C212B;
-  --text: #CDD4DF;
-  --highlighter: rgba(255, 190, 0, .4);
-  --highlighter-edge: #FFD652;
-  --highlighter-text: #FFF3BC;
-  --text-2: #AFB9C9;
-  --text-3: #95A2B5;
-  --line: #353F50;
-  --brand: #8BB7FF;
-  --brand-weak: #233958;
-  --ok: #65D79B;
-  --ok-weak: #173B30;
-  --bad: #FF888F;
-  --bad-weak: #46252E;
-  --warn: #FFC46B;
-  --muted: #2A3240;
-  --on-accent: #101823;
-  --ok-text: #9AE9BE;
-  --bad-text: #FFB4B8;
+  --bg: #0E1A24;
+  --card: #182936;
+  --text: #D4E2EC;
+  --text-2: #B1C6D5;
+  --text-3: #94ADBF;
+  --line: #314958;
+  --muted: #223947;
+  --brand: #8FC5E8;
+  --brand-weak: #173D56;
+  --on-accent: #0E1A24;
+  --ok: #85CCB5;
+  --ok-weak: #193E39;
+  --ok-text: #A5E0CD;
+  --bad: #F4938E;
+  --bad-weak: #47292F;
+  --bad-text: #FFB7B1;
+  --warn: #F3BB54;
+  --warn-text: #F3BB54;
   --fav-bg: #3B3020;
-  --multi-bg: #423021;
-  --multi-text: #FFBE7F;
+  --multi-bg: #40321D;
+  --multi-text: var(--warn-text);
+  --chart-blue: var(--brand);
+  --chart-green: #6AB39B;
+  --chart-gold: var(--warn);
+  --highlighter: rgba(232, 184, 0, .36);
+  --highlighter-edge: #E8B800;
+  --highlighter-text: #FFF0BF;
+  --glass-bed: rgba(24, 41, 54, .94);
+  --scrim-rgb: 4, 14, 23;
+  --button-shadow: inset 0 1px 0 rgba(212, 226, 236, .1), 0 2px 0 rgba(4, 14, 23, .28), 0 4px 9px rgba(4, 14, 23, .22);
+  --answer-shadow: 0 1px 3px rgba(4, 14, 23, .16);
+  --press-shadow: inset 0 1px 2px rgba(4, 14, 23, .2), 0 1px 2px rgba(4, 14, 23, .16);
   background: var(--bg);
   color: var(--text);
 }
@@ -197,7 +208,7 @@ view, text, scroll-view { box-sizing: border-box; }
   top: 25.5%;
   left: 25.5%;
   border-radius: 50%;
-  background: radial-gradient(circle at 79% 27%, transparent 42%, #293A58 46%);
+  background: radial-gradient(circle at 79% 27%, transparent 42%, var(--brand) 46%);
 }
 .theme-sun {
   inset: 19%;

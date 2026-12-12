@@ -182,6 +182,7 @@ Page({
       ? '还有 ' + left + ' 道题未作答，退出后本次作答不会保留，确认退出？'
       : '退出后本次作答不会保留，确认退出？'
     wx.showModal({
+      confirmColor: theme.modal.confirm,
       title: '退出答题',
       content: content,
       confirmText: '退出',
@@ -199,6 +200,7 @@ Page({
       ? '还有 ' + left + ' 道题未作答，交卷后不能再修改，确认交卷？'
       : '交卷后立即判分，不能再修改，确认交卷？'
     wx.showModal({
+      confirmColor: theme.modal.confirm,
       title: '确认交卷',
       content: content,
       confirmText: '交卷',
