@@ -14,6 +14,9 @@ function buildHeatmap(examDate) {
   const daily = store.getDaily()
   const todayKey = store.dayKey(new Date())
   const today = dayNumber(todayKey)
+  const nextMonth = new Date(today * DAY)
+  nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1, 1)
+  const nextMonthKey = nextMonth.toISOString().slice(0, 7)
   const exam = dayNumber(examDate)
   const first = Object.keys(daily).filter(k => daily[k] > 0 && k <= todayKey).sort()[0]
   const start = first ? dayNumber(first) : today
@@ -46,6 +49,7 @@ function buildHeatmap(examDate) {
     cells.push({
       key, count: n, heat, day: label, label: showDay ? label : '',
       portraitMonth: day === start || label === 1 ? month : 0,
+      nextMonth: key.startsWith(nextMonthKey),
       month: showDay && month !== lastShownMonth ? month : 0,
       isToday: day === today, future: day > today, exam: day === exam
     })
@@ -61,7 +65,8 @@ function buildHeatmap(examDate) {
 module.exports = {
   data: {
     stats: { answered: 0, total: bank.TOTAL },
-    hm: null
+    hm: null,
+    calendarRevealedOn: ''
   },
 
   refresh() {
@@ -70,6 +75,13 @@ module.exports = {
   },
 
   actions: {
+    onCalendarSwipe() {
+      const { hm, landscape, calendarRevealedOn } = this.data
+      if (!landscape && hm && calendarRevealedOn !== hm.todayKey) {
+        this.setData({ calendarRevealedOn: hm.todayKey })
+      }
+    },
+
     goSetup() {
       wx.navigateTo({ url: '/pages/setup/setup' })
     },

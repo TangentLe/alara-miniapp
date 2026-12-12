@@ -32,6 +32,8 @@ function calendar(end) {
 const normal = calendar('2026-11-17')
 assert(!normal.dense)
 assert.equal(normal.cells.find(c => c.key === '2026-11-08').label, 8)
+assert.equal(normal.cells.find(c => c.key === '2026-10-31').nextMonth, false)
+assert.equal(normal.cells.find(c => c.key === '2026-11-01').nextMonth, true)
 let hm = calendar('2026-11-18')
 assert(hm.dense)
 assert.equal(hm.cells.filter(c => !c.empty).length, 22)
@@ -49,6 +51,8 @@ const allDays = hm.cells.filter(c => !c.empty)
 assert.equal(allDays[0].key, '2026-10-28')
 assert.equal(allDays.at(-1).key, '2027-12-31')
 assert(allDays.at(-1).exam)
+assert.equal(allDays.filter(c => c.nextMonth).length, 30)
+assert(!allDays.at(-1).nextMonth)
 for (let i = 1; i < allDays.length; i++) {
   assert.equal(Date.parse(allDays[i].key) - Date.parse(allDays[i - 1].key), 86400000)
 }
@@ -99,4 +103,20 @@ now = new RealDate('2026-11-01T23:30:00').getTime()
 assert.deepEqual(labels(calendar('2026-11-30')), [28, 29, 30, 31, 1, 10, 20, 30])
 now = new RealDate('2026-11-02T00:30:00').getTime()
 assert.deepEqual(labels(calendar('2026-11-30')), [31, 1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30])
-console.log('21天分界、夏令时、跨年连续日历、自然周切换、月末标签、竖屏逐日显示、跨日重做和动态色阶通过')
+// 12 月末的下月为次年 1 月。刷新资料时保留当天手势状态，跨日重新淡显。
+now = new RealDate('2026-12-31T12:00:00').getTime()
+hm = calendar('2027-02-01')
+assert.deepEqual(hm.cells.filter(c => c.nextMonth).map(c => c.key),
+  hm.cells.filter(c => c.key.startsWith('2027-01-')).map(c => c.key))
+assert.equal(hm.cells.filter(c => c.nextMonth).length, 31)
+home.data.landscape = true
+practice.actions.onCalendarSwipe.call(home)
+assert.notEqual(home.data.calendarRevealedOn, hm.todayKey)
+home.data.landscape = false
+practice.actions.onCalendarSwipe.call(home)
+assert.equal(home.data.calendarRevealedOn, calendar('2027-02-01').todayKey)
+now += 86400000
+hm = calendar('2027-02-01')
+assert.notEqual(home.data.calendarRevealedOn, hm.todayKey)
+assert.deepEqual(hm.cells.filter(c => c.nextMonth).map(c => c.key), ['2027-02-01'])
+console.log('21天分界、夏令时、跨年连续日历、自然周切换、月末标签、竖屏逐日显示、次月淡显、跨日重做和动态色阶通过')

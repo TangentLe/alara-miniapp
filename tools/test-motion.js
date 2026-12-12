@@ -13,10 +13,15 @@ function gesture(initial) {
   const frames = []
   const styles = {}
   const selections = []
+  let calendarSwipes = 0
   const owner = {
     getState: () => state,
     requestAnimationFrame: fn => frames.push(fn),
     callMethod(name, data) {
+      if (name === 'onCalendarSwipe') {
+        calendarSwipes++
+        return
+      }
       assert.equal(name, 'onSelect')
       selections.push(data.index)
     },
@@ -28,11 +33,11 @@ function gesture(initial) {
       setStyle(style) { styles[key] = style.transform }
     })
   }
-  function send(action, x, elapsed = 0, y = 0, calendarX = 0) {
+  function send(action, x, elapsed = 0, y = 0, calendarAxis) {
     now += elapsed
     motion[action]({
       timeStamp: now, touches: [{ clientX: x, clientY: y }],
-      target: { dataset: { calendarX } },
+      target: { dataset: { calendarAxis } },
       currentTarget: { dataset: { initial, index: x } }
     }, owner)
   }
@@ -59,7 +64,7 @@ function gesture(initial) {
     assert.equal(state.pos, index)
     assert.equal(state.stretch, 0)
   }
-  return { state, selections, send, tick, finish }
+  return { state, selections, send, tick, finish, get calendarSwipes() { return calendarSwipes } }
 }
 
 const nav = gesture(0)
@@ -85,16 +90,27 @@ interrupted.send('cancel', 100)
 interrupted.finish(0)
 
 const calendar = gesture(0)
-calendar.send('start', 360, 0, 0, 1)
+calendar.send('start', 360, 0, 0, 'x')
 calendar.send('move', 40, 180)
 calendar.send('end', 40)
 assert.deepEqual(calendar.selections, [])
 assert.equal(calendar.state.pos, 0)
-calendar.send('start', 360)
+calendar.send('start', 360, 0, 0, 'y')
 calendar.send('move', 40, 180)
 calendar.send('end', 40)
 calendar.finish(1)
 assert.deepEqual(calendar.selections, [1])
+assert.equal(calendar.calendarSwipes, 0)
+
+const portrait = gesture(0)
+for (const [axis, distance] of [[undefined, 80], ['y', 2], ['y', 60]]) {
+  portrait.send('start', 120, 0, 0, axis)
+  portrait.send('move', 120, 16, distance)
+  portrait.send('move', 120, 16, distance)
+  portrait.send('end', 120)
+}
+assert.equal(portrait.calendarSwipes, 1)
+assert.deepEqual(portrait.selections, [])
 
 const page = gesture(1)
 page.send('start', 200)

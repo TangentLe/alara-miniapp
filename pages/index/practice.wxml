@@ -58,12 +58,13 @@
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
     <scroll-view class="hm-body" scroll-x="{{landscape}}" scroll-y="{{!landscape}}"
-      data-calendar-x="{{landscape ? 1 : 0}}" show-scrollbar="{{!landscape}}"
+      data-calendar-axis="{{landscape ? 'x' : 'y'}}" show-scrollbar="{{!landscape}}"
       scroll-into-view="{{landscape ? (hm.anchor ? 'wide-' + hm.anchor : '') : 'day-' + hm.todayKey}}"
       style="--rows: {{hm.weeks}};">
-      <view class="hm-grid" data-calendar-x="{{landscape ? 1 : 0}}">
+      <view class="hm-grid {{!landscape && calendarRevealedOn !== hm.todayKey ? 'dim-next' : ''}}"
+        data-calendar-axis="{{landscape ? 'x' : 'y'}}">
         <view wx:for="{{hm.cells}}" wx:key="key" id="{{landscape ? 'wide-' : 'day-'}}{{item.key}}"
-          class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.heat >= 0.56 ? 'busy' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
+          class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.heat >= 0.56 ? 'busy' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}}"
           style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 作答' + item.count + '次'}}">
           <text wx:if="{{landscape ? item.month : item.portraitMonth}}" class="hm-month">{{landscape ? item.month : item.portraitMonth}}月</text>
           <text wx:if="{{landscape ? item.label : item.day}}">{{landscape ? item.label : item.day}}</text>

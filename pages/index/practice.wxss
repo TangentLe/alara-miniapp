@@ -95,6 +95,8 @@
 }
 .hm-cell {
   position: relative;
+  /* 手势统一交给带方向标记的日期网格。 */
+  pointer-events: none;
   width: 100%;
   aspect-ratio: 1 / 1;
   min-height: 0;
@@ -140,7 +142,9 @@
   flex-shrink: 1;
   --scroll-gutter: min(18rpx, 10px);
   --day-size: calc(min(74rpx, 4.8vh) - 6rpx);
-  --day-row-gap: min(18rpx, 1.25vh);
+  /* 扣除两侧页面留白、卡片边框和内边距。六个列距均分余宽，行距为列距的 2/3。 */
+  --grid-width: calc(100vw - 2 * (32rpx + 1rpx + var(--card-inset)));
+  --day-row-gap: calc((var(--grid-width) - 7 * var(--day-size)) / 9);
 }
 .portrait-practice .hm-title, .portrait-practice .hm-week { flex: none; }
 .portrait-practice .hm-week { margin: 10rpx 0 9px; line-height: 1; }
@@ -166,6 +170,8 @@
 .portrait-practice .hm-cell {
   font-size: min(22rpx, 1.8vh);
 }
+.portrait-practice .hm-cell.next-month { transition: opacity .18s ease; }
+.portrait-practice .hm-grid.dim-next .next-month { opacity: .55; }
 .portrait-practice .hm-month { font-size: min(16rpx, 1.25vh); }
 .portrait-practice .hm-star { font-size: min(14rpx, 1.1vh); }
 .portrait-practice .hm-cell:not(.studied):not(.pad) {
@@ -219,7 +225,7 @@
   }
   .portrait-practice .pcard .between, .portrait-practice .bar { grid-column: 1 / -1; }
   .portrait-practice .divider { display: none; }
-  .portrait-practice .today, .portrait-practice .days { margin-top: 4px; }
+  .portrait-practice .pcard .today, .portrait-practice .days { margin-top: 4px; }
   .portrait-practice .practice-panel .hm { --day-size: calc(24px - 6rpx); }
   .portrait-practice .hm-cell { font-size: 10px; }
   .portrait-practice .hm-month { font-size: 7px; }

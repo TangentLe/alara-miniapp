@@ -103,8 +103,6 @@
 .wide-home .hm-cell {
   width: calc(var(--pitch) - var(--column-gap));
   border-radius: 4px;
-  /* 让手势始终从带有 calendarX 标记的网格开始。 */
-  pointer-events: none;
 }
 .wide-home .hm-month { font-size: 8px; margin-bottom: 0; }
 .wide-home .hm-star { font-size: 8px; top: 0; right: 0; }
