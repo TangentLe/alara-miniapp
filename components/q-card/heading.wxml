@@ -11,4 +11,4 @@
     </view>
   </view>
 
-  <iso-text wx:if="{{!tablet || !longStem}}" class="stem" text="{{q.stem}}" />
+  <iso-text wx:if="{{!tablet || !longStem}}" class="stem" text="{{q.stem}}" highlight="{{banner.highlight || ''}}" />

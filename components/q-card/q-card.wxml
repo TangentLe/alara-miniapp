@@ -7,12 +7,12 @@
   </block>
   <view class="split-columns">
     <scroll-view class="prompt-pane" scroll-y scroll-top="{{resetTop}}"
-      scroll-into-view="{{banner && banner.type === 'bad' ? 'feedback' : ''}}">
+      scroll-into-view="{{banner && banner.type === 'bad' && !banner.highlight ? 'feedback' : ''}}">
       <view class="prompt-pad">
         <block wx:if="{{!tablet}}">
           <include src="./heading.wxml" />
         </block>
-        <iso-text wx:if="{{tablet && longStem}}" class="stem" text="{{q.stem}}" />
+        <iso-text wx:if="{{tablet && longStem}}" class="stem" text="{{q.stem}}" highlight="{{banner.highlight || ''}}" />
         <include src="./prompt.wxml" />
       </view>
     </scroll-view>

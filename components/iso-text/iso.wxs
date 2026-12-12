@@ -1,11 +1,18 @@
 // 解析 ^{上标} / _{下标} 标记；相邻的「上标+下标」合并成一列竖排（核素符号）
-function parse(text) {
+function parse(text, highlight) {
   var out = []
   if (!text) return out
   var buf = ''
   var i = 0
   var len = text.length
+  var markAt = highlight ? text.lastIndexOf(highlight) : -1
   while (i < len) {
+    if (i === markAt) {
+      if (buf) { out.push({ t: 'text', v: buf }); buf = '' }
+      out.push({ t: 'highlight', v: highlight })
+      i += highlight.length
+      continue
+    }
     var c = text.charAt(i)
     // 解析中的成对双星号标出重点，未配对的星号按原文显示。
     if (c === '*' && text.charAt(i + 1) === '*') {

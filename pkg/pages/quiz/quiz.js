@@ -3,6 +3,7 @@ const theme = require('../../../utils/theme')
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
 const sh = require('../../../utils/shuffle')
+const highlights = require('./highlights')
 
 /** 今日任务进度条：左侧正常填充，右侧尾部按完成轮次堆叠「)」弧线 */
 const BAR_COLORS = [
@@ -331,11 +332,14 @@ Page({
     const history = (this.data.history || []).slice(0, this.data.viewPos)
     history.push(snapshot)
 
+    // 错题队列本身已有错题记录，只有本次提交又判错才标记题干。
+    const highlight = mode === 'wrong' && !ok ? highlights[q.id] || '' : ''
     this.setData({
       states, answerText, submitted: true, correct: ok, selected, stat,
+      scrollTop: highlight ? this.nextScrollTop() : this.data.scrollTop,
       banner: ok
         ? { type: 'ok', title: '回答正确' }
-        : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '' },
+        : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '', highlight },
       history: history, viewPos: history.length, reviewing: false
     })
     this.refreshToday()

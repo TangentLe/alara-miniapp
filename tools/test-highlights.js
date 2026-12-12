@@ -1,0 +1,73 @@
+// node tools/test-highlights.js
+const assert = require('node:assert/strict')
+const bank = require('../utils/bank')
+const highlights = require('../pkg/pages/quiz/highlights')
+const { parse } = require('../components/iso-text/iso.wxs')
+
+for (const [id, word] of Object.entries(highlights)) {
+  const q = bank.byId(id)
+  assert(q && word && q.stem.includes(word), id)
+  assert(q.cat !== '图片题' && !q.imgs.length && !q.opts.some(o => o.i), id)
+  const parts = parse(q.stem, word)
+  assert.deepEqual(parts.filter(p => p.t === 'highlight').map(p => p.v), [word], id)
+  assert.deepEqual(parts.map(p => p.v).join(''), parse(q.stem).map(p => p.v).join(''), id)
+}
+const repeated = bank.byId('f1-dx-0075').stem
+assert.equal(parse(repeated, '缺点')[0].v, repeated.slice(0, repeated.lastIndexOf('缺点')))
+assert.deepEqual(parse('^{60}_{27}Co 的半衰期', '半衰期')[0], { t: 'stack', sup: '60', sub: '27' })
+
+const memory = {}
+global.wx = {
+  getStorageSync: k => memory[k],
+  setStorageSync: (k, v) => { memory[k] = v },
+  getWindowInfo: () => ({ windowWidth: 393, windowHeight: 852, statusBarHeight: 47 })
+}
+let quiz
+global.Page = page => {
+  quiz = page
+  quiz.setData = (data, cb) => { Object.assign(quiz.data, data); if (cb) cb() }
+}
+require('../pkg/pages/quiz/quiz')
+const single = 'f1-dx-0051'
+const multi = 'f3-duo-0102'
+const choose = correct => {
+  const { q, opts } = quiz.data
+  const option = opts.find(o => q.ans.includes(o.origin) === correct)
+  quiz.onChoose({ detail: { k: option.k } })
+}
+
+// 首次答错和其他模式下重复答错，都不应提示。
+for (const mode of ['order', 'random', 'fav']) {
+  quiz.setData({ mode, queue: [single], total: 1 })
+  quiz.load(0, null, true)
+  choose(false)
+  assert.equal(quiz.data.banner.type, 'bad')
+  assert(!quiz.data.banner.highlight)
+}
+const store = require('../utils/store')
+for (const id of [multi, 'f3-dx-0071', 'f3-dx-0072', 't-dx-0045']) store.addWrong(id, 'exam')
+quiz.onLoad({ mode: 'wrong' })
+assert.equal(quiz.data.q.id, single)
+assert.equal(quiz.data.banner, null)
+choose(false)
+assert.equal(quiz.data.banner.highlight, '职业')
+assert.equal(quiz.data.banner.exp, bank.byId(single).exp)
+quiz.restart()
+assert.equal(quiz.data.banner, null)
+choose(true)
+assert.equal(quiz.data.banner.type, 'ok')
+assert(!quiz.data.banner.highlight)
+quiz.next()
+assert.equal(quiz.data.q.id, multi)
+choose(true) // 只勾选一个正确选项，确认后才判漏选
+assert.equal(quiz.data.banner, null)
+quiz.onConfirm()
+assert.equal(quiz.data.banner.highlight, '近距离')
+for (let i = 2; i < quiz.data.total; i++) {
+  quiz.next()
+  assert.equal(quiz.data.banner, null)
+  choose(false)
+  assert(!quiz.data.banner.highlight)
+}
+quiz.onUnload()
+console.log(Object.keys(highlights).length + ' 道题的标记、错题重做判定、重复词、漏选、换题清除及排除项通过')
