@@ -67,12 +67,6 @@
 .exam-panel .sl-name { font-size: 26rpx; color: var(--text-2); }
 .exam-panel .sl-pct { font-size: 26rpx; color: var(--text-3); }
 
-.exam-panel .knote {
-  font-size: 24rpx;
-  line-height: 1.5;
-  margin-top: 4rpx;
-}
-
 .exam-panel .hcard { margin-top: 24rpx; }
 
 .exam-panel .his {
