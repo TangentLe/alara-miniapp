@@ -4,7 +4,10 @@
   data-initial="{{initial}}" bindtouchstart="{{motion.start}}" bindtouchmove="{{motion.move}}"
   bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
   <view class="deck" style="transform: translate3d({{-100 * initial}}%,0,0);">
-    <scroll-view class="panel" scroll-y show-scrollbar="{{false}}" aria-hidden="{{active !== 0}}">
+    <view wx:if="{{!landscape || phoneLandscape}}" class="panel {{phoneLandscape ? 'phone-practice' : 'portrait-practice'}}" aria-hidden="{{active !== 0}}">
+      <include src="./practice.wxml" />
+    </view>
+    <scroll-view wx:else class="panel" scroll-y show-scrollbar="{{false}}" aria-hidden="{{active !== 0}}">
       <include src="./practice.wxml" />
     </scroll-view>
     <view class="panel exam" aria-hidden="{{active !== 1}}">

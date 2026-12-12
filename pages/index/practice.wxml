@@ -52,27 +52,26 @@
     <text class="tip-go">去设置 →</text>
   </view>
 
-  <view class="card hm" wx:if="{{hm}}">
-    <view class="hm-head between">
-      <view class="hm-title">日历</view>
-      <view wx:if="{{hm.pages > 1}}" class="hm-pages">
-        <view data-step="-1" class="hm-arrow {{hm.page === 0 ? 'press-off' : ''}} touch-link" bindtap="turnCalendar" aria-label="上一页" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
-        <text>{{hm.page + 1}} / {{hm.pages}}</text>
-        <view data-step="1" class="hm-arrow {{hm.page + 1 === hm.pages ? 'press-off' : ''}} touch-link" bindtap="turnCalendar" aria-label="下一页" hover-class="link-down" hover-start-time="0" hover-stay-time="55">›</view>
-      </view>
-    </view>
-    <view class="hm-week {{hm.dense ? 'dense' : ''}}">
+  <view class="card hm {{hm.dense ? 'dense' : ''}}" wx:if="{{hm}}">
+    <view class="hm-title">日历</view>
+    <view class="hm-week">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
-    <view class="hm-grid {{hm.dense ? 'dense' : ''}}">
-      <view wx:for="{{hm.cells}}" wx:key="key"
-        class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.heat >= 0.56 ? 'busy' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
-        style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 作答' + item.count + '次'}}">
-        <text wx:if="{{item.month}}" class="hm-month">{{item.month}}月</text>
-        <text wx:if="{{item.label}}">{{item.label}}</text>
-        <text wx:if="{{item.exam}}" class="hm-star">★</text>
+    <scroll-view class="hm-body" scroll-x="{{landscape}}" scroll-y="{{!landscape}}"
+      data-calendar-axis="{{landscape ? 'x' : 'y'}}" show-scrollbar="{{!landscape}}"
+      scroll-into-view="{{landscape ? (hm.anchor ? 'wide-' + hm.anchor : '') : 'day-' + hm.todayKey}}"
+      style="--rows: {{hm.weeks}};">
+      <view class="hm-grid {{!landscape && calendarRevealedOn !== hm.todayKey ? 'dim-next' : ''}}"
+        data-calendar-axis="{{landscape ? 'x' : 'y'}}">
+        <view wx:for="{{hm.cells}}" wx:key="key" id="{{landscape ? 'wide-' : 'day-'}}{{item.key}}"
+          class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.heat >= 0.56 ? 'busy' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}}"
+          style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 作答' + item.count + '次'}}">
+          <text wx:if="{{landscape ? item.month : item.portraitMonth}}" class="hm-month">{{landscape ? item.month : item.portraitMonth}}月</text>
+          <text wx:if="{{landscape ? item.label : item.day}}">{{landscape ? item.label : item.day}}</text>
+          <text wx:if="{{item.exam}}" class="hm-star">★</text>
+        </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 
   <view class="actions">

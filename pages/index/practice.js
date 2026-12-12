@@ -10,29 +10,28 @@ function dayNumber(key) {
   return Date.parse(key + 'T00:00:00Z') / DAY
 }
 
-function buildHeatmap(examDate, requestedPage) {
+function buildHeatmap(examDate) {
   const daily = store.getDaily()
   const todayKey = store.dayKey(new Date())
   const today = dayNumber(todayKey)
+  const nextMonth = new Date(today * DAY)
+  nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1, 1)
+  const nextMonthKey = nextMonth.toISOString().slice(0, 7)
   const exam = dayNumber(examDate)
   const first = Object.keys(daily).filter(k => daily[k] > 0 && k <= todayKey).sort()[0]
   const start = first ? dayNumber(first) : today
   const end = exam > today ? exam : today
   const dense = end - start + 1 > 21
-  const cols = dense ? 14 : 7
   const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
-  // 每页从周一开始，首行补位也占格子。普通模式最多 4 行，密集模式最多 7 行。
   const origin = start - pad
-  const rows = Math.ceil((end - origin + 1) / cols)
-  const pages = Math.ceil(rows / (dense ? 7 : 4))
-  // 整行均分，避免最后一页只剩一行而看不到前几周的记录。
-  const todayRow = Math.floor((today - origin) / cols)
-  const current = Math.ceil((todayRow + 1) * pages / rows) - 1
-  const page = requestedPage == null ? current : Math.max(0, Math.min(pages - 1, requestedPage))
-  const from = origin + Math.floor(page * rows / pages) * cols
-  const to = Math.min(end, origin + Math.floor((page + 1) * rows / pages) * cols - 1)
+  const weeks = Math.ceil((end - origin + 1) / 7)
+  // 从首行周一算出今天所在周的起点。
+  const monday = today - (today - origin) % 7
+  // 长日历从今天前两周开始显示。
+  const anchor = today - 14
   const cells = []
-  for (let day = from; day <= to; day++) {
+  let lastShownMonth = 0
+  for (let day = origin; day <= end; day++) {
     if (day < start) {
       cells.push({ key: 'pad' + day, empty: true })
       continue
@@ -41,26 +40,33 @@ function buildHeatmap(examDate, requestedPage) {
     const key = date.toISOString().slice(0, 10)
     const n = daily[key] || 0
     const label = date.getUTCDate()
-    const weekday = date.getUTCDay()
-    const showDay = !dense || label === 1 || weekday === 1 || weekday === 0 || day === start || day === exam
+    const thisWeek = day >= monday && day < monday + 7
+    const monthEnd = label >= 28 && new Date((day + 1) * DAY).getUTCDate() === 1
+    const showDay = !dense || thisWeek || label === 1 || label === 10 || label === 20 || monthEnd
+    const month = date.getUTCMonth() + 1
     // 连续色阶，刷题量超过十题后仍能体现差异。
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
-      key, count: n, heat, label: showDay ? label : '',
-      month: day === start || day === from || label === 1 ? date.getUTCMonth() + 1 : 0,
+      key, count: n, heat, day: label, label: showDay ? label : '',
+      portraitMonth: day === start || label === 1 ? month : 0,
+      nextMonth: key.startsWith(nextMonthKey),
+      month: showDay && month !== lastShownMonth ? month : 0,
       isToday: day === today, future: day > today, exam: day === exam
     })
+    if (showDay) lastShownMonth = month
   }
   return {
-    cells, dense, page, pages,
-    weekLabel: dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
+    cells, dense, weeks, todayKey,
+    anchor: weeks > 4 && anchor > start ? cells[anchor - origin].key : '',
+    weekLabel: WEEK_LABEL
   }
 }
 
 module.exports = {
   data: {
     stats: { answered: 0, total: bank.TOTAL },
-    hm: null
+    hm: null,
+    calendarRevealedOn: ''
   },
 
   refresh() {
@@ -69,11 +75,12 @@ module.exports = {
   },
 
   actions: {
-    turnCalendar(e) {
-      const page = this.data.hm.page + Number(e.currentTarget.dataset.step)
-      this.setData({ hm: buildHeatmap(this.data.stats.examDate, page) })
+    onCalendarSwipe() {
+      const { hm, landscape, calendarRevealedOn } = this.data
+      if (!landscape && hm && calendarRevealedOn !== hm.todayKey) {
+        this.setData({ calendarRevealedOn: hm.todayKey })
+      }
     },
-
 
     goSetup() {
       wx.navigateTo({ url: '/pages/setup/setup' })

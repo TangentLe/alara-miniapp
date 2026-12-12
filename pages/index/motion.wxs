@@ -74,6 +74,11 @@ function settle(owner, s, target, velocity) {
 
 function start(event, owner) {
   var s = state(event, owner)
+  // 横屏日历自己处理左右滚动，不启动主页切换。
+  var target = event.target
+  var axis = target && target.dataset && target.dataset.calendarAxis
+  if (axis === 'x') return cancel(event, owner)
+  s.calendarY = axis === 'y'
   if (event.touches.length !== 1) return cancel(event, owner)
   var point = event.touches[0]
   s.nav = false
@@ -103,6 +108,8 @@ function move(event, owner) {
     if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return
     if (Math.abs(dx) < Math.abs(dy) * 1.15) {
       s.tracking = false
+      // 仅手动纵滑才取消淡显，自动定位今天和左右切页不触发。
+      if (s.calendarY) owner.callMethod('onCalendarSwipe', {})
       return
     }
     s.drag = true

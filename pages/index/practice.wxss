@@ -14,7 +14,8 @@
   gap: 10rpx;
 }
 
-.practice-panel .pcard { padding: 32rpx; }
+.practice-panel { --card-inset: 32rpx; }
+.practice-panel .pcard { padding: 32rpx var(--card-inset); }
 
 .practice-panel .big {
   font-size: 44rpx;
@@ -78,35 +79,27 @@
 }
 
 /* ── 刷题打卡格子 ───────────────────────── */
-.practice-panel .hm { margin-top: 24rpx; padding: 24rpx 24rpx 20rpx; flex: 0 0 auto; }
-
+.practice-panel .hm {
+  margin-top: 24rpx;
+  padding: 18rpx 24rpx 14rpx;
+  flex: 0 0 auto;
+}
 .practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
-
-.practice-panel .hm-head { gap: 12rpx; }
-.practice-panel .hm-pages { font-size: 22rpx; }
-.practice-panel .hm-pages { display: flex; align-items: center; gap: 6rpx; }
-.practice-panel .hm-arrow {
-  color: var(--brand);
-  width: 52rpx;
-  text-align: center;
-  line-height: 48rpx;
-  font-size: 36rpx;
-}
-.practice-panel .hm-week, .practice-panel .hm-grid {
+.hm-week, .hm-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 20rpx 30rpx;
 }
-.practice-panel .hm-week { margin: 16rpx 0 8rpx; }
-.practice-panel .hm-week.dense, .practice-panel .hm-grid.dense {
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 10rpx;
+.hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
+.hm-grid {
+  align-items: center;
+  justify-items: center;
 }
-.practice-panel .hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
-.practice-panel .hm-week.dense .hm-wd { font-size: 17rpx; }
-.practice-panel .hm-cell {
+.hm-cell {
   position: relative;
-  height: 64rpx;
+  /* 手势统一交给带方向标记的日期网格。 */
+  pointer-events: none;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-height: 0;
   border-radius: 8rpx;
   background: var(--line);
   display: flex;
@@ -118,7 +111,6 @@
   line-height: 1;
   min-width: 0;
 }
-.practice-panel .hm-grid.dense .hm-cell { font-size: 17rpx; height: 38rpx; border-radius: 6rpx; }
 .practice-panel .hm-cell.pad { background: transparent; }
 .practice-panel .hm-cell.future { background: var(--muted); color: var(--text-3); }
 .practice-panel .hm-cell.studied { background: rgba(35, 105, 222, var(--heat)); color: #112E59; }
@@ -128,13 +120,113 @@
 .practice-panel .hm-cell.today { box-shadow: inset 0 0 0 3rpx var(--brand); }
 .practice-panel .hm-cell.exam { box-shadow: inset 0 0 0 3rpx var(--warn); }
 .practice-panel .hm-cell.today.exam { box-shadow: inset 0 0 0 3rpx var(--brand); }
-.practice-panel .hm-star {
+.hm-star {
   position: absolute;
   top: 1rpx;
   right: 1rpx;
   font-size: 16rpx;
   color: var(--warn);
 }
-.practice-panel .hm-grid.dense .hm-star { font-size: 11rpx; }
-.practice-panel .hm-month { font-size: 16rpx; white-space: nowrap; margin-bottom: 2rpx; }
-.practice-panel .hm-grid.dense .hm-month { font-size: 13rpx; }
+.hm-month { font-size: 16rpx; white-space: nowrap; margin-bottom: 2rpx; }
+
+/* 竖屏优先给进度、按钮和底部安全区留位，只有日历内的日期区能收缩和滚动。 */
+.portrait-practice .practice-panel.page {
+  height: 100%;
+  min-height: 0;
+}
+.portrait-practice .practice-panel .hm {
+  display: flex;
+  flex-direction: column;
+  padding-inline: var(--card-inset);
+  min-height: 0;
+  flex-shrink: 1;
+  --scroll-gutter: min(18rpx, 10px);
+  --day-size: calc(min(74rpx, 4.8vh) - 6rpx);
+  /* 扣除两侧页面留白、卡片边框和内边距。六个列距均分余宽，行距为列距的 2/3。 */
+  --grid-width: calc(100vw - 2 * (32rpx + 1rpx + var(--card-inset)));
+  --day-row-gap: calc((var(--grid-width) - 7 * var(--day-size)) / 9);
+}
+.portrait-practice .hm-title, .portrait-practice .hm-week { flex: none; }
+.portrait-practice .hm-week { margin: 10rpx 0 9px; line-height: 1; }
+/* 首末列与进度卡文字对齐，中间六个间隙均分剩余宽度。 */
+.portrait-practice .hm-week, .portrait-practice .hm-grid {
+  grid-template-columns: repeat(7, var(--day-size));
+  justify-content: space-between;
+}
+.portrait-practice .hm-body {
+  /* 最多显示四周，底部留 1px 避免滚动取整裁掉末行边框。 */
+  height: calc((var(--day-size) + var(--day-row-gap)) * min(var(--rows), 4) - var(--day-row-gap) + 1px);
+  min-height: 0;
+  flex-shrink: 1;
+  width: calc(100% + var(--scroll-gutter));
+  overscroll-behavior-y: contain;
+}
+.portrait-practice .hm-grid {
+  width: calc(100% - var(--scroll-gutter));
+  grid-auto-rows: var(--day-size);
+  row-gap: var(--day-row-gap);
+  padding-bottom: 1px;
+}
+.portrait-practice .hm-cell {
+  font-size: min(22rpx, 1.8vh);
+}
+.portrait-practice .hm-cell.next-month { transition: opacity .18s ease; }
+.portrait-practice .hm-grid.dim-next .next-month { opacity: .25; }
+.portrait-practice .hm-month { font-size: min(16rpx, 1.25vh); }
+.portrait-practice .hm-star { font-size: min(14rpx, 1.1vh); }
+.portrait-practice .hm-cell:not(.studied):not(.pad) {
+  background: #F6F7FA;
+  color: #929CA9;
+}
+.theme-dark .portrait-practice .hm-cell:not(.studied):not(.pad) {
+  background: #242B37;
+  color: #8693A6;
+}
+.portrait-practice .practice-panel .actions { padding-top: 24rpx; }
+
+/* 较短的竖屏按可用高度收紧留白，避免进度卡和操作区挤掉日历。 */
+@media (min-aspect-ratio: 1/2) {
+  .portrait-practice .practice-panel {
+    --space: min(20rpx, 1.5vh);
+    font-size: clamp(12px, 2.4vh, 30rpx);
+    line-height: 1.35;
+  }
+  .portrait-practice .head { margin-bottom: var(--space); }
+  .portrait-practice .h1, .portrait-practice .big { font-size: 1.45em; }
+  .portrait-practice .link { font-size: .9em; }
+  .portrait-practice .pcard { padding-block: var(--space); }
+  .portrait-practice .bar, .portrait-practice .divider { margin: var(--space) 0; }
+  .portrait-practice .today-num { font-size: 1.7em; }
+  .portrait-practice .today-done { font-size: 1.2em; }
+  .portrait-practice .today-label, .portrait-practice .hm-title { font-size: .95em; }
+  .portrait-practice .days { margin-top: 3px; font-size: .85em; }
+  .portrait-practice .practice-panel .hm {
+    margin-top: var(--space);
+    padding-block: var(--space);
+  }
+  .portrait-practice .hm-week { margin-top: 4px; }
+  .portrait-practice .hm-wd { font-size: .8em; }
+  .portrait-practice .practice-panel .actions { padding-top: var(--space); gap: var(--space); }
+  .portrait-practice .actions .btn { height: min(96rpx, 7.5vh); font-size: 1.05em; }
+  .portrait-practice .tip { display: none; }
+}
+/* 接近方形的折叠屏并排放置刷题入口。 */
+@media (min-aspect-ratio: 4/5) {
+  .portrait-practice .actions { flex-direction: row; }
+  .portrait-practice .actions .btn { flex: 1; min-height: 34px; }
+}
+
+@media (min-aspect-ratio: 3/4) and (max-height: 520px) {
+  .portrait-practice .practice-panel { --space: 4px; --card-inset: 10px; }
+  .portrait-practice .pcard {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .portrait-practice .pcard .between, .portrait-practice .bar { grid-column: 1 / -1; }
+  .portrait-practice .divider { display: none; }
+  .portrait-practice .pcard .today, .portrait-practice .days { margin-top: 4px; }
+  .portrait-practice .practice-panel .hm { --day-size: calc(24px - 6rpx); }
+  .portrait-practice .hm-cell { font-size: 10px; }
+  .portrait-practice .hm-month { font-size: 7px; }
+}

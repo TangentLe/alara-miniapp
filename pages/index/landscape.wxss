@@ -6,11 +6,11 @@
   --note-size: 13px;
   --headline: 23px;
   --figure: 27px;
-  --day: 32px;
   --button: 45px;
   --dock: 50px;
   --tab-width: 240px;
   --dock-gap: 12px;
+  --dock-space: calc(var(--dock) + var(--dock-gap) + 6px + env(safe-area-inset-bottom));
   font-size: var(--body-size);
 }
 .wide-home .panel .page {
@@ -57,32 +57,72 @@
 .wide-home .practice-panel .pcard, .wide-home .practice-panel .tip { grid-column: 1; }
 .wide-home .practice-panel .bar { margin: 8px 0; }
 .wide-home .practice-panel .days { margin-top: 5px; }
-.wide-home .practice-panel .actions { grid-column: 1; flex-direction: row; padding: 0; gap: 10px; }
-.wide-home .actions .btn { flex: 1; }
-.wide-home .hm { grid-column: 2; grid-row: 1 / 5; }
-.wide-home .hm-week, .wide-home .hm-grid {
+/* 横屏刷题按钮组比导航栏宽 15%，窄窗口内不超出左栏。 */
+.wide-home .practice-panel .actions {
+  grid-column: 1;
+  justify-self: center;
+  width: calc(var(--tab-width) * 1.15);
+  max-width: 100%;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+}
+.wide-home .actions .btn { width: 100%; }
+/* 横屏每列一周，星期固定在左侧，日期从周一向下排列。 */
+.wide-home .practice-panel .hm {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 6px;
+  --pitch: 29px;
+  --column-gap: 3px;
+  padding-block: calc(var(--pad) * .8);
 }
-.wide-home .hm-week { margin: 10px 0 6px; }
-.wide-home .hm-wd, .wide-home .hm-cell { font-size: var(--note-size); }
-.wide-home .hm-cell { height: var(--day); border-radius: 6px; flex-direction: column; }
-.wide-home .hm-week.dense, .wide-home .hm-grid.dense { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
-.wide-home .hm-week.dense .hm-wd, .wide-home .hm-grid.dense .hm-cell { font-size: 10px; }
-.wide-home .hm-grid.dense .hm-cell { height: 22px; border-radius: 4px; }
-.wide-home .hm-grid.dense .hm-star { font-size: 8px; top: 0; right: 0; }
-.wide-home .practice-panel .hm-grid .hm-month {
-  font-size: clamp(7px, 1vw, 10px);
-  margin-bottom: 1px;
+.wide-home .hm-title { grid-column: 1 / -1; }
+.wide-home .hm-week, .wide-home .hm-grid {
+  grid-template-columns: none;
+  grid-template-rows: repeat(7, var(--pitch));
+  grid-auto-flow: column;
+  column-gap: 0;
+  align-items: center;
 }
-.wide-home .practice-panel .hm-head { gap: 4px; }
-.wide-home .practice-panel .hm-pages { font-size: 12px; }
-.wide-home .practice-panel .hm-pages { gap: 2px; }
-.wide-home .practice-panel .hm-arrow { width: 26px; line-height: 26px; font-size: 21px; }
-.wide-home .hm-star { font-size: 9px; top: 1px; }
+.wide-home .hm-week { margin: 0; min-width: 1.3em; }
+.wide-home .hm-body {
+  width: 100%;
+  min-width: 0;
+  height: calc(7 * var(--pitch));
+  overscroll-behavior-x: contain;
+}
+.wide-home .hm-grid {
+  grid-auto-columns: var(--pitch);
+  width: calc(var(--rows) * var(--pitch));
+}
+.wide-home .hm-wd, .wide-home .hm-cell { font-size: 11px; }
+.wide-home .hm-cell {
+  width: calc(var(--pitch) - var(--column-gap));
+  border-radius: 4px;
+}
+.wide-home .hm-month { font-size: 8px; margin-bottom: 0; }
+.wide-home .hm-star { font-size: 8px; top: 0; right: 0; }
 .wide-home .hm-cell.today.exam, .wide-home .hm-cell.today { box-shadow: inset 0 0 0 1px var(--brand); }
 .wide-home .hm-cell.exam { box-shadow: inset 0 0 0 1px var(--warn); }
+
+/* 手机横屏为顶栏、底栏、卡片留白和日历标题预留空间，七行日期均分剩余高度。 */
+.wide-home .phone-practice .practice-panel {
+  height: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.phone-practice .practice-panel .actions { margin-top: 0; }
+.phone-practice .practice-panel .tip { display: none; }
+.phone-practice .practice-panel .hm {
+  grid-row: 1 / -1;
+  --calendar-chrome: 60px;
+  --pitch: min(25px, calc((var(--panel-height) - var(--dock-space) - var(--calendar-chrome)) / 7));
+}
+.phone-practice .hm-wd, .phone-practice .hm-cell { font-size: 10px; }
+.phone-practice .hm-month { font-size: 7px; }
 
 /* 模拟页保留完整卷面信息，开始考试不受记录条数影响。 */
 .wide-home .exam-panel .paper-info { grid-column: 1; grid-row: 2; }
@@ -107,7 +147,7 @@
   grid-column: 2; grid-row: 1 / 4; align-self: stretch;
 }
 .wide-home .wrong-panel .redo, .wide-home .wrong-panel .go-practice {
-  grid-column: 2; grid-row: 4; margin: 0;
+  grid-column: 2; grid-row: 4; margin: 0 auto;
 }
 .wide-home .stat-label, .wide-home .entry-desc { margin-top: 3px; }
 .wide-home .stat-split { height: 40px; margin: 0 15px; }
@@ -118,7 +158,7 @@
 .wide-home .krow:last-child { padding-bottom: 0; }
 .wide-home .khead { margin-bottom: 3px; }
 .wide-home .pill {
-  width: var(--tab-width); height: var(--dock); padding: 5px;
+  height: var(--dock); padding: 5px;
   border-radius: calc(var(--dock) * .41);
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
   font-size: var(--body-size);
@@ -126,14 +166,14 @@
 .wide-home .thumb { border-radius: calc(var(--dock) * .41 - 4px); }
 .wide-home .home-theme {
   width: var(--dock); height: var(--dock);
-  left: calc(50% + var(--tab-width) / 2 + 14px); right: auto;
+  right: calc(20px + env(safe-area-inset-right));
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
 }
 
 @media (max-height: 500px) {
   .wide-home {
     --pad: 10px; --space: 9px; --body-size: 14px; --note-size: 12px;
-    --headline: 19px; --figure: 22px; --day: 27px; --button: 39px;
+    --headline: 19px; --figure: 22px; --button: 39px;
     --dock: 43px; --tab-width: 212px; --dock-gap: 6px;
   }
   .wide-home .page .divider { margin: 5px 0; }
@@ -148,23 +188,27 @@
 @media (min-width: 1000px) and (min-height: 650px) {
   .wide-home {
     --pad: 22px; --space: 20px; --body-size: 17px; --note-size: 15px;
-    --headline: 28px; --figure: 36px; --day: 46px; --button: 54px;
+    --headline: 28px; --figure: 36px; --button: 54px;
     --dock: 60px; --tab-width: 306px; --dock-gap: 20px;
   }
   .wide-home .panel .page { padding-top: 18px; }
-  .wide-home .hm-grid.dense .hm-cell { font-size: 13px; height: 35px; }
-  .wide-home .hm-week.dense .hm-wd { font-size: 13px; }
-  .wide-home .hm-week, .wide-home .hm-grid { gap: 10px; }
+  .wide-home .practice-panel .hm { --pitch: 36px; gap: 10px; }
+  .wide-home .hm-cell, .wide-home .hm-wd { font-size: 13px; }
+  .wide-home .hm-month { font-size: 10px; }
   .wide-home .his { min-height: 52px; }
   .wide-home .paper-row { min-height: 38px; }
 }
 
 /* 矮屏给悬浮导航单独留出区域，滚到底也不会挡住操作。 */
 .wide-home .home {
-  bottom: calc(var(--dock) + var(--dock-gap) + 6px + env(safe-area-inset-bottom));
+  bottom: var(--dock-space);
 }
 @media (max-height: 360px) {
+  .phone-practice .practice-panel .hm { --calendar-chrome: 48px; --column-gap: 2px; row-gap: 4px; }
+  .phone-practice .hm-title { line-height: 18px; }
   .wide-home { --pad: 8px; --space: 6px; --figure: 19px; --button: 36px; --dock: 40px; }
   .wide-home .practice-panel .days { margin-top: 2px; }
-  .wide-home .practice-panel .pcard { line-height: 1.35; }
+  .phone-practice .practice-panel.page { padding-top: 2px; row-gap: 4px; }
+  .phone-practice .practice-panel .pcard { padding-block: 5px; line-height: 1.2; }
+  .phone-practice .practice-panel .divider { margin: 3px 0; }
 }
