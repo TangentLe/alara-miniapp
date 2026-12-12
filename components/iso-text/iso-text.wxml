@@ -1,7 +1,8 @@
 <wxs src="./iso.wxs" module="iso" />
 <view class="rich">
-  <block wx:for="{{iso.parse(text)}}" wx:key="index">
+  <block wx:for="{{iso.parse(text, highlight)}}" wx:key="index">
     <text wx:if="{{item.t === 'text'}}" class="plain">{{item.v}}</text>
+    <text wx:elif="{{item.t === 'highlight'}}" class="highlighter">{{item.v}}</text>
     <text wx:elif="{{item.t === 'strong'}}" class="strong">{{item.v}}</text>
     <text wx:elif="{{item.t === 'sup'}}" class="sup">{{item.v}}</text>
     <text wx:elif="{{item.t === 'sub'}}" class="sub">{{item.v}}</text>
