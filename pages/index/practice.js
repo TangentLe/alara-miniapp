@@ -1,6 +1,8 @@
 const store = require('../../utils/store')
 const pkg = require('../../utils/pkg')
 const bank = require('../../utils/bank')
+const calendarPoster = require('../../utils/calendar-poster')
+const preview = require('../../utils/poster-preview')
 
 const DAY = 86400000
 const FLIP_DURATION = 4000
@@ -53,9 +55,8 @@ function buildHeatmap(examDate) {
     const n = daily[key] || 0
     const label = date.getUTCDate()
     const thisWeek = day >= monday && day < monday + 7
-    const monthEnd = label >= 28 && new Date((day + 1) * DAY).getUTCDate() === 1
     const isExam = day === exam
-    const showDay = !weekColumns || isExam || thisWeek || label === 1 || label === 10 || label === 20 || monthEnd
+    const showDay = !weekColumns || thisWeek || label === 1
     const month = date.getUTCMonth() + 1
     // 连续色阶，刷题量超过十题后仍能体现差异。
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
@@ -113,6 +114,12 @@ module.exports = {
   calendarAxis,
 
   actions: {
+    shareCalendar() {
+      const hm = buildHeatmap(store.getExamDate())
+      const results = store.getDailyResults()
+      preview.open.call(this, '刷题日历', canvas => calendarPoster.generate(canvas, hm, results))
+    },
+
     onCalendarTap(event) {
       const index = Number(event.currentTarget.dataset.index)
       const cell = this.data.hm && this.data.hm.cells[index]

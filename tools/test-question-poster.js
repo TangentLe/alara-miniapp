@@ -29,7 +29,10 @@ const ctx = {
   fillText(s, x, y) {
     assert(x >= 0 && (x + this.measureText(s).width) * scale <= canvas.width + 1, s)
     assert(y > 0 && y * scale < canvas.height, s)
-    if (s === 'RT辐射防护刷题') footer = { x, y }
+    if (s === 'RT辐射防护刷题') {
+      assert.equal(this.font, 'bold 21px sans-serif')
+      footer = { x, y }
+    }
     text += s
   },
   drawImage(img, x, y, w, h) {

@@ -1,3 +1,4 @@
+@import "../../components/poster-preview.wxss";
 @import "./practice.wxss";
 @import "./exam.wxss";
 @import "./wrong.wxss";

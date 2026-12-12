@@ -2,6 +2,7 @@
 const K = {
   exam: 'qz_examDate',
   daily: 'qz_daily',
+  results: 'qz_daily_results',
   progress: 'qz_progress',   // { [qid]: {s:0|1|2, n:次数, t:时间戳} }
   position: 'qz_position',   // { order: n }
   wrong: 'qz_wrong',         // { [qid]: {c:错次, last:时间, src:'quiz'|'exam'} }
@@ -48,6 +49,10 @@ function markAnswer(qid, correct) {
   // 首次升级先从旧进度还原每天的可用记录，再覆盖题目的最后作答时间。
   const daily = getDaily(p)
   const key = dayKey(new Date(now))
+  const results = getDailyResults(p)
+  const row = results[key] || { count: 0, right: 0 }
+  results[key] = { count: row.count + 1, right: row.right + (correct ? 1 : 0) }
+  write(K.results, results)
   daily[key] = (daily[key] || 0) + 1
   write(K.daily, daily)
   p[qid] = { s: correct ? 1 : 2, n: (old.n || 0) + 1, t: now }
@@ -150,6 +155,22 @@ function getDaily(progress) {
   return out
 }
 
+// 旧进度仅能找回每道题最后一次作答。首次写入前先保留这部分记录，
+// 导出时按日核对总次数，缺失任何一次都不推算正确率。
+function getDailyResults(progress) {
+  const saved = read(K.results, null)
+  if (saved) return saved
+  const out = {}
+  for (const entry of Object.values(progress || getProgress())) {
+    if (!entry || !entry.t || (entry.s !== 1 && entry.s !== 2)) continue
+    const key = dayKey(new Date(entry.t))
+    const row = out[key] || (out[key] = { count: 0, right: 0 })
+    row.count++
+    if (entry.s === 1) row.right++
+  }
+  return out
+}
+
 /** 收藏 */
 function getFavs() { return read(K.fav, {}) }
 
@@ -180,6 +201,6 @@ module.exports = {
   getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
   getWrong, addWrong, removeWrong, wrongCount,
   getHistory, addHistory,
-  getFavs, isFav, setFav, toggleFav, favCount, getDaily, dayKey,
+  getFavs, isFav, setFav, toggleFav, favCount, getDaily, getDailyResults, dayKey,
   getStats, getSettings, setSettings
 }

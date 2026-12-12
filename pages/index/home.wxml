@@ -26,7 +26,7 @@
   </view>
 </view>
 
-<view class="pill" data-initial="{{initial}}"
+<view class="pill" hidden="{{!!posterPath}}" data-initial="{{initial}}"
   bindtouchstart="{{motion.startNav}}" catchtouchmove="{{motion.move}}"
   bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
   <view class="rail">
@@ -43,7 +43,8 @@
   </view>
 </view>
 
-<view class="home-theme">
+<view class="home-theme" hidden="{{!!posterPath}}">
   <include src="../../components/theme-toggle.wxml" />
 </view>
+<include src="../../components/poster-preview.wxml" />
 </view>

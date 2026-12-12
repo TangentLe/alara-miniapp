@@ -31,7 +31,7 @@ function calendar(end) {
   for (const c of hm.cells) {
     if (c.empty) assert.equal(c.day, undefined)
     else assert.equal(c.day, Number(c.key.slice(-2)))
-    if (c.exam) assert.equal(c.label, c.day)
+    if (c.exam && !hm.weekColumns) assert.equal(c.label, c.day)
     if (!c.empty) assert(c.opacity >= .25 && c.opacity <= 1)
     if (c.exam || c.isToday) assert.equal(c.opacity, 1)
   }
@@ -65,11 +65,11 @@ assert(!hm.weekColumns)
 hm = calendar('2026-11-23')
 assert.equal(hm.weeks, 5)
 assert(hm.weekColumns)
-// 考试日在当前周之外且不在每月固定标记日，仍要显示日期。
+// GitHub 式日历只显示当周与每月 1 日，其他考试日仍保留星标。
 const labels = hm => hm.cells.filter(c => c.label).map(c => c.label)
-assert.deepEqual(labels(hm), [28, 29, 30, 31, 1, 10, 20, 23])
+assert.deepEqual(labels(hm), [28, 29, 30, 31, 1])
 assert(hm.cells.at(-1).exam)
-assert.equal(hm.cells.at(-1).label, 23)
+assert.equal(hm.cells.at(-1).label, '')
 hm = calendar('2027-12-31')
 // 超过一年也不拆页，首尾和中间的每一天都能在同一份网格中找到。
 assert(!('page' in hm || 'pages' in hm))
@@ -103,16 +103,16 @@ assert.equal(hm.anchor, '2026-10-14')
 const anchor = hm.cells.findIndex(c => c.key === hm.anchor)
 assert(anchor >= 0)
 assert.equal(hm.cells.findIndex(c => c.isToday) - anchor, 14)
-assert.equal(hm.cells.filter(c => c.month).length, 5)
+assert.equal(hm.cells.filter(c => c.month).length, 4)
 assert(hm.cells.every(c => !c.month || c.label))
 assert.equal(hm.cells.find(c => !c.empty).label, '')
 assert.deepEqual(hm.cells.filter(c => c.portraitMonth).map(c => [c.portraitMonth, c.day]),
   [[7, 19], [8, 1], [9, 1], [10, 1], [11, 1]])
-assert.deepEqual(labels(hm).slice(-11), [1, 10, 20, 26, 27, 28, 29, 30, 31, 1, 5])
+assert.deepEqual(labels(hm), [1, 1, 1, 26, 27, 28, 29, 30, 31, 1])
 // 平年和闰年二月，以及 30、31 天的月份。
 const months = calendar('2028-03-02')
-for (const [key, label] of [['2027-02-28', 28], ['2027-04-30', 30], ['2027-12-31', 31],
-  ['2028-02-28', ''], ['2028-02-29', 29], ['2028-03-01', 1]]) {
+for (const [key, label] of [['2027-02-28', ''], ['2027-04-30', ''], ['2027-12-31', ''],
+  ['2028-02-28', ''], ['2028-02-29', ''], ['2028-03-01', 1]]) {
   assert.equal(months.cells.find(c => c.key === key).label, label)
 }
 delete memory.qz_daily
@@ -134,9 +134,9 @@ assert(calendar('2027-01-30').cells.find(c => c.isToday).heat > today.heat)
 assert.equal(store.todayAnswered(), 1)
 // 当地时间周日仍属本周，到周一切换至下一周。
 now = new RealDate('2026-11-01T23:30:00').getTime()
-assert.deepEqual(labels(calendar('2026-12-07')), [28, 29, 30, 31, 1, 10, 20, 30, 1, 7])
+assert.deepEqual(labels(calendar('2026-12-07')), [28, 29, 30, 31, 1, 1])
 now = new RealDate('2026-11-02T00:30:00').getTime()
-assert.deepEqual(labels(calendar('2026-12-07')), [31, 1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 1, 7])
+assert.deepEqual(labels(calendar('2026-12-07')), [1, 2, 3, 4, 5, 6, 7, 8, 1])
 // 12 月末的下月为次年 1 月。刷新资料时保留当天手势状态，跨日重新淡显。
 now = new RealDate('2026-12-31T12:00:00').getTime()
 hm = calendar('2027-02-01')

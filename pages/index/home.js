@@ -3,6 +3,7 @@ const navbar = require('../../utils/navbar')
 const practice = require('./practice')
 const exam = require('./exam')
 const wrong = require('./wrong')
+const preview = require('../../utils/poster-preview')
 
 // 三条已有入口共用一套视图。滑动只移动视图，不改变路由或重新读取题库。
 module.exports = function home(initial) {
@@ -16,6 +17,7 @@ module.exports = function home(initial) {
       landscape: false,
       phoneLandscape: false,
       tabletPortrait: false,
+      ...preview.data,
       ...practice.data,
       ...exam.data,
       ...wrong.data
@@ -60,6 +62,7 @@ module.exports = function home(initial) {
     },
 
     onUnload() {
+      this._posterTask = null
       clearTimeout(this.setupTimer)
       practice.clearFlips.call(this)
     },
@@ -68,6 +71,7 @@ module.exports = function home(initial) {
       this.setData({ active: selection.index })
     },
 
+    ...preview.actions,
     ...practice.actions,
     ...exam.actions,
     ...wrong.actions

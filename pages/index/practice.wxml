@@ -53,7 +53,12 @@
   </view>
 
   <view class="card hm {{calendarAxis === 'x' ? 'week-columns' : ''}}" wx:if="{{hm}}">
-    <view class="hm-title">日历</view>
+    <view class="hm-title"><text>日历</text>
+      <view class="hm-share touch-link" bindtap="shareCalendar" aria-role="button" aria-label="转发刷题日历"
+        hover-class="link-down" hover-start-time="0" hover-stay-time="55">
+        <view class="hm-share-icon"></view>
+      </view>
+    </view>
     <view class="hm-week">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
