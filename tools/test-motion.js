@@ -8,12 +8,13 @@ const context = { module: { exports: {} }, getDate: () => new Date(now) }
 vm.runInNewContext(src, context)
 const motion = context.module.exports
 
-function gesture(initial) {
+function gesture(initial, vertical = false) {
   const state = {}
   const frames = []
   const styles = {}
   const selections = []
   let calendarSwipes = 0
+  const content = { top: 0, bottom: 300 }
   const owner = {
     getState: () => state,
     requestAnimationFrame: fn => frames.push(fn),
@@ -27,12 +28,17 @@ function gesture(initial) {
     },
     selectComponent: key => ({
       getBoundingClientRect() {
-        assert(['.deck', '.rail'].includes(key), '拖动距离只能按未变形的宽度换算')
-        return { width: key === '.deck' ? 400 : 240 }
+        if (key === '.exam-panel' || key === '.wrong-panel') return content
+        assert(['.deck', '.rail'].includes(key), '拖动距离只能按未变形的轨道尺寸换算')
+        return key === '.deck' ? { width: 400, height: 300, top: -300 * state.pos } : { width: 240, height: 180 }
       },
       setStyle(style) { styles[key] = style.transform }
     })
   }
+  function rotate(next) {
+    motion.changeAxis(next, state.vertical, owner)
+  }
+  rotate(vertical)
   function send(action, x, elapsed = 0, y = 0, calendarAxis) {
     now += elapsed
     motion[action]({
@@ -46,7 +52,11 @@ function gesture(initial) {
     frames.splice(0).forEach(fn => fn())
     const tab = Math.min(2.045, Math.max(-0.045, state.pos))
     const scale = key => styles[key].match(/scale\(([^)]+)\)/)[1].split(',').map(Number)
-    const shift = key => Number(styles[key].match(/translate3d\(([^%]+)%/)[1]) / 100
+    const shift = key => {
+      const axes = styles[key].match(/translate3d\(([^)]+)\)/)[1].split(',')
+      assert.equal(axes[state.vertical ? 0 : 1], '0')
+      return parseFloat(axes[state.vertical ? 1 : 0]) / 100
+    }
     const [sx, sy] = scale('.thumb')
     const [ix, iy] = scale('.ink')
     const near = (a, b) => assert(Math.abs(a - b) < 1e-8)
@@ -56,7 +66,9 @@ function gesture(initial) {
     near(shift('.thumb'), tab)
     near(shift('.ink'), -tab)
     near(shift('.glint'), (tab - 1) * 0.28)
-    assert(tab - (sx - 1) / 2 >= -0.046 && tab + (sx - 1) / 2 <= 2.046)
+    const main = state.vertical ? sy : sx
+    near(main, 1 + state.stretch * .16)
+    assert(tab - (main - 1) / 2 >= -0.046 && tab + (main - 1) / 2 <= 2.046)
   }
   function finish(index) {
     for (let i = 0; i < 40 && frames.length; i++) tick()
@@ -64,7 +76,7 @@ function gesture(initial) {
     assert.equal(state.pos, index)
     assert.equal(state.stretch, 0)
   }
-  return { state, selections, send, tick, finish, get calendarSwipes() { return calendarSwipes } }
+  return { state, selections, send, tick, finish, rotate, content, get calendarSwipes() { return calendarSwipes } }
 }
 
 const nav = gesture(0)
@@ -118,4 +130,49 @@ page.send('move', 40, 180)
 page.send('end', 40)
 page.finish(2)
 assert.deepEqual(page.selections, [2])
-console.log('日历手势隔离、滑块伸缩、文字对齐、反光位置、拖动中断、回弹复位通过')
+
+const side = gesture(0, true)
+side.send('startNav', 10, 0, 50)
+side.send('move', 12, 40, 80)
+side.tick()
+assert.equal(side.state.pos, .5)
+side.send('end', 12)
+side.finish(1)
+// 尚能滚动时只滚内容，到底后再上划才切到错题。
+side.content.bottom = 400
+side.send('start', 100, 0, 220)
+side.send('move', 100, 100, 100)
+side.send('end', 100)
+side.finish(1)
+side.content.top = -100
+side.content.bottom = 300
+side.send('start', 100, 0, 100)
+side.send('move', 100, 100, 220)
+side.send('end', 100)
+side.finish(1)
+side.send('start', 100, 0, 220)
+side.send('move', 100, 100, 100)
+side.send('end', 100)
+side.finish(2)
+side.content.top = 0
+side.send('start', 100, 0, 100)
+side.send('move', 100, 100, 220)
+side.send('end', 100)
+side.tick()
+side.rotate(false)
+side.finish(1)
+assert.deepEqual(side.selections, [1, 2, 1])
+side.rotate(true)
+side.send('startNav', 0)
+side.send('end', 0)
+side.send('tap', 0)
+side.finish(0)
+side.send('start', 360, 0, 200, 'x')
+side.send('move', 40, 100, 201)
+side.send('end', 40)
+side.finish(0)
+side.send('start', 360, 0, 200, 'x')
+side.send('move', 360, 100, 70)
+side.send('end', 360)
+side.finish(1)
+console.log('横纵导航、滚动边界、日历手势隔离、滑块伸缩、图标对齐、反光、旋转中断和回弹复位通过')

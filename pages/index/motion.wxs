@@ -19,23 +19,36 @@ function state(event, owner) {
   return s
 }
 
-function translate(node, x) {
-  node.setStyle({ transform: 'translate3d(' + (x * 100) + '%,0,0)' })
+function shift(x, vertical) {
+  var distance = (x * 100) + '%'
+  return 'translate3d(' + (vertical ? '0,' + distance : distance + ',0') + ',0)'
+}
+
+// 旋转时丢弃旧方向的手势和未执行帧，在新方向对齐到已选模块。
+function changeAxis(vertical, previous, owner) {
+  var s = owner.getState()
+  s.vertical = vertical
+  if (s.pos === undefined) return
+  s.run++
+  s.tracking = false
+  s.drag = false
+  s.blockTap = false
+  draw(s, s.target, 0)
 }
 
 function draw(s, x, stretch) {
   s.pos = x
-  translate(s.deck, -x)
+  s.deck.setStyle({ transform: shift(-x, s.vertical) })
   // 滑块在首尾只允许轻微越界，保持在底座内。
   var tab = clamp(x, -0.045, 2.045)
   // 两端预留内边距，拉伸时不越出底座。反向缩放以滑块中心为原点。
   var room = clamp(Math.min(tab, 2 - tab) * 8, 0, 1)
   s.stretch = clamp(stretch, -0.3, room)
-  var sx = 1 + s.stretch * 0.16
-  var sy = 1 - s.stretch * 0.06
-  s.thumb.setStyle({ transform: 'translate3d(' + (tab * 100) + '%,0,0) scale(' + sx + ',' + sy + ')' })
-  s.ink.setStyle({ transform: 'scale(' + (1 / sx) + ',' + (1 / sy) + ') translate3d(' + (-tab * 100) + '%,0,0)' })
-  translate(s.glint, (tab - 1) * 0.28)
+  var sx = 1 + s.stretch * (s.vertical ? -0.06 : 0.16)
+  var sy = 1 + s.stretch * (s.vertical ? 0.16 : -0.06)
+  s.thumb.setStyle({ transform: shift(tab, s.vertical) + ' scale(' + sx + ',' + sy + ')' })
+  s.ink.setStyle({ transform: 'scale(' + (1 / sx) + ',' + (1 / sy) + ') ' + shift(-tab, s.vertical) })
+  s.glint.setStyle({ transform: shift((tab - 1) * 0.28, s.vertical) })
 }
 
 // 欠阻尼弹簧的解析解。以实际时间采样，帧率变化时动画时长不变。
@@ -74,17 +87,17 @@ function settle(owner, s, target, velocity) {
 
 function start(event, owner) {
   var s = state(event, owner)
-  // 横屏日历自己处理左右滚动，不启动主页切换。
+  // 平板横屏的日历独占横向手势，手机横屏仍允许上下切页。
   var target = event.target
   var axis = target && target.dataset && target.dataset.calendarAxis
-  if (axis === 'x') return cancel(event, owner)
+  if (axis === 'x' && !s.vertical) return cancel(event, owner)
   s.calendarY = axis === 'y'
   if (event.touches.length !== 1) return cancel(event, owner)
   var point = event.touches[0]
   s.nav = false
   s.x = point.clientX
   s.y = point.clientY
-  s.lastX = s.x
+  s.last = s.vertical ? s.y : s.x
   s.lastTime = event.timeStamp
   s.velocity = 0
   s.drag = false
@@ -97,6 +110,15 @@ function startNav(event, owner) {
   owner.getState().nav = true
 }
 
+// 只在确定拖动方向时测量一次。长内容能继续滚动时，整次手势交给原生滚动区。
+function canScroll(owner, s, dy, deck) {
+  if (s.target === 0) return false
+  var content = owner.selectComponent(s.target === 1 ? '.exam-panel' : '.wrong-panel')
+  var rect = content.getBoundingClientRect()
+  var top = deck.top + s.target * deck.height
+  return dy > 0 ? rect.top < top - 1 : rect.bottom > top + deck.height + 1
+}
+
 function move(event, owner) {
   var s = owner.getState()
   if (!s.tracking) return
@@ -104,12 +126,19 @@ function move(event, owner) {
   var point = event.touches[0]
   var dx = point.clientX - s.x
   var dy = point.clientY - s.y
+  var distance = s.vertical ? dy : dx
+  var cross = s.vertical ? dx : dy
   if (!s.drag) {
     if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return
-    if (Math.abs(dx) < Math.abs(dy) * 1.15) {
+    if (Math.abs(distance) < Math.abs(cross) * 1.15) {
       s.tracking = false
       // 仅手动纵滑才取消淡显，自动定位今天和左右切页不触发。
       if (s.calendarY) owner.callMethod('onCalendarSwipe', {})
+      return
+    }
+    var rect = (s.nav ? s.rail : s.deck).getBoundingClientRect()
+    if (s.vertical && !s.nav && canScroll(owner, s, dy, rect)) {
+      s.tracking = false
       return
     }
     s.drag = true
@@ -117,21 +146,22 @@ function move(event, owner) {
     s.run++
     s.base = s.pos
     s.baseStretch = s.stretch
-    // 动画中途接手时滑块仍在变形，按固定轨道宽度换算拖动距离。
-    var width = s.nav ? s.rail.getBoundingClientRect().width / 3 : s.deck.getBoundingClientRect().width
-    s.factor = (s.nav ? 1 : -1) / Math.max(1, width)
+    // 用固定轨道尺寸换算，避免滑块拉伸影响拖动距离。
+    var length = s.vertical ? rect.height : rect.width
+    s.factor = (s.nav ? 1 : -1) / Math.max(1, s.nav ? length / 3 : length)
   }
   var dt = event.timeStamp - s.lastTime
   if (dt > 0) {
-    var v = (point.clientX - s.lastX) * s.factor * 1000 / dt
+    var coordinate = s.vertical ? point.clientY : point.clientX
+    var v = (coordinate - s.last) * s.factor * 1000 / dt
     s.velocity = dt > 80 ? 0 : 0.3 * s.velocity + 0.7 * v
-    s.lastX = point.clientX
+    s.last = coordinate
     s.lastTime = event.timeStamp
   }
-  var x = s.base + dx * s.factor
+  var x = s.base + distance * s.factor
   var edge = clamp(x, 0, 2)
   var over = x - edge
-  var pull = Math.min(1, Math.abs(dx * s.factor) * 3)
+  var pull = Math.min(1, Math.abs(distance * s.factor) * 3)
   draw(s, edge + over * 0.32 / (1 + 2 * Math.abs(over)), s.baseStretch + (1 - s.baseStretch) * pull)
   return false
 }
@@ -169,4 +199,4 @@ function tap(event, owner) {
   if (!s.blockTap && target !== s.target) settle(owner, s, target, 0)
 }
 
-module.exports = { start: start, startNav: startNav, move: move, end: end, cancel: cancel, tap: tap }
+module.exports = { shift: shift, changeAxis: changeAxis, start: start, startNav: startNav, move: move, end: end, cancel: cancel, tap: tap }

@@ -4,7 +4,7 @@ const practice = require('./practice')
 const exam = require('./exam')
 const wrong = require('./wrong')
 
-// 三条已有入口共用一套视图。横滑只移动视图，不改变路由或重新读取题库。
+// 三条已有入口共用一套视图。滑动只移动视图，不改变路由或重新读取题库。
 module.exports = function home(initial) {
   return {
     data: {
@@ -28,7 +28,9 @@ module.exports = function home(initial) {
       const phoneLandscape = nav.landscape && !nav.tablet
       if (navTop !== this.data.navTop || nav.landscape !== this.data.landscape ||
           phoneLandscape !== this.data.phoneLandscape) {
-        this.setData({ navTop, landscape: nav.landscape, phoneLandscape })
+        // 切换方向时用当前页作为新布局的起点，平时由 WXS 独立驱动动画。
+        const initial = phoneLandscape !== this.data.phoneLandscape ? this.data.active : this.data.initial
+        this.setData({ navTop, landscape: nav.landscape, phoneLandscape, initial })
       }
     },
 
