@@ -57,7 +57,7 @@
     <view class="hm-week">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
-    <scroll-view class="hm-body" scroll-y="{{hm.weeks > 5}}"
+    <scroll-view class="hm-body" scroll-y="{{phoneLandscape || hm.weeks > 5}}"
       scroll-into-view="{{hm.anchor ? (landscape ? 'wide-' : 'day-') + hm.anchor : ''}}"
       style="--weeks: {{hm.weeks > 7 ? 7 : hm.weeks}}; --rows: {{hm.rows > 7 ? 7 : hm.rows}};">
       <view class="hm-grid">

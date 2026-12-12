@@ -14,6 +14,7 @@ module.exports = function home(initial) {
       tabs: ['刷题', '模拟', '错题'],
       navTop: 0,
       landscape: false,
+      phoneLandscape: false,
       ...practice.data,
       ...exam.data,
       ...wrong.data
@@ -24,8 +25,10 @@ module.exports = function home(initial) {
     updateLayout(size) {
       const nav = navbar.metrics(size)
       const navTop = Math.round(nav.statusBarHeight + nav.navHeight) + (nav.landscape ? 2 : 8)
-      if (navTop !== this.data.navTop || nav.landscape !== this.data.landscape) {
-        this.setData({ navTop, landscape: nav.landscape })
+      const phoneLandscape = nav.landscape && !nav.tablet
+      if (navTop !== this.data.navTop || nav.landscape !== this.data.landscape ||
+          phoneLandscape !== this.data.phoneLandscape) {
+        this.setData({ navTop, landscape: nav.landscape, phoneLandscape })
       }
     },
 

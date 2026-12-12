@@ -55,6 +55,7 @@ function resize(width, height, status, wide) {
   for (const page of [quiz, paper, home]) page.onResize({ size: win })
   assert.equal(home.data.active, 2)
   assert.equal(home.data.landscape, wide)
+  assert.equal(home.data.phoneLandscape, wide && height < 550)
   for (const page of [quiz, paper]) {
     assert.equal(page.data.nav.landscape, wide)
     assert.equal(page.data.nav.tablet, wide && height >= 550)
