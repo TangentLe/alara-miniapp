@@ -57,24 +57,18 @@
 .wide-home .practice-panel .pcard, .wide-home .practice-panel .tip { grid-column: 1; }
 .wide-home .practice-panel .bar { margin: 8px 0; }
 .wide-home .practice-panel .days { margin-top: 5px; }
+/* 横屏时两枚刷题按钮连同间距与导航胶囊等宽。 */
 .wide-home .practice-panel .actions {
   grid-column: 1;
-  flex-direction: row;
-  justify-content: center;
+  justify-self: center;
+  width: var(--tab-width);
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
   padding: 0;
-  --action-gap: 10px;
-  gap: var(--action-gap);
 }
-/* 两个并排按钮各取原宽的一半，间距不变。 */
-.wide-home .actions .btn {
-  flex: none;
-  width: calc((100% - var(--action-gap)) / 4);
-  min-width: calc(4em + 10px);
-  margin: 0;
-}
-@media (max-width: 680px) {
-  .wide-home .actions .btn { font-size: var(--note-size); letter-spacing: 0; }
-}
+.wide-home .actions .btn { width: 100%; }
 .wide-home .hm { grid-column: 2; grid-row: 1 / 5; }
 .wide-home .hm-week, .wide-home .hm-grid {
   display: grid;
@@ -134,7 +128,7 @@
 .wide-home .krow:last-child { padding-bottom: 0; }
 .wide-home .khead { margin-bottom: 3px; }
 .wide-home .pill {
-  width: var(--tab-width); height: var(--dock); padding: 5px;
+  height: var(--dock); padding: 5px;
   border-radius: calc(var(--dock) * .41);
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
   font-size: var(--body-size);

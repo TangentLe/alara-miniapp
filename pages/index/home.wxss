@@ -33,13 +33,14 @@
   padding: 20rpx 32rpx calc(env(safe-area-inset-bottom) + 150rpx);
 }
 
+/* 主操作与导航胶囊共用宽度，不计入独立的日月按钮。 */
+.pill, .home-root .btn { width: var(--tab-width, 434rpx); }
 .pill {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
   bottom: calc(env(safe-area-inset-bottom) + 20rpx);
   z-index: 500;
-  width: 434rpx;
   height: 108rpx;
   padding: 10rpx;
   --slider-blue: rgba(43, 107, 228, .8);
@@ -73,7 +74,7 @@
 }
 .rail { position: relative; }
 .home-root .btn {
-  width: 50%;
+  max-width: 100%;
   margin-left: auto;
   margin-right: auto;
   white-space: nowrap;
