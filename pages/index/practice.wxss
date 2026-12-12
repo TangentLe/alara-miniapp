@@ -147,7 +147,7 @@
   --day-row-gap: calc((var(--grid-width) - 7 * var(--day-size)) / 9);
 }
 .portrait-practice .hm-title, .portrait-practice .hm-week { flex: none; }
-.portrait-practice .hm-week { margin: 10rpx 0 9px; line-height: 1; }
+.portrait-practice .hm-week { margin: 10rpx 0 14px; line-height: 1; }
 /* 首末列与进度卡文字对齐，中间六个间隙均分剩余宽度。 */
 .portrait-practice .hm-week, .portrait-practice .hm-grid {
   grid-template-columns: repeat(7, var(--day-size));
@@ -182,12 +182,14 @@
   background: #242B37;
   color: #8693A6;
 }
-.portrait-practice .practice-panel .actions { padding-top: 24rpx; }
+/* 星期下方新增 5px，优先从卡片外的可用留白中腾出，不挤占日期区。 */
+.portrait-practice .practice-panel .actions { padding-top: calc(24rpx - 5px); }
 
 /* 较短的竖屏按可用高度收紧留白，避免进度卡和操作区挤掉日历。 */
 @media (min-aspect-ratio: 1/2) {
   .portrait-practice .practice-panel {
     --space: min(20rpx, 1.5vh);
+    --calendar-gap: calc(var(--space) - 2.5px);
     font-size: clamp(12px, 2.4vh, 30rpx);
     line-height: 1.35;
   }
@@ -201,12 +203,12 @@
   .portrait-practice .today-label, .portrait-practice .hm-title { font-size: .95em; }
   .portrait-practice .days { margin-top: 3px; font-size: .85em; }
   .portrait-practice .practice-panel .hm {
-    margin-top: var(--space);
+    margin-top: var(--calendar-gap);
     padding-block: var(--space);
   }
   .portrait-practice .hm-week { margin-top: 4px; }
   .portrait-practice .hm-wd { font-size: .8em; }
-  .portrait-practice .practice-panel .actions { padding-top: var(--space); gap: var(--space); }
+  .portrait-practice .practice-panel .actions { padding-top: var(--calendar-gap); gap: var(--space); }
   .portrait-practice .actions .btn { height: min(96rpx, 7.5vh); font-size: 1.05em; }
   .portrait-practice .tip { display: none; }
 }
