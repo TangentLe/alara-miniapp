@@ -51,13 +51,14 @@ function render(canvas, calendar, results, images) {
     const dateSize = hasPractice ? 14 : 17
     const dateColor = cell.isToday ? BLUE : muted
     if (i === 0) {
-      // 按实际字宽让月、斜杠和日整体居中，月份略高，日号略低。
+      // 已刷题时日期靠近上边缘，减少月份上移量以保留顶边间距。
       const parts = [String(Number(cell.key.slice(5, 7))), ' / ', String(cell.day)]
+      const offsets = [hasPractice ? -6 : -10, 0, 2]
       ctx.font = font(dateSize, cell.isToday)
       const widths = parts.map(part => ctx.measureText(part).width)
       let left = center - (widths[0] + widths[1] + widths[2]) / 2
       parts.forEach((part, j) => {
-        text(part, left, dateY + (j - 1) * 2, dateSize, dateColor, cell.isToday)
+        text(part, left, dateY + offsets[j], dateSize, dateColor, cell.isToday)
         left += widths[j]
       })
     } else {

@@ -100,7 +100,6 @@ async function test() {
     assert.equal(page.data.posterPath, 'wxfile://calendar.png')
     const [month, slash, dayNumber, ...rest] = commands.filter(c => /^\d+$/.test(c.s) || c.s === ' / ')
     assert.equal(slash.s, ' / ')
-    assert.equal(month.y, slash.y - 2)
     assert.equal(dayNumber.y, slash.y + 2)
     assert.equal(month.x + ctx.measureText(month.s).width, slash.x)
     assert.equal(slash.x + ctx.measureText(slash.s).width, dayNumber.x)
@@ -110,6 +109,7 @@ async function test() {
     const dates = [{ ...slash, s: firstLabel, x: center }, ...rest]
     const thisMonday = -(today.getDay() + 6) % 7
     const first = dates.length > 7 ? thisMonday - 7 : thisMonday
+    assert.equal(month.y, slash.y - (memory.qz_daily[key(first)] ? 6 : 10))
     assert.equal(dates.length, 1 - first)
     assert.equal(dates[0].s, firstDay)
     assert.equal(dates[dates.length - 1].s, lastDay)
