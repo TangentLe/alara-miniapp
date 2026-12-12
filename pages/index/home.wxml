@@ -21,17 +21,18 @@
   </view>
 </view>
 
-<view class="pill" hover-class="pill-down" hover-start-time="0" hover-stay-time="55" data-initial="{{initial}}"
+<view class="pill" data-initial="{{initial}}"
   bindtouchstart="{{motion.startNav}}" catchtouchmove="{{motion.move}}"
   bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
   <view class="rail">
     <view wx:for="{{tabs}}" wx:key="*this" class="tab tab-{{index}}" data-index="{{index}}"
       data-initial="{{initial}}" aria-role="button" aria-label="{{item}}{{active === index ? '，已选中' : ''}}"
-      bindtap="{{motion.tap}}">{{item}}</view>
+      hover-class="tab-down" hover-start-time="0" hover-stay-time="55"
+      bindtap="{{motion.tap}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
     <view class="thumb" aria-hidden="true" style="transform: translate3d({{100 * initial}}%,0,0);">
       <view class="glint" style="transform: translate3d({{(initial - 1) * 28}}%,0,0);"></view>
       <view class="ink" style="transform: translate3d({{-100 * initial}}%,0,0);">
-        <view wx:for="{{tabs}}" wx:key="*this" class="tab">{{item}}</view>
+        <view wx:for="{{tabs}}" wx:key="*this" class="tab ink-{{index}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
       </view>
     </view>
   </view>

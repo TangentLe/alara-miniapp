@@ -471,10 +471,11 @@
 
 /* 自定义组件隔离页面选择器，沿用页面传入的阴影和回弹参数。 */
 .fav, .tags { transition: var(--press-motion); }
-.fav, .opt, .tile { box-shadow: var(--button-shadow); }
+.fav, .opt, .tile { box-shadow: var(--answer-shadow); }
+.fav.answer-down { transform: translateY(1px) scale(.98); }
+.opt.answer-down, .tile.answer-down { transform: translateY(.5px) scale(.99); }
 .fav.answer-down, .opt.answer-down, .tile.answer-down {
-  transform: translateY(1px) scale(.98);
   transition-duration: .06s;
-  box-shadow: var(--press-shadow);
+  box-shadow: none;
 }
 .tags.answer-down { transform: scale(.96); transition-duration: .06s; }
