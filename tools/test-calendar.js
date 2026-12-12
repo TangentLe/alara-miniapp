@@ -31,7 +31,7 @@ function calendar(end) {
   for (const c of hm.cells) {
     if (c.empty) assert.equal(c.day, undefined)
     else assert.equal(c.day, Number(c.key.slice(-2)))
-    if (c.exam && !hm.weekColumns) assert.equal(c.label, c.day)
+    if (c.exam) assert.equal(c.label, c.day)
     if (!c.empty) assert(c.opacity >= .25 && c.opacity <= 1)
     if (c.exam || c.isToday) assert.equal(c.opacity, 1)
   }
@@ -65,11 +65,11 @@ assert(!hm.weekColumns)
 hm = calendar('2026-11-23')
 assert.equal(hm.weeks, 5)
 assert(hm.weekColumns)
-// GitHub 式日历只显示当周与每月 1 日，其他考试日仍保留星标。
+// GitHub 式日历显示当周、每月 1 日和考试日。
 const labels = hm => hm.cells.filter(c => c.label).map(c => c.label)
-assert.deepEqual(labels(hm), [28, 29, 30, 31, 1])
+assert.deepEqual(labels(hm), [28, 29, 30, 31, 1, 23])
 assert(hm.cells.at(-1).exam)
-assert.equal(hm.cells.at(-1).label, '')
+assert.equal(hm.cells.at(-1).label, 23)
 hm = calendar('2027-12-31')
 // 超过一年也不拆页，首尾和中间的每一天都能在同一份网格中找到。
 assert(!('page' in hm || 'pages' in hm))
@@ -108,7 +108,7 @@ assert(hm.cells.every(c => !c.month || c.label))
 assert.equal(hm.cells.find(c => !c.empty).label, '')
 assert.deepEqual(hm.cells.filter(c => c.portraitMonth).map(c => [c.portraitMonth, c.day]),
   [[7, 19], [8, 1], [9, 1], [10, 1], [11, 1]])
-assert.deepEqual(labels(hm), [1, 1, 1, 26, 27, 28, 29, 30, 31, 1])
+assert.deepEqual(labels(hm), [1, 1, 1, 26, 27, 28, 29, 30, 31, 1, 5])
 // 平年和闰年二月，以及 30、31 天的月份。
 const months = calendar('2028-03-02')
 for (const [key, label] of [['2027-02-28', ''], ['2027-04-30', ''], ['2027-12-31', ''],
@@ -134,9 +134,9 @@ assert(calendar('2027-01-30').cells.find(c => c.isToday).heat > today.heat)
 assert.equal(store.todayAnswered(), 1)
 // 当地时间周日仍属本周，到周一切换至下一周。
 now = new RealDate('2026-11-01T23:30:00').getTime()
-assert.deepEqual(labels(calendar('2026-12-07')), [28, 29, 30, 31, 1, 1])
+assert.deepEqual(labels(calendar('2026-12-07')), [28, 29, 30, 31, 1, 1, 7])
 now = new RealDate('2026-11-02T00:30:00').getTime()
-assert.deepEqual(labels(calendar('2026-12-07')), [1, 2, 3, 4, 5, 6, 7, 8, 1])
+assert.deepEqual(labels(calendar('2026-12-07')), [1, 2, 3, 4, 5, 6, 7, 8, 1, 7])
 // 12 月末的下月为次年 1 月。刷新资料时保留当天手势状态，跨日重新淡显。
 now = new RealDate('2026-12-31T12:00:00').getTime()
 hm = calendar('2027-02-01')
