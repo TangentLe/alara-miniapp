@@ -7,6 +7,16 @@ function parse(text) {
   var len = text.length
   while (i < len) {
     var c = text.charAt(i)
+    // 解析中的成对双星号标出重点，未配对的星号按原文显示。
+    if (c === '*' && text.charAt(i + 1) === '*') {
+      var end = text.indexOf('**', i + 2)
+      if (end > i + 2) {
+        if (buf) { out.push({ t: 'text', v: buf }); buf = '' }
+        out.push({ t: 'strong', v: text.substring(i + 2, end) })
+        i = end + 2
+        continue
+      }
+    }
     if ((c === '^' || c === '_') && text.charAt(i + 1) === '{') {
       var close = text.indexOf('}', i + 2)
       if (close > 0) {

@@ -1,6 +1,7 @@
 .rich { display: block; }
 
-.plain { display: inline; }
+.plain, .strong { display: inline; }
+.strong { font-weight: 600; }
 
 /* 上标 / 下标（非核素，如 10^{3}、T_{1/2}） */
 .sup {
