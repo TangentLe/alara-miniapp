@@ -51,7 +51,15 @@
   color: var(--text-2);
   font-size: 28rpx;
 }
-/* 两侧错开的冷暖色边光模拟色散，不读取背后画面。 */
+/* 冷暖边光错开模拟色散，外框左上边光比滑块更细。 */
+.pill::before {
+  --cool-offset: .5px .33px;
+  --top-glint: .5px .5px;
+}
+.thumb::after {
+  --cool-offset: .75px .5px;
+  --top-glint: 1px 1px;
+}
 .pill::before, .thumb::after {
   content: '';
   position: absolute;
@@ -59,9 +67,9 @@
   border-radius: inherit;
   pointer-events: none;
   box-shadow:
-    inset 0.75px 0.5px 0 var(--rim-cool),
+    inset var(--cool-offset) 0 var(--rim-cool),
     inset -0.75px -0.5px 0 var(--rim-warm),
-    inset 0 1px 1px rgba(255,255,255,.62);
+    inset 0 var(--top-glint) rgba(255,255,255,.62);
 }
 .rail { position: relative; }
 .home-root .btn, .home-root .entry, .home-root .fav-entry { border-radius: 34rpx; }
@@ -155,6 +163,13 @@
   height: 88%;
   background: var(--bg);
 }
+.home-theme .theme-moon {
+  top: 29%;
+  left: 29%;
+  width: 42%;
+  height: 42%;
+}
+.home-theme .theme-sun { inset: 23%; }
 .home-theme .theme-toggle::before {
   content: '';
   position: absolute;
