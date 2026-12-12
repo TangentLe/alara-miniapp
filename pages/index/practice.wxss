@@ -171,7 +171,7 @@
   font-size: min(22rpx, 1.8vh);
 }
 .portrait-practice .hm-cell.next-month { transition: opacity .18s ease; }
-.portrait-practice .hm-grid.dim-next .next-month { opacity: .4; }
+.portrait-practice .hm-grid.dim-next .next-month { opacity: .25; }
 .portrait-practice .hm-month { font-size: min(16rpx, 1.25vh); }
 .portrait-practice .hm-star { font-size: min(14rpx, 1.1vh); }
 .portrait-practice .hm-cell:not(.studied):not(.pad) {
