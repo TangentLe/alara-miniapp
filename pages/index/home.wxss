@@ -62,7 +62,7 @@
     inset -1.5px -1px 1px var(--rim-warm),
     inset 0 1px 1px rgba(255,255,255,.62);
 }
-.rail { position: relative; transition: transform .2s cubic-bezier(.18,.86,.28,1.4); }
+.rail { position: relative; }
 .home-root .btn, .home-root .entry, .home-root .fav-entry { border-radius: 34rpx; }
 .tab {
   flex: none;
@@ -71,6 +71,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform .22s cubic-bezier(.18,.86,.28,1.4);
 }
 /* 滑块裁剪选中的文字。内层抵消位移与缩放，保持字形及位置不变。 */
 .thumb {
@@ -86,10 +87,15 @@
   box-shadow: var(--button-shadow);
   color: var(--on-accent);
   font-weight: 600;
-  transition: box-shadow .16s ease;
 }
-.pill-down .thumb { box-shadow: var(--press-shadow); }
-.pill-down .rail { transform: translateY(1px); transition-duration: .06s; }
+/* 仅按下的标签及其滑块内文字同步响应，不移动轨道或其他标签。 */
+.tab-down,
+.tab-0.tab-down ~ .thumb .ink-0,
+.tab-1.tab-down ~ .thumb .ink-1,
+.tab-2.tab-down ~ .thumb .ink-2 {
+  transform: translateY(1px) scale(.94);
+  transition-duration: .06s;
+}
 .glint {
   position: absolute;
   top: 0; left: 0;
