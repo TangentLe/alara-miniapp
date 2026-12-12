@@ -161,6 +161,9 @@
 .phone-practice .hm-title { line-height: var(--title-height); }
 .phone-practice .hm-wd { font-size: var(--weekday-size); }
 .phone-practice .hm-cell { font-size: clamp(10px, calc(var(--pitch) * .38), 14px); }
+.phone-practice .hm:not(.week-columns) .hm-cell {
+  width: calc((var(--pitch) - var(--column-gap)) * .9);
+}
 .phone-practice .hm-month { font-size: clamp(7px, calc(var(--pitch) * .25), 10px); }
 
 /* 模拟页保留完整卷面信息，开始考试不受记录条数影响。 */
