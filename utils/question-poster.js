@@ -1,5 +1,6 @@
 const angles = require('./symbol-angles')
 const SYMBOL = '/assets/radiation-symbol.png'
+const LOGO = '/assets/logo.png'
 const WIDTH = 540
 const LEFT = 28
 const INNER = WIDTH - LEFT * 2
@@ -153,6 +154,16 @@ function render(canvas, card, images) {
   const typeX = chip(q.cat, LEFT, '#EAF0F5', '#405B70')
   const numberX = chip(multi ? '多选' : '单选', typeX, multi ? '#FFF1D6' : '#E4F0F8', multi ? '#925800' : BLUE)
   label('第 ' + q.num + ' 题', numberX + 3, y + 16, '#586F81', 16)
+  const logoSize = 32
+  const logoX = WIDTH - LEFT - logoSize
+  const logoY = y
+  draw.push(() => {
+    ctx.save()
+    box(ctx, logoX, logoY, logoSize, logoSize, 9, '#FFFFFF')
+    ctx.clip()
+    ctx.drawImage(images[LOGO], logoX, logoY, logoSize, logoSize)
+    ctx.restore()
+  })
   y += 52
   paragraph(q.stem, LEFT, INNER - 14, 22, 35, true)
   for (const src of q.imgs || []) {
@@ -180,7 +191,8 @@ function render(canvas, card, images) {
 }
 
 async function generate(canvas, card) {
-  const sources = (card.q.imgs || []).concat(card.wrong.concat(card.right).map(o => o.i)).filter(Boolean)
+  const optionImages = card.wrong.concat(card.right).map(o => o.i).filter(Boolean)
+  const sources = [LOGO, ...(card.q.imgs || []), ...optionImages]
   const images = {}
   await Promise.all([...new Set(sources.map(src => angles[src] ? SYMBOL : src))].map(async src => {
     images[src] = await loadImage(canvas, src)

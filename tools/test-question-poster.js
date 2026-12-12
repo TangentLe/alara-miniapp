@@ -12,6 +12,7 @@ const canvas = {
   createImage() {
     return {
       set src(src) {
+        this.path = src
         assert(fs.existsSync(path.join(__dirname, '..', src)), src)
         const [w, h] = dims[path.basename(src)] || [1254, 1254]
         this.width = w
@@ -21,10 +22,10 @@ const canvas = {
     }
   }
 }
-let scale, text, images
+let scale, text, images, logos
 const ctx = {
   measureText(s) { return { width: parseFloat(this.font.replace('bold ', '')) * s.length } },
-  scale(factor) { scale = factor; text = ''; images = 0 },
+  scale(factor) { scale = factor; text = ''; images = 0; logos = 0 },
   fillText(s, x, y) {
     assert(x >= 0 && (x + this.measureText(s).width) * scale <= canvas.width + 1, s)
     assert(y > 0 && y * scale < canvas.height, s)
@@ -32,6 +33,11 @@ const ctx = {
   },
   drawImage(img, x, y, w, h) {
     assert(w > 0 && h > 0)
+    if (img.path === '/assets/logo.png') {
+      assert.deepEqual([x, y, w, h], [480, 26, 32, 32])
+      logos++
+      return
+    }
     images++
   },
   save() {}, restore() {}, translate() {}, rotate() {}, beginPath() {}, closePath() {},
@@ -63,6 +69,7 @@ async function test() {
     assert.deepEqual(card.right.map(o => o.origin).sort(), q.ans.slice().sort())
     assert.deepEqual(card.wrong, opts.filter(o => !q.ans.includes(o.origin)))
     await poster.generate(canvas, card)
+    assert.equal(logos, 1, q.id)
     assert(text.includes(q.cat) && text.includes('第 ' + q.num + ' 题'))
     assert(text.includes('正确答案'))
     assert.equal(text.includes('解析'), !!q.exp, q.id)
