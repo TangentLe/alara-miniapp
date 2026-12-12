@@ -86,11 +86,6 @@
   --pitch: 88rpx;
   --column-gap: 12rpx;
 }
-.practice-panel .hm.dense {
-  --columns: 14;
-  --pitch: 50rpx;
-  --column-gap: 6rpx;
-}
 .practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
 .hm-week, .hm-grid {
   display: grid;
@@ -99,9 +94,8 @@
 }
 .hm-week { margin: 18rpx 0 4rpx; }
 .hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
-.dense .hm-wd { font-size: 17rpx; }
-/* 星期固定，行高同时用于日期网格与滚动区域，始终显示完整的行。 */
-.hm-body { height: calc(var(--pitch) * var(--rows)); }
+/* 竖屏最多显示四周，保持日历卡片紧凑，星期行固定在滚动区外。 */
+.hm-body { height: calc(var(--pitch) * min(var(--rows), 4)); }
 .hm-grid {
   grid-auto-rows: var(--pitch);
   align-items: center;
@@ -124,7 +118,6 @@
   line-height: 1;
   min-width: 0;
 }
-.dense .hm-cell { font-size: 17rpx; border-radius: 6rpx; }
 .practice-panel .hm-cell.pad { background: transparent; }
 .practice-panel .hm-cell.future { background: var(--muted); color: var(--text-3); }
 .practice-panel .hm-cell.studied { background: rgba(35, 105, 222, var(--heat)); color: #112E59; }
@@ -141,6 +134,4 @@
   font-size: 16rpx;
   color: var(--warn);
 }
-.dense .hm-star { font-size: 11rpx; }
 .hm-month { font-size: 16rpx; white-space: nowrap; margin-bottom: 2rpx; }
-.dense .hm-month { font-size: 13rpx; }

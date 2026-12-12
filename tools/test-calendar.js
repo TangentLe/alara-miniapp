@@ -20,6 +20,8 @@ function calendar(end) {
   practice.refresh.call(home)
   const hm = home.data.hm
   assert.equal(hm.cells.filter(c => c.isToday).length, 1)
+  assert.deepEqual(hm.weekLabel, ['一', '二', '三', '四', '五', '六', '日'])
+  assert.equal(hm.weeks, Math.ceil(hm.cells.length / hm.weekLabel.length))
   return hm
 }
 const normal = calendar('2026-11-17')
@@ -42,11 +44,14 @@ const allDays = hm.cells.filter(c => !c.empty)
 assert.equal(allDays[0].key, '2026-10-28')
 assert.equal(allDays.at(-1).key, '2027-12-31')
 assert(allDays.at(-1).exam)
-assert.equal(hm.weeks, Math.ceil(hm.cells.length / 7))
-assert.equal(hm.rows, Math.ceil(hm.cells.length / 14))
 for (let i = 1; i < allDays.length; i++) {
   assert.equal(Date.parse(allDays[i].key) - Date.parse(allDays[i - 1].key), 86400000)
 }
+// 竖屏第五周已需要滚动，确保能直接定位当周。
+memory.qz_daily = { '2026-09-28': 1 }
+hm = calendar('2026-11-01')
+assert.equal(hm.weeks, 5)
+assert.equal(hm.anchor, '2026-10-14')
 memory.qz_daily = { '2026-07-19': 13 }
 hm = calendar('2026-11-05')
 assert.equal(hm.cells.find(c => !c.empty).key, '2026-07-19')

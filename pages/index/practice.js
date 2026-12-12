@@ -22,9 +22,9 @@ function buildHeatmap(examDate) {
   const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
   const origin = start - pad
   const weeks = Math.ceil((end - origin + 1) / 7)
-  // origin 是周一。按自然周判断，密集模式的一行可能包含两周。
+  // 从首行周一算出今天所在周的起点。
   const monday = today - (today - origin) % 7
-  // 同一份日期在窄横屏按周排，其他密集布局每行两周。长日历从今天前两周开始显示。
+  // 长日历从今天前两周开始显示。
   const anchor = today - 14
   const cells = []
   let lastShownMonth = 0
@@ -52,9 +52,8 @@ function buildHeatmap(examDate) {
   }
   return {
     cells, dense, weeks,
-    rows: dense ? Math.ceil(weeks / 2) : weeks,
-    anchor: weeks > 5 && anchor > start ? cells[anchor - origin].key : '',
-    weekLabel: dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
+    anchor: weeks > 4 && anchor > start ? cells[anchor - origin].key : '',
+    weekLabel: WEEK_LABEL
   }
 }
 
