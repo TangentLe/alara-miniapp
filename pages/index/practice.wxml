@@ -57,10 +57,11 @@
     <view class="hm-week">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
-    <scroll-view class="hm-body" scroll-y="{{phoneLandscape || hm.weeks > 4}}"
+    <scroll-view class="hm-body" scroll-x="{{landscape}}" scroll-y="{{!landscape && hm.weeks > 4}}"
+      data-calendar-x="{{landscape ? 1 : 0}}" show-scrollbar="{{false}}"
       scroll-into-view="{{hm.anchor ? (landscape ? 'wide-' : 'day-') + hm.anchor : ''}}"
       style="--rows: {{hm.weeks}};">
-      <view class="hm-grid">
+      <view class="hm-grid" data-calendar-x="{{landscape ? 1 : 0}}">
         <view wx:for="{{hm.cells}}" wx:key="key" id="{{landscape ? 'wide-' : 'day-'}}{{item.key}}"
           class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.heat >= 0.56 ? 'busy' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}}"
           style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 作答' + item.count + '次'}}">

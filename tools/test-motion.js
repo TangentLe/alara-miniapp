@@ -28,10 +28,11 @@ function gesture(initial) {
       setStyle(style) { styles[key] = style.transform }
     })
   }
-  function send(action, x, elapsed = 0, y = 0) {
+  function send(action, x, elapsed = 0, y = 0, calendarX = 0) {
     now += elapsed
     motion[action]({
       timeStamp: now, touches: [{ clientX: x, clientY: y }],
+      target: { dataset: { calendarX } },
       currentTarget: { dataset: { initial, index: x } }
     }, owner)
   }
@@ -83,10 +84,22 @@ assert.equal(interrupted.state.pos, start + 0.25)
 interrupted.send('cancel', 100)
 interrupted.finish(0)
 
+const calendar = gesture(0)
+calendar.send('start', 360, 0, 0, 1)
+calendar.send('move', 40, 180)
+calendar.send('end', 40)
+assert.deepEqual(calendar.selections, [])
+assert.equal(calendar.state.pos, 0)
+calendar.send('start', 360)
+calendar.send('move', 40, 180)
+calendar.send('end', 40)
+calendar.finish(1)
+assert.deepEqual(calendar.selections, [1])
+
 const page = gesture(1)
 page.send('start', 200)
 page.send('move', 40, 180)
 page.send('end', 40)
 page.finish(2)
 assert.deepEqual(page.selections, [2])
-console.log('滑块伸缩、文字对齐、反光位置、拖动中断、回弹复位通过')
+console.log('日历手势隔离、滑块伸缩、文字对齐、反光位置、拖动中断、回弹复位通过')

@@ -74,6 +74,9 @@ function settle(owner, s, target, velocity) {
 
 function start(event, owner) {
   var s = state(event, owner)
+  // 横屏日历自己处理左右滚动，不启动主页切换。
+  var target = event.target
+  if (target && target.dataset && target.dataset.calendarX * 1 === 1) return cancel(event, owner)
   if (event.touches.length !== 1) return cancel(event, owner)
   var point = event.touches[0]
   s.nav = false
