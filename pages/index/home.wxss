@@ -147,7 +147,20 @@
   height: 96rpx;
   border-radius: 50%;
 }
-.home-theme .theme-toggle { background: var(--bg); }
+/* 首页日月按钮缩小一圈，透明边缘仍可点击。 */
+.home-theme .theme-toggle {
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  background: var(--bg);
+}
+.home-theme .theme-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+}
 .theme-dark .pill {
   --slider-blue: rgba(139, 183, 255, .8);
   --rim-cool: rgba(93, 206, 255, .25);
