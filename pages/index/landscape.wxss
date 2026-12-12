@@ -57,11 +57,11 @@
 .wide-home .practice-panel .pcard, .wide-home .practice-panel .tip { grid-column: 1; }
 .wide-home .practice-panel .bar { margin: 8px 0; }
 .wide-home .practice-panel .days { margin-top: 5px; }
-/* 横屏时两枚刷题按钮连同间距与导航胶囊等宽。 */
+/* 横屏刷题按钮组比导航栏宽 15%，窄窗口内不超出左栏。 */
 .wide-home .practice-panel .actions {
   grid-column: 1;
   justify-self: center;
-  width: var(--tab-width);
+  width: calc(var(--tab-width) * 1.15);
   max-width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
