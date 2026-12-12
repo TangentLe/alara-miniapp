@@ -10,6 +10,15 @@ function dayNumber(key) {
   return Date.parse(key + 'T00:00:00Z') / DAY
 }
 
+// 今天和考试日最清晰。过去按学习进度渐显，未来按距两端的相对距离渐隐再渐显。
+function dateOpacity(day, start, today, exam) {
+  if (day === today || day === exam) return 1
+  const strength = day < today
+    ? (day - start) / (today - start)
+    : Math.abs(2 * (day - today) / (exam - today) - 1)
+  return +(0.25 + 0.75 * strength).toFixed(4)
+}
+
 function buildHeatmap(examDate) {
   const daily = store.getDaily()
   const todayKey = store.dayKey(new Date())
@@ -50,6 +59,7 @@ function buildHeatmap(examDate) {
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
       key, count: n, heat, day: label, label: showDay ? label : '',
+      opacity: dateOpacity(day, start, today, exam),
       portraitMonth: day === start || label === 1 ? month : 0,
       nextMonth: key.startsWith(nextMonthKey),
       month: showDay && month !== lastShownMonth ? month : 0,

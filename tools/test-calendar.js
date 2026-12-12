@@ -25,10 +25,21 @@ function calendar(end) {
     if (c.empty) assert.equal(c.day, undefined)
     else assert.equal(c.day, Number(c.key.slice(-2)))
     if (c.exam) assert.equal(c.label, c.day)
+    if (!c.empty) assert(c.opacity >= .25 && c.opacity <= 1)
+    if (c.exam || c.isToday) assert.equal(c.opacity, 1)
   }
   assert.deepEqual(hm.weekLabel, ['一', '二', '三', '四', '五', '六', '日'])
   assert.equal(hm.weeks, Math.ceil(hm.cells.length / hm.weekLabel.length))
   return hm
+}
+// 变化跨月和夏令时，数字只按自然日渐变，与做题数量无关。
+memory.qz_daily = { '2026-10-24': 100, '2026-10-26': 1 }
+const gradient = calendar('2026-11-05').cells.filter(c => !c.empty)
+assert.deepEqual(gradient.map(c => c.opacity),
+  [.25, .4375, .625, .8125, 1, .8125, .625, .4375, .25, .4375, .625, .8125, 1])
+delete memory.qz_daily
+for (const end of ['', '2026-10-28', '2026-10-29']) {
+  assert(calendar(end).cells.every(c => c.empty || c.opacity === 1))
 }
 const normal = calendar('2026-11-17')
 assert(!normal.weekColumns)
