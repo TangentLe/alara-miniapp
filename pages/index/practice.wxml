@@ -52,17 +52,17 @@
     <text class="tip-go">去设置 →</text>
   </view>
 
-  <view class="card hm {{hm.dense ? 'dense' : ''}}" wx:if="{{hm}}">
+  <view class="card hm {{landscape && hm.weekColumns ? 'week-columns' : ''}}" wx:if="{{hm}}">
     <view class="hm-title">日历</view>
     <view class="hm-week">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
-    <scroll-view class="hm-body" scroll-x="{{landscape}}" scroll-y="{{!landscape}}"
-      data-calendar-axis="{{landscape ? 'x' : 'y'}}" show-scrollbar="{{!landscape}}"
+    <scroll-view class="hm-body" scroll-x="{{landscape && hm.weekColumns}}" scroll-y="{{!landscape}}"
+      data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}" show-scrollbar="{{!landscape}}"
       scroll-into-view="{{landscape ? (hm.anchor ? 'wide-' + hm.anchor : '') : 'day-' + hm.todayKey}}"
       style="--rows: {{hm.weeks}};">
       <view class="hm-grid {{!landscape && calendarRevealedOn !== hm.todayKey ? 'dim-next' : ''}}"
-        data-calendar-axis="{{landscape ? 'x' : 'y'}}">
+        data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}">
         <view wx:for="{{hm.cells}}" wx:key="key" id="{{landscape ? 'wide-' : 'day-'}}{{item.key}}"
           class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.heat >= 0.56 ? 'busy' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}}"
           style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 作答' + item.count + '次'}}">
