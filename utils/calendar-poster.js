@@ -46,10 +46,23 @@ function render(canvas, calendar, results, images) {
       ctx.stroke()
     }
     const center = x + 32
-    const date = i === 0 ? Number(cell.key.slice(5, 7)) + ' / ' + cell.day : String(cell.day)
     const hasPractice = cell.count > 0
     const dateY = y + (hasPractice ? 16 : CELL_HEIGHT / 2)
-    text(date, center, dateY, hasPractice ? 14 : 17, cell.isToday ? BLUE : muted, cell.isToday, 'center')
+    const dateSize = hasPractice ? 14 : 17
+    const dateColor = cell.isToday ? BLUE : muted
+    if (i === 0) {
+      // 按实际字宽让月、斜杠和日整体居中，月份略高，日号略低。
+      const parts = [String(Number(cell.key.slice(5, 7))), ' / ', String(cell.day)]
+      ctx.font = font(dateSize, cell.isToday)
+      const widths = parts.map(part => ctx.measureText(part).width)
+      let left = center - (widths[0] + widths[1] + widths[2]) / 2
+      parts.forEach((part, j) => {
+        text(part, left, dateY + (j - 1) * 2, dateSize, dateColor, cell.isToday)
+        left += widths[j]
+      })
+    } else {
+      text(String(cell.day), center, dateY, dateSize, dateColor, cell.isToday, 'center')
+    }
     if (hasPractice) {
       text(cell.count + ' 题', center, y + 39, 17, INK, true, 'center', 56)
       const rate = accuracy(cell, results)

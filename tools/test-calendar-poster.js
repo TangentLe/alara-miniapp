@@ -22,6 +22,7 @@ const ctx = {
   translate() {},
   save() { this.saved = this.factor },
   restore() { this.factor = this.saved },
+  measureText(s) { return { width: s.length * 7 } },
   fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign, font: this.font }) },
   drawImage(img, x, y) { commands.push({ s: img.src, x, y }) },
   fillRect() {}, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {},
@@ -97,7 +98,16 @@ async function test() {
     await task
     assert.equal(page.data.posterTitle, '刷题日历')
     assert.equal(page.data.posterPath, 'wxfile://calendar.png')
-    const dates = commands.filter(c => /^(?:\d+ \/ )?\d+$/.test(c.s))
+    const [month, slash, dayNumber, ...rest] = commands.filter(c => /^\d+$/.test(c.s) || c.s === ' / ')
+    assert.equal(slash.s, ' / ')
+    assert.equal(month.y, slash.y - 2)
+    assert.equal(dayNumber.y, slash.y + 2)
+    assert.equal(month.x + ctx.measureText(month.s).width, slash.x)
+    assert.equal(slash.x + ctx.measureText(slash.s).width, dayNumber.x)
+    const firstLabel = month.s + slash.s + dayNumber.s
+    const center = month.x + ctx.measureText(firstLabel).width / 2
+    assert.equal(center, 60)
+    const dates = [{ ...slash, s: firstLabel, x: center }, ...rest]
     const thisMonday = -(today.getDay() + 6) % 7
     const first = dates.length > 7 ? thisMonday - 7 : thisMonday
     assert.equal(dates.length, 1 - first)
@@ -118,7 +128,7 @@ async function test() {
       assert.equal(date.s, i === 0 ? firstDay : String(Number(day.slice(-2))))
       assert.equal(date.y, top + (count ? 16 : 38))
       assert.match(date.font, count ? /\b14px\b/ : /\b17px\b/)
-      assert.equal(date.align, 'center')
+      assert.equal(date.align, i === 0 ? 'left' : 'center')
       assert.equal(date.x, dates[i % 7].x)
       const lines = commands.filter(c => c.x === date.x && c.y > date.y && c.y < top + 76)
       const rate = ({ '2026-10-31': '50%', '2026-11-01': '67%', '2026-12-21': '0%' })[day]
