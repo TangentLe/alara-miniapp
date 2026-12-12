@@ -139,7 +139,7 @@
   flex-shrink: 1;
   --scroll-gutter: min(18rpx, 10px);
   --day-size: calc(min(74rpx, 4.8vh) - 6rpx);
-  --day-gap: min(24rpx, 1.65vh);
+  --day-gap: min(18rpx, 1.25vh);
 }
 .portrait-practice .hm-title, .portrait-practice .hm-week { flex: none; }
 .portrait-practice .hm-week, .portrait-practice .hm-grid {
