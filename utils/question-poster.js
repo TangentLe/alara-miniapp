@@ -144,7 +144,7 @@ function render(canvas, card, images) {
   }
   poster.setup(canvas, WIDTH, Math.ceil(y) + poster.FOOTER_HEIGHT)
   draw.forEach(paint => paint())
-  poster.footer(ctx, images[poster.QR], WIDTH, Math.ceil(y))
+  poster.footer(ctx, images, Math.ceil(y))
 }
 
 function generate(canvas, card) {

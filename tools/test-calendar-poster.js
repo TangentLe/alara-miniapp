@@ -23,14 +23,14 @@ const ctx = {
   save() { this.saved = this.factor },
   restore() { this.factor = this.saved },
   fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign, font: this.font, color: this.fillStyle }) },
-  drawImage(img, x, y) { commands.push({ s: img.src, x, y }) },
+  drawImage(img, x, y, w, h) { commands.push({ s: img.src, x, y, w, h }) },
   fillRect() {}, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {},
   stroke() {}, fill() {}, clip() {}
 }
 const canvas = {
   getContext() { return ctx },
   createImage() {
-    return { set src(v) { this.url = v; this.onload() }, get src() { return this.url } }
+    return { width: 1819, height: 393, set src(v) { this.url = v; this.onload() }, get src() { return this.url } }
   }
 }
 let task
@@ -113,7 +113,12 @@ async function test() {
     assert.equal(commands[0].s, '刷题日历')
     assert.equal(commands[1].s, title)
     assert(commands[0].y < commands[1].y)
-    assert.equal(commands.find(c => c.s === 'RT辐射防护刷题').align, 'left')
+    assert(!commands.some(c => c.s === 'RT辐射防护刷题'))
+    const mark = commands.find(c => c.s === '/assets/share-wordmark.png')
+    const qr = commands.find(c => c.s === '/assets/quiz-qr.jpg')
+    assert.equal(mark.x, 28)
+    assert.equal(mark.y + mark.h / 2, qr.y + qr.h / 2)
+    assert(mark.x + mark.w < qr.x)
     assert(!commands.some(c => /蓝框|累计|刷题量|正确率/.test(c.s)))
     dates.forEach((date, i) => {
       const day = key(first + i)
@@ -136,7 +141,7 @@ async function test() {
       if (rate) assert.equal(lines[1].color, rate === '76%' ? '#245D54' : '#162F42')
     })
     assert.equal(commands.filter(c => c.s === '★').length, days >= first && days <= 0 ? 1 : 0)
-    for (const s of ['RT辐射防护刷题', '/assets/quiz-qr.jpg', '/assets/logo.png']) {
+    for (const s of ['/assets/share-wordmark.png', '/assets/quiz-qr.jpg', '/assets/logo.png']) {
       assert.equal(commands.filter(c => c.s === s).length, 1)
     }
     assert(commands.every(c => c.x >= 0 && c.y >= 0 && c.x * ctx.factor < canvas.width && c.y * ctx.factor < canvas.height))

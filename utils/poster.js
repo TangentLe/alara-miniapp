@@ -1,5 +1,6 @@
 const LOGO = '/assets/logo.png'
 const QR = '/assets/quiz-qr.jpg'
+const WORDMARK = '/assets/share-wordmark.png'
 const WIDTH = 540
 const LEFT = 28
 const INNER = WIDTH - LEFT * 2
@@ -53,20 +54,22 @@ function logo(ctx, image, x, y) {
 
 const FOOTER_HEIGHT = 132
 
-function footer(ctx, image, width, y) {
+function footer(ctx, images, y) {
   // 二维码原图贴边，四周保留白色净空。
   const size = 74
   ctx.fillStyle = '#D9E4EB'
-  ctx.fillRect(LEFT, y + 18, width - LEFT * 2, 1)
-  ctx.fillStyle = BLUE
-  ctx.font = font(21, true)
-  ctx.fillText('RT辐射防护刷题', LEFT, y + 36 + size / 2)
-  ctx.drawImage(image, width - LEFT - size, y + 36, size, size)
+  ctx.fillRect(LEFT, y + 18, INNER, 1)
+  const wordmark = images[WORDMARK]
+  const width = 234
+  const height = width * wordmark.height / wordmark.width
+  const top = y + 36
+  ctx.drawImage(wordmark, LEFT, top + (size - height) / 2, width, height)
+  ctx.drawImage(images[QR], WIDTH - LEFT - size, top, size, size)
 }
 
 async function generate(canvas, sources, render) {
   const images = {}
-  await Promise.all([...new Set([LOGO, QR, ...sources])].map(async src => {
+  await Promise.all([...new Set([LOGO, QR, WORDMARK, ...sources])].map(async src => {
     images[src] = await loadImage(canvas, src)
   }))
   render(images)
@@ -77,4 +80,4 @@ async function generate(canvas, sources, render) {
   }))
 }
 
-module.exports = { WIDTH, LEFT, INNER, INK, BLUE, LOGO, QR, FOOTER_HEIGHT, font, box, setup, logo, footer, generate }
+module.exports = { WIDTH, LEFT, INNER, INK, BLUE, LOGO, FOOTER_HEIGHT, font, box, setup, logo, footer, generate }

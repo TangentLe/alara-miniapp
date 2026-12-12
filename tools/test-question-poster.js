@@ -6,6 +6,8 @@ const poster = require('../utils/question-poster')
 const bank = require('../data/questions')
 const dims = require('../data/image-dims')
 const { makeOptions } = require('../utils/shuffle')
+const wordmark = fs.readFileSync(path.join(__dirname, '../assets/share-wordmark.png'))
+const markSize = [wordmark.readUInt32BE(16), wordmark.readUInt32BE(20)]
 
 const canvas = {
   getContext() { return ctx },
@@ -14,7 +16,7 @@ const canvas = {
       set src(src) {
         this.path = src
         assert(fs.existsSync(path.join(__dirname, '..', src)), src)
-        const [w, h] = dims[path.basename(src)] || [1254, 1254]
+        const [w, h] = src === '/assets/share-wordmark.png' ? markSize : dims[path.basename(src)] || [1254, 1254]
         this.width = w
         this.height = h
         this.onload()
@@ -29,14 +31,17 @@ const ctx = {
   fillText(s, x, y) {
     assert(x >= 0 && (x + this.measureText(s).width) * scale <= canvas.width + 1, s)
     assert(y > 0 && y * scale < canvas.height, s)
-    if (s === 'RT辐射防护刷题') {
-      assert.equal(this.font, 'bold 21px sans-serif')
-      footer = { x, y }
-    }
+    assert.notEqual(s, 'RT辐射防护刷题')
     text += s
   },
   drawImage(img, x, y, w, h) {
     assert(w > 0 && h > 0)
+    if (img.path === '/assets/share-wordmark.png') {
+      assert.equal(footer, null)
+      assert.equal(h, w * img.height / img.width)
+      footer = { x, y, w, h }
+      return
+    }
     if (img.path === '/assets/quiz-qr.jpg') {
       assert.equal(qr, null)
       qr = { x, y, w, h }
@@ -80,7 +85,9 @@ async function test() {
     await poster.generate(canvas, card)
     assert.equal(logos, 1, q.id)
     assert(qr && footer, q.id)
-    assert.deepEqual(footer, { x: 28, y: qr.y + qr.h / 2 })
+    assert.equal(footer.x, 28)
+    assert.equal(footer.y + footer.h / 2, qr.y + qr.h / 2)
+    assert(footer.x + footer.w < qr.x && footer.h <= qr.h)
     assert.equal(qr.w, qr.h)
     assert.equal(qr.x + qr.w, 540 - 28)
     assert((qr.y + qr.h + 16) * scale <= canvas.height)

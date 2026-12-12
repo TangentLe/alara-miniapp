@@ -61,7 +61,7 @@ function render(canvas, calendar, results, images) {
     if (cell.exam) text('★', x + 55, y + 9, 10, '#925800', false, 'center')
   })
   ctx.textAlign = 'left'
-  poster.footer(ctx, images[poster.QR], WIDTH, bottom)
+  poster.footer(ctx, images, bottom)
 }
 
 function generate(canvas, calendar, results) {
