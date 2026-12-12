@@ -36,16 +36,28 @@ const choose = correct => {
   quiz.onChoose({ detail: { k: option.k } })
 }
 
-// 首次答错和其他模式下重复答错，都不应提示。
+// 两种普通刷题首次答错就提示，收藏刷题不显示。
 for (const mode of ['order', 'random', 'fav']) {
-  quiz.setData({ mode, queue: [single], total: 1 })
+  memory.qz_wrong = {}
+  quiz.setData({ mode, queue: [single, multi], total: 2 })
   quiz.load(0, null, true)
+  assert.equal(quiz.data.banner, null)
   choose(false)
   assert.equal(quiz.data.banner.type, 'bad')
+  assert.equal(quiz.data.banner.highlight, mode === 'fav' ? '' : '职业')
+  quiz.load(1, null, true)
+  choose(true)
+  assert.equal(quiz.data.banner, null)
+  quiz.onConfirm()
+  assert.equal(quiz.data.banner.highlight, mode === 'fav' ? '' : '近距离')
+  quiz.load(0, null, true)
+  choose(true)
+  assert.equal(quiz.data.banner.type, 'ok')
   assert(!quiz.data.banner.highlight)
 }
 const store = require('../utils/store')
-for (const id of [multi, 'f3-dx-0071', 'f3-dx-0072', 't-dx-0045']) store.addWrong(id, 'exam')
+memory.qz_wrong = {}
+for (const id of [single, multi, 'f3-dx-0071', 'f3-dx-0072', 't-dx-0045']) store.addWrong(id, 'exam')
 quiz.onLoad({ mode: 'wrong' })
 assert.equal(quiz.data.q.id, single)
 assert.equal(quiz.data.banner, null)
@@ -70,4 +82,4 @@ for (let i = 2; i < quiz.data.total; i++) {
   assert(!quiz.data.banner.highlight)
 }
 quiz.onUnload()
-console.log(Object.keys(highlights).length + ' 道题的标记、错题重做判定、重复词、漏选、换题清除及排除项通过')
+console.log(Object.keys(highlights).length + ' 道题的标记、顺序和随机刷题、错题重做、重复词、漏选、换题清除及排除项通过')

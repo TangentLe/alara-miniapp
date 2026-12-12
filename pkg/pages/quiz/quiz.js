@@ -332,8 +332,8 @@ Page({
     const history = (this.data.history || []).slice(0, this.data.viewPos)
     history.push(snapshot)
 
-    // 错题队列本身已有错题记录，只有本次提交又判错才标记题干。
-    const highlight = mode === 'wrong' && !ok ? highlights[q.id] || '' : ''
+    const canHighlight = mode === 'order' || mode === 'random' || mode === 'wrong'
+    const highlight = canHighlight && !ok ? highlights[q.id] || '' : ''
     this.setData({
       states, answerText, submitted: true, correct: ok, selected, stat,
       scrollTop: highlight ? this.nextScrollTop() : this.data.scrollTop,
