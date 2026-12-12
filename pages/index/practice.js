@@ -35,7 +35,7 @@ function buildHeatmap(examDate) {
   const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
   const origin = start - pad
   const weeks = Math.ceil((end - origin + 1) / 7)
-  // 横屏超过四行改为按周分列，首尾不足一周也各占一行。
+  // 超过四个自然周可按周分列，首尾不足一周也各占一行。
   const weekColumns = weeks > 4
   // 从首行周一算出今天所在周的起点。
   const monday = today - (today - origin) % 7
@@ -77,6 +77,12 @@ function buildHeatmap(examDate) {
   }
 }
 
+// 改考试日期和调整窗口时使用相同的布局及手势方向。
+function calendarAxis(hm, landscape, tabletPortrait) {
+  if (hm && hm.weekColumns && (landscape || tabletPortrait)) return 'x'
+  return landscape ? '' : 'y'
+}
+
 // 只更新翻动的格子，避免重传日历和重置滚动位置。
 function flipPath(index) {
   return `hm.cells[${index}].flipped`
@@ -92,16 +98,19 @@ module.exports = {
   data: {
     stats: { answered: 0, total: bank.TOTAL },
     hm: null,
+    calendarAxis: 'y',
     calendarRevealedOn: ''
   },
 
   refresh() {
     clearFlips.call(this)
     const stats = store.getStats(bank.TOTAL)
-    this.setData({ stats, hm: buildHeatmap(stats.examDate) })
+    const hm = buildHeatmap(stats.examDate)
+    this.setData({ stats, hm, calendarAxis: calendarAxis(hm, this.data.landscape, this.data.tabletPortrait) })
   },
 
   clearFlips,
+  calendarAxis,
 
   actions: {
     onCalendarTap(event) {

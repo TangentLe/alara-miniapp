@@ -18,7 +18,8 @@ function metrics(size) {
   const buttonLeft = width - buttonRight - buttonSize
   const titleCenter = Math.min(width / 2, buttonLeft - 10 - width * 64 / 750)
   const tablet = landscape && height >= 550
-  return { landscape, tablet, statusBarHeight, navHeight, buttonSize, buttonRight, titleCenter, rightPad: buttonRight + 4 }
+  const tabletPortrait = !landscape && width >= 550
+  return { landscape, tablet, tabletPortrait, statusBarHeight, navHeight, buttonSize, buttonRight, titleCenter, rightPad: buttonRight + 4 }
 }
 
 module.exports = { metrics }

@@ -100,19 +100,19 @@
 .wide-home .hm-grid { grid-auto-rows: var(--pitch); }
 
 /* 第五周起每列一周，星期固定在左侧。 */
-.wide-home .hm.week-columns { grid-template-columns: auto minmax(0, 1fr); }
-.wide-home .week-columns .hm-week, .wide-home .week-columns .hm-grid {
+.practice-panel .hm.week-columns { grid-template-columns: auto minmax(0, 1fr); }
+.week-columns.hm .hm-week, .week-columns.hm .hm-grid {
   grid-template-columns: none;
   grid-template-rows: repeat(7, var(--pitch));
   grid-auto-flow: column;
   justify-content: normal;
 }
-.wide-home .week-columns .hm-week { min-width: 1.3em; }
-.wide-home .week-columns .hm-body {
+.week-columns.hm .hm-week { min-width: 1.3em; }
+.week-columns.hm .hm-body {
   height: calc(7 * var(--pitch));
   overscroll-behavior-x: contain;
 }
-.wide-home .week-columns .hm-grid {
+.week-columns.hm .hm-grid {
   grid-auto-columns: var(--pitch);
   width: calc(var(--rows) * var(--pitch));
 }

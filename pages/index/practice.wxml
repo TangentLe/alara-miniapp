@@ -1,4 +1,4 @@
-<view class="page practice-panel">
+<view class="page practice-panel {{!landscape && calendarAxis === 'x' ? 'tablet-weeks' : ''}}">
   <view class="head between">
     <text class="h1">刷题</text>
     <view class="head-date touch-link" bindtap="goSetup" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
@@ -52,25 +52,25 @@
     <text class="tip-go">去设置 →</text>
   </view>
 
-  <view class="card hm {{landscape && hm.weekColumns ? 'week-columns' : ''}}" wx:if="{{hm}}">
+  <view class="card hm {{calendarAxis === 'x' ? 'week-columns' : ''}}" wx:if="{{hm}}">
     <view class="hm-title">日历</view>
     <view class="hm-week">
       <text class="hm-wd" wx:for="{{hm.weekLabel}}" wx:key="index">{{item}}</text>
     </view>
-    <scroll-view class="hm-body" scroll-x="{{landscape && hm.weekColumns}}" scroll-y="{{!landscape}}"
-      data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}" show-scrollbar="{{!landscape}}"
-      scroll-into-view="{{landscape ? (hm.anchor ? 'wide-' + hm.anchor : '') : 'day-' + hm.todayKey}}"
+    <scroll-view class="hm-body" scroll-x="{{calendarAxis === 'x'}}" scroll-y="{{calendarAxis === 'y'}}"
+      data-calendar-axis="{{calendarAxis}}" show-scrollbar="{{calendarAxis === 'y'}}"
+      scroll-into-view="{{calendarAxis === 'y' ? 'day-' + hm.todayKey : (hm.anchor ? 'wide-' + hm.anchor : '')}}"
       style="--rows: {{hm.weeks}};">
-      <view class="hm-grid {{!landscape && calendarRevealedOn !== hm.todayKey ? 'dim-next' : ''}}"
-        data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}">
-        <view wx:for="{{hm.cells}}" wx:key="key" id="{{landscape ? 'wide-' : 'day-'}}{{item.key}}"
+      <view class="hm-grid {{calendarAxis === 'y' && calendarRevealedOn !== hm.todayKey ? 'dim-next' : ''}}"
+        data-calendar-axis="{{calendarAxis}}">
+        <view wx:for="{{hm.cells}}" wx:key="key" id="{{calendarAxis === 'x' ? 'wide-' : 'day-'}}{{item.key}}"
           class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}} {{item.canFlip ? 'can-flip' : ''}} {{item.flipped ? 'flipped' : ''}}"
-          data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}"
+          data-calendar-axis="{{calendarAxis}}"
           data-index="{{index}}" bindtap="onCalendarTap"
           style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 刷题' + item.count + '题'}}">
           <view class="hm-date">
-            <text wx:if="{{landscape ? item.month : item.portraitMonth}}" class="hm-month">{{landscape ? item.month : item.portraitMonth}}月</text>
-            <text wx:if="{{landscape ? item.label : item.day}}" class="hm-day" style="opacity: {{item.opacity}};">{{landscape ? item.label : item.day}}</text>
+            <text wx:if="{{calendarAxis === 'x' ? item.month : item.portraitMonth}}" class="hm-month">{{calendarAxis === 'x' ? item.month : item.portraitMonth}}月</text>
+            <text wx:if="{{calendarAxis === 'x' ? item.label : item.day}}" class="hm-day" style="opacity: {{item.opacity}};">{{calendarAxis === 'x' ? item.label : item.day}}</text>
             <text wx:if="{{item.exam}}" class="hm-star">★</text>
           </view>
           <view wx:if="{{item.canFlip}}" class="hm-count" aria-hidden="true">

@@ -26,3 +26,8 @@
   .bar { padding-left: calc(18px + env(safe-area-inset-left)); }
   .avatar { width: 30px; height: 30px; border-radius: 9px; }
 }
+
+@media (orientation: portrait) and (min-width: 550px) {
+  .bar { padding-left: max(24px, calc((100vw - 680px) / 2)); }
+  .avatar { width: 34px; height: 34px; border-radius: 10px; }
+}

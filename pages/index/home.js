@@ -15,6 +15,7 @@ module.exports = function home(initial) {
       navTop: 0,
       landscape: false,
       phoneLandscape: false,
+      tabletPortrait: false,
       ...practice.data,
       ...exam.data,
       ...wrong.data
@@ -26,11 +27,13 @@ module.exports = function home(initial) {
       const nav = navbar.metrics(size)
       const navTop = Math.round(nav.statusBarHeight + nav.navHeight) + (nav.landscape ? 2 : 8)
       const phoneLandscape = nav.landscape && !nav.tablet
+      const { landscape, tabletPortrait } = nav
       if (navTop !== this.data.navTop || nav.landscape !== this.data.landscape ||
-          phoneLandscape !== this.data.phoneLandscape) {
+          phoneLandscape !== this.data.phoneLandscape || tabletPortrait !== this.data.tabletPortrait) {
         // 切换方向时用当前页作为新布局的起点，平时由 WXS 独立驱动动画。
         const initial = phoneLandscape !== this.data.phoneLandscape ? this.data.active : this.data.initial
-        this.setData({ navTop, landscape: nav.landscape, phoneLandscape, initial })
+        const calendarAxis = practice.calendarAxis(this.data.hm, landscape, tabletPortrait)
+        this.setData({ navTop, landscape, phoneLandscape, tabletPortrait, calendarAxis, initial })
       }
     },
 

@@ -6,7 +6,15 @@ assert.equal(config.window.pageOrientation, 'auto')
 // 刷题页使用内部 scroll-view，外层滚动会带动自定义导航和日夜开关。
 assert.equal(require('../pkg/pages/quiz/quiz.json').disableScroll, true)
 
-const memory = { qz_examDate: '2030-01-01' }
+const store = require('../utils/store')
+const monday = new Date()
+monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7)
+function dateFromMonday(offset) {
+  const day = new Date(monday)
+  day.setDate(day.getDate() + offset)
+  return store.dayKey(day)
+}
+const memory = { qz_examDate: dateFromMonday(98) }
 let win = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }
 let pending
 global.wx = {
@@ -39,6 +47,19 @@ function load(path) {
   return current
 }
 const home = load('pages/index/index')
+// 平板竖屏从设置页返回时，不依赖旋转事件就能在第四周和第五周之间切换。
+home.onResize({ size: { windowWidth: 820, windowHeight: 1180 } })
+assert.equal(home.data.calendarAxis, 'x')
+win = { windowWidth: 820, windowHeight: 1180, statusBarHeight: 24 }
+for (const [offset, axis] of [[27, 'y'], [28, 'x'], [27, 'y'], [98, 'x']]) {
+  store.setExamDate(dateFromMonday(offset))
+  home.onShow()
+  assert.equal(home.data.calendarAxis, axis)
+  assert.equal(home.data.hm.cells.at(-1).exam, true)
+}
+win = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }
+home.onResize({ size: win })
+assert.equal(home.data.calendarAxis, 'y')
 const quiz = load('pkg/pages/quiz/quiz')
 const paper = load('pkg/pages/paper/paper')
 home.onSelect({ index: 2 })
@@ -56,6 +77,8 @@ function resize(width, height, status, wide) {
   assert.equal(home.data.active, 2)
   assert.equal(home.data.landscape, wide)
   assert.equal(home.data.phoneLandscape, wide && height < 550)
+  assert.equal(home.data.tabletPortrait, !wide && width >= 550)
+  assert.equal(home.data.calendarAxis, wide || width >= 550 ? 'x' : 'y')
   for (const page of [quiz, paper]) {
     assert.equal(page.data.nav.landscape, wide)
     assert.equal(page.data.nav.tablet, wide && height >= 550)
@@ -86,6 +109,9 @@ resize(740, 670, 24, true)
 resize(670, 740, 24, false)
 resize(1180, 820, 24, true)
 resize(512, 820, 24, false)
+resize(550, 820, 24, false)
+resize(549, 820, 24, false)
+resize(768, 1024, 24, false)
 resize(600, 600, 24, false)
 resize(568, 320, 0, true)
 resize(390, 844, 47, false)
