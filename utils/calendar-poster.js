@@ -8,12 +8,14 @@ const ROW_GAP = 7
 
 function accuracy(cell, results) {
   const row = results[cell.key]
-  if (!cell.count || cell.future || !row || row.count !== cell.count) return '—'
+  if (!cell.count || cell.future || !row || row.count !== cell.count ||
+      !Number.isInteger(row.right) || row.right < 0 || row.right > cell.count) return ''
   return Math.round(row.right * 100 / cell.count) + '%'
 }
 
 function render(canvas, calendar, results, images) {
-  const bottom = GRID_TOP + CELL_HEIGHT * 2 + ROW_GAP
+  const rows = Math.ceil(calendar.cells.length / 7)
+  const bottom = GRID_TOP + CELL_HEIGHT * rows + ROW_GAP * (rows - 1)
   const ctx = poster.setup(canvas, WIDTH, bottom + poster.FOOTER_HEIGHT)
   function text(value, x, y, size, color, bold = false, align = 'left', maxWidth) {
     ctx.font = font(size, bold)
@@ -46,8 +48,11 @@ function render(canvas, calendar, results, images) {
     const center = x + 32
     const date = Number(cell.key.slice(5, 7)) + '/' + cell.day
     text(date, center, y + 16, 14, cell.isToday ? BLUE : muted, cell.isToday, 'center')
-    text(cell.count + ' 题', center, y + 39, 17, cell.count ? INK : muted, true, 'center', 56)
-    text(accuracy(cell, results), center, y + 61, 14, cell.count ? INK : muted, false, 'center')
+    if (cell.count > 0) {
+      text(cell.count + ' 题', center, y + 39, 17, INK, true, 'center', 56)
+      const rate = accuracy(cell, results)
+      if (rate) text(rate, center, y + 61, 14, INK, false, 'center')
+    }
     if (cell.exam) text('★', x + 55, y + 9, 10, '#925800', false, 'center')
   })
   ctx.textAlign = 'left'

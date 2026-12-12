@@ -65,19 +65,26 @@ async function test() {
   store.markAnswer('b', true)
   const results = store.getDailyResults()
   assert.deepEqual(results[key(0)], { count: 3, right: 2 })
-  assert.equal(accuracy({ key: key(-2), count: 2 }, results), '—')
+  assert.equal(accuracy({ key: key(-2), count: 2 }, results), '')
   assert.equal(accuracy({ key: key(-1), count: 2 }, results), '50%')
   assert.equal(accuracy({ key: key(0), count: 3 }, results), '67%')
-  assert.equal(accuracy({ key: key(0), count: 0 }, results), '—')
-  assert.equal(accuracy({ key: key(1), count: 0, future: true }, results), '—')
+  assert.equal(accuracy({ key: key(0), count: 0 }, results), '')
+  assert.equal(accuracy({ key: key(1), count: 0, future: true }, results), '')
+  assert.equal(accuracy(todayCell, { [key(0)]: { count: 1 } }), '')
+
+  // 跨年场景只有上周一刷过一道题，真实的 0% 仍要显示。
+  memory.qz_daily['2026-12-21'] = 1
+  memory.qz_daily_results['2026-12-21'] = { count: 1, right: 0 }
+  memory.qz_daily['2026-12-05'] = 0
 
   const page = home(0)
   page.setData = (patch, cb) => { Object.assign(page.data, patch); if (cb) cb() }
   for (const [dateKey, days, title, firstDay, lastDay] of [
-    ['2026-11-01', 0, '2026年11月', '10/19', '11/1'],
-    ['2026-11-01', 98, '2026年11月', '10/19', '11/1'],
+    ['2026-11-01', 0, '2026年11月', '10/26', '11/1'],
+    ['2026-11-01', 98, '2026年11月', '10/26', '11/1'],
     ['2026-11-02', 0, '2026年11月', '10/26', '11/2'],
-    ['2026-12-12', -7, '2026年12月', '11/30', '12/12'],
+    ['2026-11-09', 0, '2026年11月', '11/9', '11/9'],
+    ['2026-12-12', -7, '2026年12月', '12/7', '12/12'],
     ['2026-12-31', 365, '2026年12月', '12/21', '12/31'],
     ['2027-01-01', 1, '2027年1月', '12/21', '1/1']
   ]) {
@@ -91,32 +98,38 @@ async function test() {
     assert.equal(page.data.posterTitle, '刷题日历')
     assert.equal(page.data.posterPath, 'wxfile://calendar.png')
     const dates = commands.filter(c => /^\d+\/\d+$/.test(c.s))
-    const lastMonday = -7 - (today.getDay() + 6) % 7
-    assert.equal(dates.length, 1 - lastMonday)
+    const thisMonday = -(today.getDay() + 6) % 7
+    const first = dates.length > 7 ? thisMonday - 7 : thisMonday
+    assert.equal(dates.length, 1 - first)
     assert.equal(dates[0].s, firstDay)
     assert.equal(dates[dates.length - 1].s, lastDay)
-    assert(dates[7].y > dates[0].y)
+    if (dates.length > 7) assert(dates[7].y > dates[0].y)
+    assert.equal(canvas.height, dates.length > 7 ? 862 : 696)
+    assert(!commands.some(c => /^(0\s*题|[-—])$/.test(c.s)))
     assert.equal(commands[0].s, '刷题日历')
     assert.equal(commands[1].s, title)
     assert(commands[0].y < commands[1].y)
     assert.equal(commands.find(c => c.s === 'RT辐射防护刷题').align, 'left')
     assert(!commands.some(c => /蓝框|累计|刷题量|正确率/.test(c.s)))
     dates.forEach((date, i) => {
-      const j = commands.indexOf(date)
-      const day = key(lastMonday + i)
+      const day = key(first + i)
       assert.equal(date.s, Number(day.slice(5, 7)) + '/' + Number(day.slice(-2)))
       assert.equal(date.y, dates[i < 7 ? 0 : 7].y)
       assert.equal(date.x, dates[i % 7].x)
-      assert.equal(commands[j + 1].s, (memory.qz_daily[day] || 0) + ' 题')
-      assert.equal(commands[j + 2].s, ({ '2026-10-31': '50%', '2026-11-01': '67%' })[day] || '—')
+      const lines = commands.filter(c => c.x === date.x && c.y > date.y && c.y < date.y + 60)
+      const count = memory.qz_daily[day]
+      const rate = ({ '2026-10-31': '50%', '2026-11-01': '67%', '2026-12-21': '0%' })[day]
+      const expected = count ? [count + ' 题'] : []
+      if (rate) expected.push(rate)
+      assert.deepEqual(lines.map(c => c.s), expected, day)
     })
-    assert.equal(commands.filter(c => c.s === '★').length, days >= lastMonday && days <= 0 ? 1 : 0)
+    assert.equal(commands.filter(c => c.s === '★').length, days >= first && days <= 0 ? 1 : 0)
     for (const s of ['RT辐射防护刷题', '/assets/quiz-qr.jpg', '/assets/logo.png']) {
       assert.equal(commands.filter(c => c.s === s).length, 1)
     }
     assert(commands.every(c => c.x >= 0 && c.y >= 0 && c.x * ctx.factor < canvas.width && c.y * ctx.factor < canvas.height))
     page.closePoster()
   }
-  console.log('日历分享：重复刷题、历史迁移、缺失值、上周至今天双行、跨月跨年标题、每格题量和正确率通过')
+  console.log('日历分享：空上周收起、单行和双行高度、跨月跨年、空值隐藏、真实 0% 通过')
 }
 test().catch(err => { console.error(err); process.exitCode = 1 })

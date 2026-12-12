@@ -28,7 +28,7 @@ function heatFor(count) {
   return count ? +(0.14 + 0.85 * count / (count + 24)).toFixed(3) : 0
 }
 
-// 分享从上周一排到本地今天，不受首页日历的显示范围影响。
+// 分享截至本地今天。上个自然周有刷题记录时才保留第一行。
 function calendarShareData() {
   const todayKey = store.dayKey(new Date())
   const today = dayNumber(todayKey)
@@ -44,7 +44,8 @@ function calendarShareData() {
       isToday: day === today, exam: key === exam
     })
   }
-  return { todayKey, cells, weekLabel: WEEK_LABEL }
+  const showLastWeek = cells.slice(0, 7).some(cell => cell.count > 0)
+  return { todayKey, cells: showLastWeek ? cells : cells.slice(7), weekLabel: WEEK_LABEL }
 }
 
 function buildHeatmap(examDate) {
