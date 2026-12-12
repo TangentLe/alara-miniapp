@@ -188,7 +188,7 @@
   position: absolute;
   inset: calc(0px - var(--option-border, 0px));
   border-radius: inherit;
-  border-left: clamp(2px, 5rpx, 3px) solid var(--answer-accent);
+  border-left: 2.5px solid var(--answer-accent);
   pointer-events: none;
 }
 .opt-right, .qbanner-ok {
