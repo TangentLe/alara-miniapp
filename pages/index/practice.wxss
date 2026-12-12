@@ -82,29 +82,20 @@
   margin-top: 24rpx;
   padding: 18rpx 24rpx 14rpx;
   flex: 0 0 auto;
-  --columns: 7;
-  --pitch: min(74rpx, 4.8vh);
-  --column-gap: 12rpx;
 }
 .practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
 .hm-week, .hm-grid {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-  column-gap: var(--column-gap);
 }
 .hm-week { margin: 10rpx 0 2rpx; }
 .hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
-/* 竖屏最多显示四周，保持日历卡片紧凑，星期行固定在滚动区外。 */
-.hm-body { height: calc(var(--pitch) * min(var(--rows), 4)); }
 .hm-grid {
-  grid-auto-rows: var(--pitch);
   align-items: center;
   justify-items: center;
 }
 .hm-cell {
   position: relative;
   width: 100%;
-  max-width: var(--pitch);
   aspect-ratio: 1 / 1;
   min-height: 0;
   border-radius: 8rpx;
@@ -147,17 +138,29 @@
   min-height: 0;
   flex-shrink: 1;
   --scroll-gutter: min(18rpx, 10px);
+  --day-size: calc(min(74rpx, 4.8vh) - 6rpx);
+  --day-gap: min(24rpx, 1.65vh);
 }
 .portrait-practice .hm-title, .portrait-practice .hm-week { flex: none; }
+.portrait-practice .hm-week, .portrait-practice .hm-grid {
+  grid-template-columns: repeat(7, var(--day-size));
+  justify-content: center;
+  gap: var(--day-gap);
+}
 .portrait-practice .hm-body {
+  /* 最多显示四周，底部留 1px 避免滚动取整裁掉末行边框。 */
+  height: calc((var(--day-size) + var(--day-gap)) * min(var(--rows), 4) - var(--day-gap) + 1px);
   min-height: 0;
   flex-shrink: 1;
   width: calc(100% + var(--scroll-gutter));
   overscroll-behavior-y: contain;
 }
-.portrait-practice .hm-grid { width: calc(100% - var(--scroll-gutter)); }
+.portrait-practice .hm-grid {
+  width: calc(100% - var(--scroll-gutter));
+  grid-auto-rows: var(--day-size);
+  padding-bottom: 1px;
+}
 .portrait-practice .hm-cell {
-  max-width: calc(var(--pitch) - 6rpx);
   font-size: min(22rpx, 1.8vh);
 }
 .portrait-practice .hm-month { font-size: min(16rpx, 1.25vh); }
@@ -215,7 +218,7 @@
   .portrait-practice .pcard .between, .portrait-practice .bar { grid-column: 1 / -1; }
   .portrait-practice .divider { display: none; }
   .portrait-practice .today, .portrait-practice .days { margin-top: 4px; }
-  .portrait-practice .hm { --pitch: 24px; }
+  .portrait-practice .practice-panel .hm { --day-size: calc(24px - 6rpx); }
   .portrait-practice .hm-cell { font-size: 10px; }
   .portrait-practice .hm-month { font-size: 7px; }
 }
