@@ -56,6 +56,7 @@ for (const [offset, axis] of [[27, 'y'], [28, 'x'], [27, 'y'], [98, 'x']]) {
   home.onShow()
   assert.equal(home.data.calendarAxis, axis)
   assert.equal(home.data.hm.cells.at(-1).exam, true)
+  assert.equal(home.data.hm.cells.at(-1).label, home.data.hm.cells.at(-1).day)
 }
 win = { windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }
 home.onResize({ size: win })
@@ -77,6 +78,8 @@ function resize(width, height, status, wide) {
   assert.equal(home.data.active, 2)
   assert.equal(home.data.landscape, wide)
   assert.equal(home.data.phoneLandscape, wide && height < 550)
+  assert.equal(quiz.data.nav.phoneLandscape, wide && height < 550)
+  if (wide && height < 550) assert.equal(quiz.data.nav.compactTop + 20, status + 22)
   assert.equal(home.data.tabletPortrait, !wide && width >= 550)
   assert.equal(home.data.calendarAxis, wide || width >= 550 ? 'x' : 'y')
   for (const page of [quiz, paper]) {
@@ -98,6 +101,15 @@ quiz.onTouchStart({ touches: [{ clientX: 20, clientY: 80 }] })
 quiz.onTouchMove({ touches: [{ clientX: 140, clientY: 80 }] })
 assert(quiz.data.dragging)
 resize(844, 390, 0, true)
+// 旋转过程中仍可能拿到竖屏的状态栏高度，紧凑顶栏要按实际胶囊定位。
+const menuRect = wx.getMenuButtonBoundingClientRect
+wx.getMenuButtonBoundingClientRect = () => ({ left: 700, top: 6, height: 32 })
+win.statusBarHeight = 47
+quiz.onResize({ size: win })
+assert.equal(quiz.data.nav.compactTop, 2)
+assert.equal(quiz.data.nav.buttonRight, 152)
+wx.getMenuButtonBoundingClientRect = menuRect
+win.statusBarHeight = 0
 assert.equal(quiz.data.dragX, 0)
 assert(!quiz.data.dragging)
 pending([{ height: 160 }, { height: 94 }])

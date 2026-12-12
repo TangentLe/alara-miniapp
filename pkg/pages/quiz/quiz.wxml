@@ -1,7 +1,7 @@
 <view class="{{darkMode ? 'theme-dark' : ''}} wrap {{nav.landscape ? 'landscape' : ''}}">
   <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
-  <view class="navbar" style="padding-top: {{nav.statusBarHeight}}px; --menu-space: {{nav.buttonRight + 54}}px; --bar-height: {{nav.navHeight}}px;">
-    <view class="navbar-inner" style="height: {{nav.navHeight}}px;">
+  <view class="navbar {{nav.phoneLandscape ? 'compact-nav' : ''}}" style="padding-top: {{nav.phoneLandscape ? nav.compactTop : nav.statusBarHeight}}px; --menu-space: {{nav.buttonRight + 54}}px;">
+    <view class="navbar-inner" style="height: {{nav.phoneLandscape ? 40 : nav.navHeight}}px;">
       <view class="nav-back touch-link" bindtap="back" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
       <view class="nav-mid" style="--title-center: {{nav.titleCenter}}px;">
         <text class="nav-title">{{modeName}}</text>
@@ -49,6 +49,7 @@
   <!-- 做题区：当前题 + 拖动时露出的相邻题 -->
   <view wx:if="{{!finished && q}}" class="stage"
     bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd"
+    bindtouchcancel="onTouchCancel"
     style="{{nav.landscape ? '' : 'height:' + bodyPx + 'px;'}}">
     <view wx:if="{{sidePane}}" class="side-pane {{sidePane.dir}} {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);">
       <view class="body-inner">
