@@ -15,7 +15,7 @@ module.exports = function home(initial) {
       active: initial,
       tabs: ['刷题', '模拟', '错题'],
       navTop: 0,
-      lightShift: 0,
+      navLight: navLight.rest,
       landscape: false,
       phoneLandscape: false,
       tabletPortrait: false,
@@ -44,7 +44,6 @@ module.exports = function home(initial) {
     onShow() {
       this.updateLayout()
       theme.sync(this)
-      if (this.data.lightShift) this.setData({ lightShift: 0 })
       navLight.start(this)
       practice.refresh.call(this)
       exam.refresh.call(this)

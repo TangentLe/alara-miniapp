@@ -149,14 +149,20 @@
 .glint-light {
   position: absolute;
   inset: 0;
-  transition: transform .12s ease-out;
+  transition: transform .12s ease-out, opacity .12s ease-out;
 }
-/* 两侧各留 50%，足以覆盖切页回弹 29.3% 和陀螺仪 18% 的叠加位移。 */
+/* 放大斜光带，转动时四角仍覆盖滑块。局部亮斑让上下倾斜也有可见的反光。 */
 .glint-light::before {
   content: '';
   position: absolute;
-  inset: -50%;
-  background: linear-gradient(118deg, transparent 38%, rgba(254, 254, 254, .68) 48%, transparent 58%);
+  inset: -120%;
+  background: linear-gradient(118deg, transparent 43%, rgba(254, 254, 254, .72) 49%, transparent 55%);
+}
+.glint-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 34% 40% at 50% 43%, rgba(254,254,254,.94), transparent);
 }
 /* 竖向轨道的边光固定在滑块两端，只移动斜光带。 */
 .side-nav .thumb::before {
@@ -165,10 +171,10 @@
 }
 .side-nav .glint { background: none; }
 .side-nav .glint-light::before {
-  background: linear-gradient(118deg, transparent 35%, rgba(254, 254, 254, .68) 47%, transparent 61%);
+  background: linear-gradient(118deg, transparent 41%, rgba(254, 254, 254, .72) 48%, transparent 57%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .glint-light { transform: none !important; transition: none; }
+  .glint-light { transform: none !important; opacity: .8 !important; transition: none; }
 }
 .ink { position: relative; }
 .ink .tab { width: 100%; }

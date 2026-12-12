@@ -14,7 +14,7 @@ home.setData = patch => {
   updates.push(patch)
 }
 home.onShow()
-assert.equal(home.data.lightShift, 0)
+assert.deepEqual(home.data.navLight, light.rest)
 home.onHide()
 let listener, starts = 0, stops = 0
 wx.startGyroscope = ({ interval, success }) => {
@@ -41,26 +41,48 @@ try {
   for (let i = 0; i < 30; i++) sample(.01, -.01)
   assert.equal(updates.length, before)
   sample(0, 1)
-  assert(home.data.lightShift > 0)
+  assert(home.data.navLight.x > 0)
+  assert.equal(home.data.navLight.y, 0)
+  assert(home.data.navLight.angle > 0)
+  assert(home.data.navLight.opacity > light.rest.opacity)
   sample(0, 20, 0, 5)
   assert.equal(updates.length, before + 1)
   sample(0, 20)
-  assert.equal(home.data.lightShift, 18)
+  assert.equal(home.data.navLight.x, 18)
   sample(0, -20)
-  assert.equal(home.data.lightShift, -18)
+  assert.equal(home.data.navLight.x, -18)
   for (let i = 0; i < 36; i++) sample(0, 0)
-  assert.equal(home.data.lightShift, 0)
-  assert(updates.slice(before).every(p => Object.keys(p).join() === 'lightShift'))
+  assert.deepEqual(home.data.navLight, light.rest)
+  sample(20, 0)
+  assert.equal(home.data.navLight.x, 0)
+  assert.equal(home.data.navLight.y, 32)
+  assert(home.data.navLight.opacity < light.rest.opacity)
+  sample(-20, 0)
+  assert.equal(home.data.navLight.y, -32)
+  assert(home.data.navLight.opacity > light.rest.opacity)
+  for (let i = 0; i < 36; i++) sample(0, 0)
+  sample(0, 0, 20)
+  assert.deepEqual(home.data.navLight, { ...light.rest, angle: 18 })
+  sample(0, 0, -20)
+  assert.deepEqual(home.data.navLight, { ...light.rest, angle: -18 })
+  sample(20, 20, 20)
+  assert.deepEqual(home.data.navLight, { x: 18, y: 32, angle: 24, opacity: .73 })
+  for (let i = 0; i < 36; i++) sample(0, 0)
+  assert.deepEqual(home.data.navLight, light.rest)
+  assert(updates.slice(before).every(p => Object.keys(p).join() === 'navLight'))
   assert.equal(home.data.active, 0)
   sample(0, 2)
   home.onResize({ size: { windowWidth: 844, windowHeight: 390 } })
   sample(0, 0)
-  assert.equal(home.data.lightShift, 0)
+  assert.deepEqual(home.data.navLight, light.rest)
   sample(1, 0)
-  assert(home.data.lightShift > 0)
+  assert(home.data.navLight.x > 0)
+  assert.equal(home.data.navLight.y, 0)
+  sample(0, 1)
+  assert(home.data.navLight.y < 0)
   home.data.posterPath = 'preview.png'
   sample(1, 0)
-  assert.equal(home.data.lightShift, 0)
+  assert.deepEqual(home.data.navLight, light.rest)
   home.data.posterPath = ''
   const old = listener
   home.onHide()
@@ -68,7 +90,7 @@ try {
   assert.equal(listener, null)
   assert.equal(stops, 1)
   old({ x: 2, y: 2, z: 2 })
-  assert.equal(home.data.lightShift, 0)
+  assert.deepEqual(home.data.navLight, light.rest)
 
   let late
   wx.startGyroscope = ({ success }) => { late = success }
@@ -85,4 +107,4 @@ try {
 } finally {
   Date.now = originalNow
 }
-console.log('导航光带：静止、限频、方向、限幅、回正、横屏、预览、显隐与启动失败通过')
+console.log('导航光带：静止、限频、三轴、明暗、限幅、回正、横屏、预览、显隐与启动失败通过')
