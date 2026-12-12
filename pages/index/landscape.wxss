@@ -119,11 +119,11 @@
 .wide-home .khead { margin-bottom: 3px; }
 .wide-home .pill {
   width: var(--tab-width); height: var(--dock); padding: 5px;
-  border-radius: calc(var(--dock) * .36);
+  border-radius: calc(var(--dock) * .41);
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
   font-size: var(--body-size);
 }
-.wide-home .thumb { border-radius: calc(var(--dock) * .36 - 4px); }
+.wide-home .thumb { border-radius: calc(var(--dock) * .41 - 4px); }
 .wide-home .home-theme {
   width: var(--dock); height: var(--dock);
   left: calc(50% + var(--tab-width) / 2 + 14px); right: auto;
