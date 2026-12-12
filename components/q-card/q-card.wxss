@@ -104,17 +104,21 @@
   gap: 16rpx;
 }
 
-.opt {
+.opt, .tile {
+  --option-border: 2rpx;
   position: relative;
+  border-radius: 16rpx;
+  border: var(--option-border) solid var(--line);
+  background: var(--card);
+  transition: var(--press-motion), background .15s, border-color .15s;
+}
+
+.opt {
   display: flex;
   align-items: center;
   gap: 12rpx;
   min-height: 104rpx;
   padding: 18rpx 26rpx 18rpx 14rpx;   /* 右侧留 26rpx 给标记，标记绝对定位不占文字宽度 */
-  border-radius: 16rpx;
-  border: 2rpx solid var(--line);
-  background: var(--card);
-  transition: var(--press-motion), background .15s, border-color .15s;
 }
 
 .optkey {
@@ -176,24 +180,32 @@
 }
 .opt-sel .optkey { background: var(--brand); color: var(--on-accent); }
 
-.opt-right {
-  border-color: var(--ok);
+/* 原边框透明占位，左侧色线沿外圆角绘制，判题时不挤动内容。 */
+.opt-right, .opt-wrong, .opt-missed { border-color: transparent; }
+.opt-right::before, .opt-wrong::before, .opt-missed::before,
+.qbanner-ok::before, .qbanner-bad::before {
+  content: '';
+  position: absolute;
+  inset: calc(0px - var(--option-border, 0px));
+  border-radius: inherit;
+  border-left: clamp(2px, 5rpx, 3px) solid var(--answer-accent);
+  pointer-events: none;
+}
+.opt-right, .qbanner-ok {
+  --answer-accent: var(--ok);
   background: var(--ok-weak);
 }
 .opt-right .optkey { background: var(--ok); color: var(--on-accent); }
 .opt-right .opttext { color: var(--ok-text); }
 
-.opt-wrong {
-  border-color: var(--bad);
+.opt-wrong, .qbanner-bad {
+  --answer-accent: var(--bad);
   background: var(--bad-weak);
 }
 .opt-wrong .optkey { background: var(--bad); color: var(--on-accent); }
 .opt-wrong .opttext { color: var(--bad-text); }
 
-.opt-missed {
-  border-color: var(--ok);
-  background: var(--card);
-}
+.opt-missed { --answer-accent: var(--ok); }
 .opt-missed .optkey { background: var(--ok-weak); color: var(--ok); }
 
 /* ── 选项全是图片时的 2×2 宫格 ───────────────────── */
@@ -205,14 +217,9 @@
 }
 
 .tile {
-  position: relative;
   width: calc((100% - 16rpx) / 2);
   box-sizing: border-box;
   padding: 12rpx;
-  border: 2rpx solid var(--line);
-  border-radius: 16rpx;
-  background: var(--card);
-  transition: var(--press-motion), border-color .15s, background .15s;
 }
 
 .tileimg {
@@ -249,31 +256,6 @@
   font-size: 30rpx;
 }
 
-.tile.opt-sel {
-  border-color: var(--brand);
-  background: var(--brand-weak);
-}
-
-.tile.opt-sel .optkey { background: var(--brand); color: var(--on-accent); }
-
-.tile.opt-right {
-  border-color: var(--ok);
-  background: var(--ok-weak);
-}
-
-.tile.opt-right .optkey { background: var(--ok); color: var(--on-accent); }
-
-.tile.opt-wrong {
-  border-color: var(--bad);
-  background: var(--bad-weak);
-}
-
-.tile.opt-wrong .optkey { background: var(--bad); color: var(--on-accent); }
-
-.tile.opt-missed {
-  border-color: var(--ok);
-}
-
 /* 竖屏单选判错后，题卡下缘就是最后一项的下缘，测量不含底部留白。 */
 .qcard.graded { box-sizing: border-box; padding-bottom: 0; }
 .qcard.pair .tile {
@@ -295,11 +277,10 @@
   .qcard.pair .qbanner-exp-text { line-height: 1.3; }
   .qcard.pair .opt { min-height: 84rpx; padding-block: 10rpx; }
 }
-.tile.opt-missed .optkey { background: var(--ok-weak); color: var(--ok); }
-
 
 /* 答题结果提示条（选项上方） */
 .qbanner {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10rpx;
@@ -317,10 +298,7 @@
 .qbanner-title { font-size: 28rpx; font-weight: 500; line-height: 1.4; }
 .qbanner-sub { font-size: 26rpx; color: var(--text-2); line-height: 1.4; }
 
-.qbanner-ok { background: var(--ok-weak); }
 .qbanner-ok .qbanner-title { color: var(--ok); }
-
-.qbanner-bad { background: var(--bad-weak); }
 
 .qbanner-bad .qbanner-row {
   flex-direction: row;
@@ -442,7 +420,7 @@
   min-height: var(--choice-height);
   gap: 9px;
   padding: 7px 21px 7px 10px;
-  border-width: 1px;
+  --option-border: 1px;
   border-radius: 11px;
 }
 .split .optkey { width: 23px; height: 23px; font-size: 12px; }
