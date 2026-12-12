@@ -1,5 +1,6 @@
 const theme = require('../../utils/theme')
 const navbar = require('../../utils/navbar')
+const navLight = require('../../utils/nav-light')
 const practice = require('./practice')
 const exam = require('./exam')
 const wrong = require('./wrong')
@@ -14,6 +15,7 @@ module.exports = function home(initial) {
       active: initial,
       tabs: ['刷题', '模拟', '错题'],
       navTop: 0,
+      lightShift: 0,
       landscape: false,
       phoneLandscape: false,
       tabletPortrait: false,
@@ -42,6 +44,8 @@ module.exports = function home(initial) {
     onShow() {
       this.updateLayout()
       theme.sync(this)
+      if (this.data.lightShift) this.setData({ lightShift: 0 })
+      navLight.start(this)
       practice.refresh.call(this)
       exam.refresh.call(this)
       wrong.refresh.call(this)
@@ -57,11 +61,13 @@ module.exports = function home(initial) {
     },
 
     onHide() {
+      navLight.stop(this)
       clearTimeout(this.setupTimer)
       practice.clearFlips.call(this)
     },
 
     onUnload() {
+      navLight.stop(this)
       this._posterTask = null
       clearTimeout(this.setupTimer)
       practice.clearFlips.call(this)

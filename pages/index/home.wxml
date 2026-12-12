@@ -35,7 +35,9 @@
       hover-class="tab-down" hover-start-time="0" hover-stay-time="55"
       bindtap="{{motion.tap}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
     <view class="thumb" aria-hidden="true" style="transform: {{motion.shift(initial, phoneLandscape)}};">
-      <view class="glint" style="transform: {{motion.shift((initial - 1) * 0.28, phoneLandscape)}};"></view>
+      <view class="glint" style="transform: {{motion.shift((initial - 1) * 0.28, phoneLandscape)}};">
+        <view class="glint-light" style="transform: translate3d({{lightShift}}%, 0, 0);"></view>
+      </view>
       <view class="ink" style="transform: {{motion.shift(-initial, phoneLandscape)}};">
         <view wx:for="{{tabs}}" wx:key="*this" class="tab ink-{{index}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
       </view>

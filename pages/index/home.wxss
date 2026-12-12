@@ -117,7 +117,6 @@
 .thumb {
   --shine-top: radial-gradient(ellipse 50% 42% at 50% 0%, var(--paper) 10%, rgba(254, 254, 254, 0) 100%);
   --shine-bottom: radial-gradient(ellipse 42% 20% at 50% 101%, rgba(106, 179, 155, .52), transparent);
-  --shine-band: linear-gradient(118deg, transparent 26%, rgba(254, 254, 254, .68) 46%, transparent 66%);
   position: absolute;
   top: 0;
   left: 0;
@@ -145,18 +144,31 @@
   height: 100%;
   opacity: .48;
 }
-.glint { background: var(--shine-top), var(--shine-band), var(--shine-bottom); }
-/* 竖向轨道的边光固定在滑块两端，只移动斜光带。上下各延伸 35%，覆盖含回弹在内约 29.3% 的位移。 */
+/* 外层跟随切页，内层单独响应陀螺仪，不覆盖 WXS 的弹簧位移。 */
+.glint { background: var(--shine-top), var(--shine-bottom); }
+.glint-light {
+  position: absolute;
+  inset: 0;
+  transition: transform .12s ease-out;
+}
+/* 两侧各留 50%，足以覆盖切页回弹 29.3% 和陀螺仪 18% 的叠加位移。 */
+.glint-light::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(118deg, transparent 38%, rgba(254, 254, 254, .68) 48%, transparent 58%);
+}
+/* 竖向轨道的边光固定在滑块两端，只移动斜光带。 */
 .side-nav .thumb::before {
   content: '';
   background: var(--shine-top), var(--shine-bottom);
 }
 .side-nav .glint { background: none; }
-.side-nav .glint::before {
-  content: '';
-  position: absolute;
-  inset: -35% 0;
-  background: var(--shine-band);
+.side-nav .glint-light::before {
+  background: linear-gradient(118deg, transparent 35%, rgba(254, 254, 254, .68) 47%, transparent 61%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .glint-light { transform: none !important; transition: none; }
 }
 .ink { position: relative; }
 .ink .tab { width: 100%; }
