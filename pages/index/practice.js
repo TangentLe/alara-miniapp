@@ -28,22 +28,22 @@ function heatFor(count) {
   return count ? +(0.14 + 0.85 * count / (count + 24)).toFixed(3) : 0
 }
 
-// 分享固定取本地今天所在的周一至周日，首刷日和考试日都不截断这一周。
-function currentWeek() {
+// 分享从上周一排到本地今天，不受首页日历的显示范围影响。
+function calendarShareData() {
   const todayKey = store.dayKey(new Date())
   const today = dayNumber(todayKey)
   const monday = today - (new Date(today * DAY).getUTCDay() + 6) % 7
   const daily = store.getDaily()
   const exam = store.getExamDate()
-  const cells = WEEK_LABEL.map((_, i) => {
-    const day = monday + i
+  const cells = []
+  for (let day = monday - 7; day <= today; day++) {
     const key = new Date(day * DAY).toISOString().slice(0, 10)
     const count = daily[key] || 0
-    return {
+    cells.push({
       key, count, heat: heatFor(count), day: Number(key.slice(-2)),
-      isToday: day === today, future: day > today, exam: key === exam
-    }
-  })
+      isToday: day === today, exam: key === exam
+    })
+  }
   return { todayKey, cells, weekLabel: WEEK_LABEL }
 }
 
@@ -137,9 +137,9 @@ module.exports = {
 
   actions: {
     shareCalendar() {
-      const week = currentWeek()
+      const calendar = calendarShareData()
       const results = store.getDailyResults()
-      preview.open.call(this, '刷题日历', canvas => calendarPoster.generate(canvas, week, results))
+      preview.open.call(this, '刷题日历', canvas => calendarPoster.generate(canvas, calendar, results))
     },
 
     onCalendarTap(event) {
