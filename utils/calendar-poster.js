@@ -53,7 +53,10 @@ function render(canvas, calendar, results, images) {
     if (hasPractice) {
       text(cell.count + ' 题', center, y + 39, 17, INK, true, 'center', 56)
       const rate = accuracy(cell, results)
-      if (rate) text(rate, center, y + 61, 14, INK, false, 'center')
+      if (rate) {
+        const color = parseInt(rate, 10) > 75 ? '#245D54' : INK
+        text(rate, center, y + 61, 14, color, false, 'center')
+      }
     }
     if (cell.exam) text('★', x + 55, y + 9, 10, '#925800', false, 'center')
   })

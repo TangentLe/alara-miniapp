@@ -22,7 +22,7 @@ const ctx = {
   translate() {},
   save() { this.saved = this.factor },
   restore() { this.factor = this.saved },
-  fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign, font: this.font }) },
+  fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign, font: this.font, color: this.fillStyle }) },
   drawImage(img, x, y) { commands.push({ s: img.src, x, y }) },
   fillRect() {}, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {},
   stroke() {}, fill() {}, clip() {}
@@ -76,6 +76,10 @@ async function test() {
   memory.qz_daily['2026-12-21'] = 1
   memory.qz_daily_results['2026-12-21'] = { count: 1, right: 0 }
   memory.qz_daily['2026-12-05'] = 0
+  memory.qz_daily['2026-12-08'] = 4
+  memory.qz_daily_results['2026-12-08'] = { count: 4, right: 3 }
+  memory.qz_daily['2026-12-09'] = 25
+  memory.qz_daily_results['2026-12-09'] = { count: 25, right: 19 }
 
   const page = home(0)
   page.setData = (patch, cb) => { Object.assign(page.data, patch); if (cb) cb() }
@@ -121,10 +125,15 @@ async function test() {
       assert.equal(date.align, 'center')
       assert.equal(date.x, dates[i % 7].x)
       const lines = commands.filter(c => c.x === date.x && c.y > date.y && c.y < top + 76)
-      const rate = ({ '2026-10-31': '50%', '2026-11-01': '67%', '2026-12-21': '0%' })[day]
+      const rate = ({
+        '2026-10-31': '50%', '2026-11-01': '67%', '2026-12-21': '0%',
+        '2026-12-08': '75%', '2026-12-09': '76%'
+      })[day]
       const expected = count ? [count + ' 题'] : []
       if (rate) expected.push(rate)
       assert.deepEqual(lines.map(c => c.s), expected, day)
+      if (count) assert.equal(lines[0].color, '#162F42')
+      if (rate) assert.equal(lines[1].color, rate === '76%' ? '#245D54' : '#162F42')
     })
     assert.equal(commands.filter(c => c.s === '★').length, days >= first && days <= 0 ? 1 : 0)
     for (const s of ['RT辐射防护刷题', '/assets/quiz-qr.jpg', '/assets/logo.png']) {
