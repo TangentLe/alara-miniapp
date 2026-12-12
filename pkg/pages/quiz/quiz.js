@@ -64,6 +64,7 @@ Page({
     total: 0,
     q: null,
     opts: [],
+    comparison: null,
     states: {},
     selected: [],
     submitted: false,
@@ -153,17 +154,23 @@ Page({
 
   onResize(event) {
     this._winW = null
+    if (this._live) this._live.comparison = null
     this._sx = this._side = null
     this._dragging = false
     clearTimeout(this._turnTimer)
     this._settling = false
     this.setData({
       nav: navbar.metrics(event && event.size),
+      comparison: null,
       dragging: false, dragX: 0, sidePane: null
     }, () => this.measure())
   },
 
-  onUnload() { clearTimeout(this._turnTimer); clearTimeout(this._nextTimer) },
+  onUnload() {
+    this._measurement = (this._measurement || 0) + 1
+    clearTimeout(this._turnTimer)
+    clearTimeout(this._nextTimer)
+  },
 
   onReady() {
     this.measure()
@@ -188,7 +195,32 @@ Page({
         footerH: fh,
         bodyPx: bodyPx,
         bodyH: Math.max(0, bodyPx - 48)
-      })
+      }, () => this.fitWrongAnswer())
+    })
+  },
+
+  // 解析和“下一题”渲染后再量。用内容自身的高度，避免已有滚动量影响判断。
+  fitWrongAnswer() {
+    const { q, banner, nav, bodyPx, opts, states, comparison } = this.data
+    if (!bodyPx || nav.landscape || comparison || !q || q.type !== 'single' ||
+        !banner || banner.type !== 'bad') return
+    const version = this._measurement
+    const query = wx.createSelectorQuery().in(this)
+    query.select('.stage').boundingClientRect()
+    query.select('.footer').boundingClientRect()
+    query.select('#answer-content').boundingClientRect()
+    query.select('#answer-end').boundingClientRect()
+    query.exec(([stage, footer, content, end]) => {
+      if (version !== this._measurement || nav !== this.data.nav || banner !== this.data.banner ||
+          this.data.finished || !stage || !footer || !content || !end) return
+      const room = Math.min(stage.height, footer.top - stage.top)
+      if (room <= 0 || end.top - content.top <= room + 1) return
+      const wrong = opts.find(o => states[o.k] === 'wrong')
+      const right = opts.find(o => states[o.k] === 'right')
+      // 保留洗牌后的字母和整份 opts，仅改变当前竖屏题卡的显示。
+      if (wrong && right) {
+        this.setData({ comparison: { opts: [wrong, right], room, avail: Math.max(0, room - 48) } })
+      }
     })
   },
 
@@ -249,6 +281,7 @@ Page({
       correct: false,
       answerText: '',
       banner: null,
+      comparison: null,
       multi: q.type === 'multi',
       dragX: 0,
       sidePane: null
@@ -341,7 +374,7 @@ Page({
         ? { type: 'ok', title: '回答正确' }
         : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '', highlight },
       history: history, viewPos: history.length, reviewing: false
-    })
+    }, () => this.fitWrongAnswer())
     this.refreshToday()
 
     if (ok) {
@@ -506,7 +539,7 @@ Page({
     if (!this.data.reviewing) {
       const d = this.data
       this._live = {
-        idx: d.idx, q: d.q, opts: d.opts, states: d.states,
+        idx: d.idx, q: d.q, opts: d.opts, states: d.states, comparison: d.comparison,
         selected: d.selected, submitted: d.submitted, correct: d.correct,
         answerText: d.answerText, banner: d.banner, multi: d.multi
       }
@@ -523,6 +556,7 @@ Page({
       answerText: h.answerText,
       submitted: true,
       banner: null,
+      comparison: null,
       multi: h.q.type === 'multi',
       dragX: 0, sidePane: null,
       scrollTop: this.nextScrollTop(),
@@ -541,7 +575,7 @@ Page({
       dragX: 0,
       sidePane: null,
       scrollTop: this.nextScrollTop()
-    }, extra || {}))
+    }, extra || {}), () => this.fitWrongAnswer())
   },
 
   next() {
