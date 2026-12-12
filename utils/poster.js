@@ -60,7 +60,7 @@ function footer(ctx, images, y) {
   ctx.fillStyle = '#D9E4EB'
   ctx.fillRect(LEFT, y + 18, INNER, 1)
   const wordmark = images[WORDMARK]
-  const width = 234
+  const width = 117
   const height = width * wordmark.height / wordmark.width
   const top = y + 36
   ctx.drawImage(wordmark, LEFT, top + (size - height) / 2, width, height)
