@@ -34,6 +34,14 @@ Component({
   },
 
   data: {
+    // 基础知识单选 2：按原图路径匹配朝向，洗牌和试卷回看都不依赖显示字母。
+    symbolAngles: {
+      '/pkg/assets/images/3612e7db5886.jpg': '0deg',
+      '/pkg/assets/images/70997f3c5c0e.jpg': '180deg',
+      '/pkg/assets/images/4bec42daf2b8.jpg': '90deg',
+      '/pkg/assets/images/adc10f8ba050.jpg': '270deg'
+    },
+    symbolPreview: -1,
     resetTop: 0,
     longStem: false,
     figs: [],
@@ -53,6 +61,7 @@ Component({
       // 试卷点选时也会更新 q，只有真正换题才复位左右两栏。
       if (q && q.id !== this._questionId) {
         this._questionId = q.id
+        if (this.data.symbolPreview >= 0) this.setData({ symbolPreview: -1 })
         if (this.data.split) this.setData({ resetTop: this.data.resetTop ? 0 : 1 })
       }
       this.setData({ longStem: isLongQuestion(q), fav: !!(q && q.id && store.isFav(q.id)) })
@@ -90,6 +99,17 @@ Component({
       const k = e.currentTarget.dataset.k
       this.triggerEvent('choose', { k })
     },
+
+    // 原生图片预览不保留选项的旋转角度，放大时复用同一张透明图和当前选项顺序。
+    previewSymbol(e) {
+      this.setData({ symbolPreview: Number(e.currentTarget.dataset.index) })
+    },
+
+    closeSymbolPreview() {
+      this.setData({ symbolPreview: -1 })
+    },
+
+    stopPreviewTouch() {},
 
     preview(e) {
       const src = e.currentTarget.dataset.src

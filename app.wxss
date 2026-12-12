@@ -42,6 +42,7 @@ page {
 
 /* 夜间用较亮的同色系前景，保留图片的白色衬底。 */
 .theme-dark {
+  --symbol-filter: invert(.86);
   --bg: #0E1A24;
   --card: #182936;
   --text: #D4E2EC;

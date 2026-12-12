@@ -229,6 +229,35 @@
   background: var(--paper);
 }
 
+.tileimg.symbol-box {
+  background: transparent;
+  overflow: hidden;
+}
+.symbol-zoom,
+.symbol {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.symbol {
+  filter: var(--symbol-filter, none);
+  pointer-events: none;
+}
+.symbol-preview {
+  --symbol-filter: invert(.86);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 26, 36, .97);
+}
+.symbol-swiper {
+  width: 90vmin;
+  height: 90vmin;
+}
+
 .tilefoot {
   display: flex;
   align-items: center;

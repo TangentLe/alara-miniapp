@@ -6,7 +6,12 @@
       class="tile opt-{{states[item.k] || 'normal'}} {{q.type === 'single' && states[item.k] === 'wrong' ? 'shake' : ''}}"
       data-k="{{item.k}}"
       bindtap="onTapOption" hover-class="{{disabled ? 'none' : 'answer-down'}}" hover-start-time="0" hover-stay-time="55">
-      <image
+      <view wx:if="{{symbolAngles[item.i]}}" class="tileimg symbol-box"
+        data-index="{{index}}" catchlongpress="previewSymbol">
+        <image class="symbol" src="/assets/radiation-symbol.png" mode="aspectFit"
+          style="transform: rotate({{symbolAngles[item.i]}});" />
+      </view>
+      <image wx:else
         class="tileimg"
         src="{{item.i}}"
         mode="aspectFit"
@@ -20,6 +25,21 @@
       <text wx:if="{{states[item.k] === 'right'}}" class="mark ok tilemark">✓</text>
       <text wx:if="{{states[item.k] === 'wrong'}}" class="mark bad tilemark">✗</text>
     </view>
+    <root-portal wx:if="{{symbolPreview >= 0}}">
+      <view class="symbol-preview" catchtap="closeSymbolPreview" aria-label="轻点关闭预览"
+        catchtouchstart="stopPreviewTouch" catchtouchmove="stopPreviewTouch" catchtouchend="stopPreviewTouch">
+        <swiper class="symbol-swiper" current="{{symbolPreview}}" indicator-dots>
+          <swiper-item wx:for="{{opts}}" wx:key="k">
+            <movable-area class="symbol-zoom" scale-area>
+              <movable-view class="symbol-zoom" direction="all" scale scale-min="1" scale-max="4">
+                <image class="symbol" src="/assets/radiation-symbol.png" mode="aspectFit"
+                  style="transform: rotate({{symbolAngles[item.i]}});" />
+              </movable-view>
+            </movable-area>
+          </swiper-item>
+        </swiper>
+      </view>
+    </root-portal>
   </view>
 
   <!-- 普通选项 -->
