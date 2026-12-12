@@ -46,7 +46,7 @@ function render(canvas, calendar, results, images) {
       ctx.stroke()
     }
     const center = x + 32
-    const date = i === 0 ? Number(cell.key.slice(5, 7)) + '/' + cell.day : String(cell.day)
+    const date = i === 0 ? Number(cell.key.slice(5, 7)) + ' / ' + cell.day : String(cell.day)
     const hasPractice = cell.count > 0
     const dateY = y + (hasPractice ? 16 : CELL_HEIGHT / 2)
     text(date, center, dateY, hasPractice ? 14 : 17, cell.isToday ? BLUE : muted, cell.isToday, 'center')

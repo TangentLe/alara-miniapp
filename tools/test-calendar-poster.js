@@ -80,13 +80,13 @@ async function test() {
   const page = home(0)
   page.setData = (patch, cb) => { Object.assign(page.data, patch); if (cb) cb() }
   for (const [dateKey, days, title, firstDay, lastDay] of [
-    ['2026-11-01', 0, '2026年11月', '10/26', '1'],
-    ['2026-11-01', 98, '2026年11月', '10/26', '1'],
-    ['2026-11-02', 0, '2026年11月', '10/26', '2'],
-    ['2026-11-09', 0, '2026年11月', '11/9', '11/9'],
-    ['2026-12-12', -7, '2026年12月', '12/7', '12'],
-    ['2026-12-31', 365, '2026年12月', '12/21', '31'],
-    ['2027-01-01', 1, '2027年1月', '12/21', '1']
+    ['2026-11-01', 0, '2026年11月', '10 / 26', '1'],
+    ['2026-11-01', 98, '2026年11月', '10 / 26', '1'],
+    ['2026-11-02', 0, '2026年11月', '10 / 26', '2'],
+    ['2026-11-09', 0, '2026年11月', '11 / 9', '11 / 9'],
+    ['2026-12-12', -7, '2026年12月', '12 / 7', '12'],
+    ['2026-12-31', 365, '2026年12月', '12 / 21', '31'],
+    ['2027-01-01', 1, '2027年1月', '12 / 21', '1']
   ]) {
     today = new RealDate(dateKey + 'T12:00:00')
     store.setExamDate(key(days))
@@ -97,7 +97,7 @@ async function test() {
     await task
     assert.equal(page.data.posterTitle, '刷题日历')
     assert.equal(page.data.posterPath, 'wxfile://calendar.png')
-    const dates = commands.filter(c => /^(?:\d+\/)?\d+$/.test(c.s))
+    const dates = commands.filter(c => /^(?:\d+ \/ )?\d+$/.test(c.s))
     const thisMonday = -(today.getDay() + 6) % 7
     const first = dates.length > 7 ? thisMonday - 7 : thisMonday
     assert.equal(dates.length, 1 - first)
