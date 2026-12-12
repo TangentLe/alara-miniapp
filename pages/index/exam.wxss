@@ -41,20 +41,16 @@
   margin: 6rpx 0 20rpx;
 }
 
-.exam-panel .seg { height: 100%; }
-
-.exam-panel .seg + .seg { border-left: 2rpx solid var(--card); }
-
-.exam-panel .seglegend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12rpx 32rpx;
-}
+/* 图例与色条使用相同比例，分隔线放在前一段末尾，色段起点与圆点对齐。 */
+.exam-panel .seg { height: 100%; flex: none; }
+.exam-panel .seg:not(:last-child) { border-right: 2rpx solid var(--card); }
+.exam-panel .seglegend { display: flex; white-space: nowrap; }
 
 .exam-panel .sl {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 10rpx;
+  gap: 4rpx;
 }
 
 .exam-panel .sl-dot {
@@ -64,8 +60,8 @@
   flex: none;
 }
 
-.exam-panel .sl-name { font-size: 26rpx; color: var(--text-2); }
-.exam-panel .sl-pct { font-size: 26rpx; color: var(--text-3); }
+.exam-panel .sl-name { font-size: 24rpx; color: var(--text-2); }
+.exam-panel .sl-pct { font-size: 24rpx; color: var(--text-3); }
 
 .exam-panel .hcard { margin-top: 24rpx; }
 

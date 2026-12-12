@@ -43,7 +43,7 @@
     </view>
 
     <view class="seglegend">
-      <view class="sl" wx:for="{{cats}}" wx:key="name">
+      <view class="sl" wx:for="{{cats}}" wx:key="name" style="width: {{item.pct}}%;">
         <view class="sl-dot" style="background: {{item.color}};"></view>
         <text class="sl-name">{{item.name}}</text>
         <text class="sl-pct">{{item.pct}}%</text>

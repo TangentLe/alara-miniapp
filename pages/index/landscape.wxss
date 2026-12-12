@@ -11,6 +11,11 @@
   --tab-width: 240px;
   --dock-gap: 12px;
   --dock-space: calc(var(--dock) + var(--dock-gap) + 6px + env(safe-area-inset-bottom));
+  /* 两栏等宽，扣除页面左右留白、栏间距、卡片内边距和边框。 */
+  --page-width: min(1180px, 100vw);
+  --right-pad: calc(20px + env(safe-area-inset-right));
+  --left-pad: calc(20px + env(safe-area-inset-left));
+  --card-inner: calc((var(--page-width) - var(--left-pad) - var(--right-pad)) / 2 - var(--space) - 2 * var(--pad) - 2px);
   font-size: var(--body-size);
 }
 .wide-home .panel .page {
@@ -24,7 +29,7 @@
   max-width: 1180px;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 5px calc(20px + env(safe-area-inset-right)) 8px calc(20px + env(safe-area-inset-left));
+  padding: 5px var(--right-pad) 8px var(--left-pad);
 }
 .wide-home .panel .card {
   min-width: 0;
@@ -49,7 +54,7 @@
 .wide-home .entry-arrow, .wide-home .kname { font-size: var(--body-size); }
 .wide-home .card-title { margin-bottom: 8px; }
 .wide-home .t3, .wide-home .link, .wide-home .tip-go, .wide-home .kval,
-.wide-home .stat-unit, .wide-home .sl-name, .wide-home .sl-pct { font-size: var(--note-size); }
+.wide-home .stat-unit { font-size: var(--note-size); }
 .wide-home .big, .wide-home .today-num, .wide-home .stat-num { font-size: var(--figure); }
 .wide-home .today-done, .wide-home .row-score, .wide-home .his-score { font-size: calc(var(--body-size) + 2px); }
 
@@ -151,9 +156,17 @@
 .wide-home .exam-panel .hcard { grid-column: 2; grid-row: 1 / 3; align-self: stretch; }
 .wide-home .exam-panel .exam-start { grid-column: 2; grid-row: 3; }
 .wide-home .paper-row { min-height: 25px; padding: 0; }
+/* 平板按扣除顶栏和底部导航后的可用高度调整行距。 */
+@media (min-height: 550px) {
+  .wide-home .paper-row {
+    min-height: clamp(34px, calc((var(--panel-height) - var(--dock-space)) * .09), 56px);
+  }
+}
 .wide-home .segbar { height: 8px; margin: 5px 0 10px; }
-.wide-home .seglegend { gap: 4px 12px; }
-.wide-home .sl { gap: 4px; }
+.wide-home .sl { gap: 3px; }
+.wide-home .sl-name, .wide-home .sl-pct {
+  font-size: min(var(--note-size), calc((var(--card-inner) * .3 - 16px) / 6.2));
+}
 .wide-home .sl-dot { width: 7px; height: 7px; }
 .wide-home .his { min-height: 38px; }
 .wide-home .his .gap16 { gap: 8px; }
@@ -216,8 +229,10 @@
   .wide-home .practice-panel .hm { --pitch: 36px; gap: 10px; }
   .wide-home .hm-cell, .wide-home .hm-wd { font-size: 13px; }
   .wide-home .hm-month { font-size: 10px; }
-  .wide-home .his { min-height: 52px; }
-  .wide-home .paper-row { min-height: 38px; }
+  /* 高度紧张时为知识结构和开始按钮保留空间，最多展示五条记录。 */
+  .wide-home .his {
+    min-height: clamp(38px, calc((var(--panel-height) - var(--dock-space) - 255px) / 5), 52px);
+  }
 }
 
 /* 给悬浮导航和底部安全区留白。 */
@@ -229,11 +244,12 @@
 .wide-home.side-nav {
   --dock: 46px;
   --side-inset: calc(12px + env(safe-area-inset-right));
+  --page-width: min(1180px, calc(100vw - var(--side-inset) - var(--dock)));
+  --right-pad: 16px;
   --dock-space: calc(8px + env(safe-area-inset-bottom));
   --available: calc(var(--panel-height) - var(--dock-space));
 }
 .side-nav .home { right: calc(var(--side-inset) + var(--dock)); }
-.side-nav .panel .page { padding-right: 16px; }
 .side-nav .deck, .side-nav .rail, .side-nav .ink { flex-direction: column; }
 .side-nav .pill, .side-nav .home-theme {
   right: var(--side-inset);
@@ -256,6 +272,8 @@
   line-height: 1.35;
 }
 .side-nav .panel .exam-panel { grid-template-rows: auto 1fr auto; }
+/* 手机只将卡片剩余空间的一部分分给两行题型，矮屏不增加卡片高度。 */
+.side-nav .paper-row { flex-grow: .18; }
 .side-nav .panel .wrong-panel { grid-template-rows: auto 1fr 1fr auto; }
 .side-nav .paper-info, .side-nav .dist-card {
   display: flex;
@@ -267,16 +285,10 @@
 .side-nav .wrong-panel .grid { align-self: end; min-height: var(--button); }
 .side-nav .wrong-panel .entry { justify-content: center; }
 .side-nav .exam-start, .side-nav .redo, .side-nav .go-practice { align-self: end; }
-.side-nav .exam-panel .seglegend {
-  flex-wrap: nowrap;
-  justify-content: space-between;
-  gap: 3px;
-  white-space: nowrap;
-}
 .side-nav .seglegend .sl { gap: 2px; }
 .side-nav .seglegend .sl-dot { width: 5px; height: 5px; }
 .side-nav .sl-name, .side-nav .sl-pct {
-  font-size: min(11px, calc((100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 212px) / 40));
+  font-size: min(11px, calc((var(--card-inner) * .3 - 12px) / 6.2));
 }
 /* 给标题、知识结构和卡片留白预留高度，剩余空间容纳最近五次记录。 */
 .side-nav .his { min-height: clamp(21px, calc((var(--available) - 144px) / 5), 38px); }
