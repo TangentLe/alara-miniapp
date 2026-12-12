@@ -128,10 +128,12 @@
 
 /* 手机横屏为顶栏、安全区、卡片留白和日历标题预留空间。 */
 .wide-home .phone-practice .practice-panel {
+  --practice-top: 5px;
+  --practice-bottom: clamp(10px, 5vh, 28px);
   height: 100%;
   grid-template-rows: auto minmax(min-content, 1fr) auto;
   row-gap: clamp(6px, calc((var(--available) - 215px) / 6), 19px);
-  padding-bottom: clamp(10px, 5vh, 28px);
+  padding-block: var(--practice-top) var(--practice-bottom);
 }
 .phone-practice .practice-panel .pcard {
   display: flex;
@@ -144,11 +146,22 @@
 .phone-practice .practice-panel .tip { display: none; }
 .phone-practice .practice-panel .hm {
   grid-row: 1 / -1;
-  --calendar-chrome: 60px;
-  --pitch: min(25px, calc((var(--panel-height) - var(--dock-space) - var(--calendar-chrome)) / 7));
+  --title-height: 22px;
+  --calendar-gap: 6px;
+  --weekday-size: clamp(10px, 3vh, 13px);
+  row-gap: var(--calendar-gap);
+  /* 扣除页面上下留白、边框、卡片内边距、标题和标题下方间距，预留 1px 舍入余量。 */
+  --date-area: calc(var(--available) - var(--practice-top) - var(--practice-bottom) - 3px - 1.6 * var(--pad) - var(--title-height) - var(--calendar-gap));
+  /* 普通日历上方另有星期行，方格同时受七列宽度和最多四行高度限制。 */
+  --pitch: min(48px, calc(var(--card-inner) / 7), calc((var(--date-area) - var(--weekday-size) - var(--calendar-gap)) / 4));
 }
-.phone-practice .hm-wd, .phone-practice .hm-cell { font-size: 10px; }
-.phone-practice .hm-month { font-size: 7px; }
+.phone-practice .practice-panel .hm.week-columns {
+  --pitch: min(48px, calc(var(--date-area) / 7));
+}
+.phone-practice .hm-title { line-height: var(--title-height); }
+.phone-practice .hm-wd { font-size: var(--weekday-size); }
+.phone-practice .hm-cell { font-size: clamp(10px, calc(var(--pitch) * .38), 14px); }
+.phone-practice .hm-month { font-size: clamp(7px, calc(var(--pitch) * .25), 10px); }
 
 /* 模拟页保留完整卷面信息，开始考试不受记录条数影响。 */
 .wide-home .exam-panel .paper-info { grid-column: 1; grid-row: 2; }
@@ -295,11 +308,10 @@
 .side-nav .his .gap16 { gap: 4px; }
 .side-nav .his-date { white-space: nowrap; font-size: min(11px, 1.8vw); }
 @media (max-height: 360px) {
-  .phone-practice .practice-panel .hm { --calendar-chrome: 48px; --column-gap: 2px; row-gap: 4px; }
-  .phone-practice .hm-title { line-height: 18px; }
+  .phone-practice .practice-panel .hm { --title-height: 18px; --column-gap: 2px; --calendar-gap: 4px; }
   .wide-home { --pad: 8px; --space: 6px; --figure: 19px; --button: 36px; --dock: 40px; }
   .wide-home .practice-panel .days { margin-top: 2px; }
-  .phone-practice .practice-panel.page { padding-top: 2px; }
+  .phone-practice .practice-panel.page { --practice-top: 2px; }
   .phone-practice .practice-panel .pcard { line-height: 1.2; }
   .phone-practice .practice-panel .divider { margin: 3px 0; }
   .side-nav .panel .exam-panel, .side-nav .panel .wrong-panel { line-height: 1.2; padding-block: 2px 5px; }
