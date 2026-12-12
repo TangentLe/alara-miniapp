@@ -92,3 +92,15 @@ node tools/watch-bank.js     # 监听模式：改了保存就自动重建，Ctrl
 - 图片在小图上看不清时，点击图片可全屏缩放。注意 `wx.previewImage` **不能直接显示代码包内路径**，
   所以 `utils/preview.js` 会先用 `getFileSystemManager().readFile` 读成 base64、写入用户目录临时文件，
   再用临时路径调 `previewImage`（带缓存，同一张图只转一次）。
+
+## 许可证
+
+Copyright © 2026 TangentLe. All rights reserved.
+
+本仓库采用 [PolyForm Strict License 1.0.0](LICENSE)，仅供**阅读和个人非商业学习**：
+
+- 允许：阅读源码、个人非商业用途的本地研究/学习
+- 禁止：商业使用、分发代码、修改后发布或基于本仓库创建衍生作品
+- 需保留：版权声明与许可证声明
+
+如需商业授权或合作，请联系作者。
