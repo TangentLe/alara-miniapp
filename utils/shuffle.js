@@ -21,12 +21,21 @@ function shuffle(arr) {
 }
 
 /**
+ * 选项正文只有 a / b / c / d 的题（对应图中标号），保持原顺序不打乱，
+ * 否则展示字母与图中标号错位，读图题就没法作答了。
+ */
+function keepOriginalOrder(q) {
+  if (!q || !q.opts || q.opts.length < 2) return false
+  return q.opts.every(o => !o.i && /^[a-dA-D]$/.test((o.t || '').trim()))
+}
+
+/**
  * 把题目的原始选项打乱，生成展示用选项。
  * 返回 [{k:'A'(展示字母), t, i, origin:'原始字母'}]
  */
 function makeOptions(q) {
   const idx = q.opts.map((_, i) => i)
-  const order = shuffle(idx)
+  const order = keepOriginalOrder(q) ? idx : shuffle(idx)
   return order.map((oi, i) => ({
     k: 'ABCDE'[i],
     t: q.opts[oi].t,
@@ -49,4 +58,4 @@ function judge(q, displayOpts, selectedKeys) {
   return a === b && originSet.length === q.ans.length
 }
 
-module.exports = { shuffle, makeOptions, judge }
+module.exports = { shuffle, makeOptions, judge, keepOriginalOrder }
