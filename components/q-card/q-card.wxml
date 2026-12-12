@@ -23,7 +23,7 @@
     </scroll-view>
   </view>
 </view>
-<view wx:else class="qcard" style="{{avail ? 'min-height: ' + avail + 'px;' : ''}}">
+<view wx:else class="qcard {{q.type === 'single' && banner && banner.type === 'bad' ? (opts.length === 2 ? 'graded pair' : 'graded') : ''}}" style="{{avail ? 'min-height: ' + avail + 'px;' : ''}}">
   <include src="./heading.wxml" />
   <include src="./prompt.wxml" />
   <include src="./options.wxml" />
