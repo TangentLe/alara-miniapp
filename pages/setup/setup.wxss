@@ -31,3 +31,52 @@
 .bad { color: var(--bad); }
 
 .save { margin-top: 48rpx; }
+
+/* 手机竖屏沿用原有比例。宽屏只增加两侧留白，避免 rpx 随屏宽放大表单。 */
+@media (orientation: landscape), (min-width: 550px) {
+  .page {
+    --form-width: 480px;
+    --row-height: 54px;
+    padding: clamp(32px, 8vh, 88px) max(20px, calc((100vw - var(--form-width)) / 2)) 24px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .title { font-size: 22px; margin-bottom: 6px; }
+  .desc { font-size: 14px; margin-bottom: 20px; }
+  .card {
+    padding: 0 18px;
+    border-radius: 15px;
+    border-width: 1px;
+  }
+  .card .between { height: var(--row-height); }
+  .divider { height: 1px; margin: 0; }
+  .picker-val { font-size: 1em; gap: 6px; }
+  .chevron { font-size: 20px; }
+  .count { font-size: 1.06em; }
+  .save {
+    width: min(100%, 240px);
+    height: 46px;
+    margin: 24px auto 0;
+    border-radius: 14px;
+    font-size: 16px;
+    letter-spacing: .5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 549px) {
+  .page {
+    --form-width: 420px;
+    --row-height: 46px;
+    padding-top: clamp(12px, 5vh, 26px);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    font-size: 15px;
+  }
+  .title { font-size: 19px; margin-bottom: 4px; }
+  .desc { font-size: 13px; margin-bottom: 12px; }
+  .save { max-width: 200px; height: 44px; margin-top: 16px; font-size: 15px; }
+}
+
+/* 矮屏保留原生导航栏里的「考试日期」，为保存按钮留出空间。 */
+@media (orientation: landscape) and (max-height: 300px) {
+  .title { display: none; }
+}
