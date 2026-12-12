@@ -72,6 +72,12 @@
     inset 0 var(--top-glint) rgba(255,255,255,.62);
 }
 .rail { position: relative; }
+.home-root .btn {
+  width: 50%;
+  margin-left: auto;
+  margin-right: auto;
+  white-space: nowrap;
+}
 .home-root .btn, .home-root .entry, .home-root .fav-entry { border-radius: 34rpx; }
 .tab {
   flex: none;

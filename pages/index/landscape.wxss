@@ -57,8 +57,24 @@
 .wide-home .practice-panel .pcard, .wide-home .practice-panel .tip { grid-column: 1; }
 .wide-home .practice-panel .bar { margin: 8px 0; }
 .wide-home .practice-panel .days { margin-top: 5px; }
-.wide-home .practice-panel .actions { grid-column: 1; flex-direction: row; padding: 0; gap: 10px; }
-.wide-home .actions .btn { flex: 1; }
+.wide-home .practice-panel .actions {
+  grid-column: 1;
+  flex-direction: row;
+  justify-content: center;
+  padding: 0;
+  --action-gap: 10px;
+  gap: var(--action-gap);
+}
+/* 两个并排按钮各取原宽的一半，间距不变。 */
+.wide-home .actions .btn {
+  flex: none;
+  width: calc((100% - var(--action-gap)) / 4);
+  min-width: calc(4em + 10px);
+  margin: 0;
+}
+@media (max-width: 680px) {
+  .wide-home .actions .btn { font-size: var(--note-size); letter-spacing: 0; }
+}
 .wide-home .hm { grid-column: 2; grid-row: 1 / 5; }
 .wide-home .hm-week, .wide-home .hm-grid {
   display: grid;
@@ -107,7 +123,7 @@
   grid-column: 2; grid-row: 1 / 4; align-self: stretch;
 }
 .wide-home .wrong-panel .redo, .wide-home .wrong-panel .go-practice {
-  grid-column: 2; grid-row: 4; margin: 0;
+  grid-column: 2; grid-row: 4; margin: 0 auto;
 }
 .wide-home .stat-label, .wide-home .entry-desc { margin-top: 3px; }
 .wide-home .stat-split { height: 40px; margin: 0 15px; }
