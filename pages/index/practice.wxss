@@ -78,35 +78,41 @@
 }
 
 /* ── 刷题打卡格子 ───────────────────────── */
-.practice-panel .hm { margin-top: 24rpx; padding: 24rpx 24rpx 20rpx; flex: 0 0 auto; }
-
+.practice-panel .hm {
+  margin-top: 24rpx;
+  padding: 24rpx 24rpx 20rpx;
+  flex: 0 0 auto;
+  --columns: 7;
+  --pitch: 88rpx;
+  --column-gap: 12rpx;
+}
+.practice-panel .hm.dense {
+  --columns: 14;
+  --pitch: 50rpx;
+  --column-gap: 6rpx;
+}
 .practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
-
-.practice-panel .hm-head { gap: 12rpx; }
-.practice-panel .hm-pages { font-size: 22rpx; }
-.practice-panel .hm-pages { display: flex; align-items: center; gap: 6rpx; }
-.practice-panel .hm-arrow {
-  color: var(--brand);
-  width: 52rpx;
-  text-align: center;
-  line-height: 48rpx;
-  font-size: 36rpx;
-}
-.practice-panel .hm-week, .practice-panel .hm-grid {
+.hm-week, .hm-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 20rpx 30rpx;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--column-gap);
 }
-.practice-panel .hm-week { margin: 16rpx 0 8rpx; }
-.practice-panel .hm-week.dense, .practice-panel .hm-grid.dense {
-  grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: 10rpx;
+.hm-week { margin: 18rpx 0 4rpx; }
+.hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
+.dense .hm-wd { font-size: 17rpx; }
+/* 星期固定，行高同时用于日期网格与滚动区域，始终显示完整的行。 */
+.hm-body { height: calc(var(--pitch) * var(--rows)); }
+.hm-grid {
+  grid-auto-rows: var(--pitch);
+  align-items: center;
+  justify-items: center;
 }
-.practice-panel .hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
-.practice-panel .hm-week.dense .hm-wd { font-size: 17rpx; }
-.practice-panel .hm-cell {
+.hm-cell {
   position: relative;
-  height: 64rpx;
+  width: 100%;
+  max-width: var(--pitch);
+  aspect-ratio: 1 / 1;
+  min-height: 0;
   border-radius: 8rpx;
   background: var(--line);
   display: flex;
@@ -118,7 +124,7 @@
   line-height: 1;
   min-width: 0;
 }
-.practice-panel .hm-grid.dense .hm-cell { font-size: 17rpx; height: 38rpx; border-radius: 6rpx; }
+.dense .hm-cell { font-size: 17rpx; border-radius: 6rpx; }
 .practice-panel .hm-cell.pad { background: transparent; }
 .practice-panel .hm-cell.future { background: var(--muted); color: var(--text-3); }
 .practice-panel .hm-cell.studied { background: rgba(35, 105, 222, var(--heat)); color: #112E59; }
@@ -128,13 +134,13 @@
 .practice-panel .hm-cell.today { box-shadow: inset 0 0 0 3rpx var(--brand); }
 .practice-panel .hm-cell.exam { box-shadow: inset 0 0 0 3rpx var(--warn); }
 .practice-panel .hm-cell.today.exam { box-shadow: inset 0 0 0 3rpx var(--brand); }
-.practice-panel .hm-star {
+.hm-star {
   position: absolute;
   top: 1rpx;
   right: 1rpx;
   font-size: 16rpx;
   color: var(--warn);
 }
-.practice-panel .hm-grid.dense .hm-star { font-size: 11rpx; }
-.practice-panel .hm-month { font-size: 16rpx; white-space: nowrap; margin-bottom: 2rpx; }
-.practice-panel .hm-grid.dense .hm-month { font-size: 13rpx; }
+.dense .hm-star { font-size: 11rpx; }
+.hm-month { font-size: 16rpx; white-space: nowrap; margin-bottom: 2rpx; }
+.dense .hm-month { font-size: 13rpx; }

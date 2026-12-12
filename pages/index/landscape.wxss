@@ -6,7 +6,6 @@
   --note-size: 13px;
   --headline: 23px;
   --figure: 27px;
-  --day: 32px;
   --button: 45px;
   --dock: 50px;
   --tab-width: 240px;
@@ -69,28 +68,30 @@
   padding: 0;
 }
 .wide-home .actions .btn { width: 100%; }
-.wide-home .hm { grid-column: 2; grid-row: 1 / 5; }
-.wide-home .hm-week, .wide-home .hm-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+.wide-home .practice-panel .hm {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  --pitch: 40px;
+  --column-gap: 6px;
 }
-.wide-home .hm-week { margin: 10px 0 6px; }
+.wide-home .practice-panel .hm.dense {
+  --pitch: 27px;
+  --column-gap: 3px;
+}
+.wide-home .hm-week { margin: 10px 0 4px; }
 .wide-home .hm-wd, .wide-home .hm-cell { font-size: var(--note-size); }
-.wide-home .hm-cell { height: var(--day); border-radius: 6px; flex-direction: column; }
-.wide-home .hm-week.dense, .wide-home .hm-grid.dense { grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 3px; }
-.wide-home .hm-week.dense .hm-wd, .wide-home .hm-grid.dense .hm-cell { font-size: 10px; }
-.wide-home .hm-grid.dense .hm-cell { height: 22px; border-radius: 4px; }
-.wide-home .hm-grid.dense .hm-star { font-size: 8px; top: 0; right: 0; }
-.wide-home .practice-panel .hm-grid .hm-month {
-  font-size: clamp(7px, 1vw, 10px);
-  margin-bottom: 1px;
-}
-.wide-home .practice-panel .hm-head { gap: 4px; }
-.wide-home .practice-panel .hm-pages { font-size: 12px; }
-.wide-home .practice-panel .hm-pages { gap: 2px; }
-.wide-home .practice-panel .hm-arrow { width: 26px; line-height: 26px; font-size: 21px; }
+.wide-home .hm-cell { max-width: calc(var(--pitch) - 5px); border-radius: 6px; }
+.wide-home .dense .hm-wd, .wide-home .dense .hm-cell { font-size: 10px; }
+.wide-home .dense .hm-cell { max-width: calc(var(--pitch) - 3px); border-radius: 4px; }
+.wide-home .hm .hm-month { font-size: clamp(7px, 1vw, 10px); margin-bottom: 1px; }
 .wide-home .hm-star { font-size: 9px; top: 1px; }
+.wide-home .dense .hm-star { font-size: 8px; top: 0; right: 0; }
+/* 窄横屏每行一周，避免月份和日期挤在一个过小的方格里。 */
+@media (max-width: 759px) {
+  .wide-home .practice-panel .hm.dense { --columns: 7; }
+  .wide-home .dense .hm-wd:nth-child(n+8) { display: none; }
+  .wide-home .dense .hm-body { height: calc(var(--pitch) * var(--weeks)); }
+}
 .wide-home .hm-cell.today.exam, .wide-home .hm-cell.today { box-shadow: inset 0 0 0 1px var(--brand); }
 .wide-home .hm-cell.exam { box-shadow: inset 0 0 0 1px var(--warn); }
 
@@ -136,16 +137,17 @@
 .wide-home .thumb { border-radius: calc(var(--dock) * .41 - 4px); }
 .wide-home .home-theme {
   width: var(--dock); height: var(--dock);
-  left: calc(50% + var(--tab-width) / 2 + 14px); right: auto;
+  right: calc(20px + env(safe-area-inset-right));
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
 }
 
 @media (max-height: 500px) {
   .wide-home {
     --pad: 10px; --space: 9px; --body-size: 14px; --note-size: 12px;
-    --headline: 19px; --figure: 22px; --day: 27px; --button: 39px;
+    --headline: 19px; --figure: 22px; --button: 39px;
     --dock: 43px; --tab-width: 212px; --dock-gap: 6px;
   }
+  .wide-home .practice-panel .hm { --pitch: 34px; }
   .wide-home .page .divider { margin: 5px 0; }
   .wide-home .practice-panel .bar { margin: 3px 0; }
   .wide-home .card-title { margin-bottom: 4px; }
@@ -158,13 +160,14 @@
 @media (min-width: 1000px) and (min-height: 650px) {
   .wide-home {
     --pad: 22px; --space: 20px; --body-size: 17px; --note-size: 15px;
-    --headline: 28px; --figure: 36px; --day: 46px; --button: 54px;
+    --headline: 28px; --figure: 36px; --button: 54px;
     --dock: 60px; --tab-width: 306px; --dock-gap: 20px;
   }
   .wide-home .panel .page { padding-top: 18px; }
-  .wide-home .hm-grid.dense .hm-cell { font-size: 13px; height: 35px; }
-  .wide-home .hm-week.dense .hm-wd { font-size: 13px; }
-  .wide-home .hm-week, .wide-home .hm-grid { gap: 10px; }
+  .wide-home .practice-panel .hm { --pitch: 58px; --column-gap: 10px; }
+  .wide-home .practice-panel .hm.dense { --pitch: 39px; }
+  .wide-home .dense .hm-cell, .wide-home .dense .hm-wd { font-size: 13px; }
+  .wide-home .hm-week { margin: 12px 0 6px; }
   .wide-home .his { min-height: 52px; }
   .wide-home .paper-row { min-height: 38px; }
 }
@@ -173,7 +176,11 @@
 .wide-home .home {
   bottom: calc(var(--dock) + var(--dock-gap) + 6px + env(safe-area-inset-bottom));
 }
+@media (max-height: 400px) {
+  .wide-home .dense .hm-body { max-height: calc(6 * var(--pitch)); }
+}
 @media (max-height: 360px) {
+  .wide-home .dense .hm-body { max-height: calc(5 * var(--pitch)); }
   .wide-home { --pad: 8px; --space: 6px; --figure: 19px; --button: 36px; --dock: 40px; }
   .wide-home .practice-panel .days { margin-top: 2px; }
   .wide-home .practice-panel .pcard { line-height: 1.35; }

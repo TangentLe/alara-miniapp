@@ -10,7 +10,7 @@ function dayNumber(key) {
   return Date.parse(key + 'T00:00:00Z') / DAY
 }
 
-function buildHeatmap(examDate, requestedPage) {
+function buildHeatmap(examDate) {
   const daily = store.getDaily()
   const todayKey = store.dayKey(new Date())
   const today = dayNumber(todayKey)
@@ -19,20 +19,13 @@ function buildHeatmap(examDate, requestedPage) {
   const start = first ? dayNumber(first) : today
   const end = exam > today ? exam : today
   const dense = end - start + 1 > 21
-  const cols = dense ? 14 : 7
   const pad = (new Date(start * DAY).getUTCDay() + 6) % 7
-  // 每页从周一开始，首行补位也占格子。普通模式最多 4 行，密集模式最多 7 行。
   const origin = start - pad
-  const rows = Math.ceil((end - origin + 1) / cols)
-  const pages = Math.ceil(rows / (dense ? 7 : 4))
-  // 整行均分，避免最后一页只剩一行而看不到前几周的记录。
-  const todayRow = Math.floor((today - origin) / cols)
-  const current = Math.ceil((todayRow + 1) * pages / rows) - 1
-  const page = requestedPage == null ? current : Math.max(0, Math.min(pages - 1, requestedPage))
-  const from = origin + Math.floor(page * rows / pages) * cols
-  const to = Math.min(end, origin + Math.floor((page + 1) * rows / pages) * cols - 1)
+  const weeks = Math.ceil((end - origin + 1) / 7)
+  // 同一份日期在窄横屏按周排，其他密集布局每行两周。长日历从今天前两周开始显示。
+  const anchor = today - 14
   const cells = []
-  for (let day = from; day <= to; day++) {
+  for (let day = origin; day <= end; day++) {
     if (day < start) {
       cells.push({ key: 'pad' + day, empty: true })
       continue
@@ -47,12 +40,14 @@ function buildHeatmap(examDate, requestedPage) {
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
       key, count: n, heat, label: showDay ? label : '',
-      month: day === start || day === from || label === 1 ? date.getUTCMonth() + 1 : 0,
+      month: day === start || label === 1 ? date.getUTCMonth() + 1 : 0,
       isToday: day === today, future: day > today, exam: day === exam
     })
   }
   return {
-    cells, dense, page, pages,
+    cells, dense, weeks,
+    rows: dense ? Math.ceil(weeks / 2) : weeks,
+    anchor: weeks > 5 && anchor > start ? cells[anchor - origin].key : '',
     weekLabel: dense ? WEEK_LABEL.concat(WEEK_LABEL) : WEEK_LABEL
   }
 }
@@ -69,12 +64,6 @@ module.exports = {
   },
 
   actions: {
-    turnCalendar(e) {
-      const page = this.data.hm.page + Number(e.currentTarget.dataset.step)
-      this.setData({ hm: buildHeatmap(this.data.stats.examDate, page) })
-    },
-
-
     goSetup() {
       wx.navigateTo({ url: '/pages/setup/setup' })
     },
