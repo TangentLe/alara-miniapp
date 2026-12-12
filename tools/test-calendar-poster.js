@@ -22,7 +22,7 @@ const ctx = {
   translate() {},
   save() { this.saved = this.factor },
   restore() { this.factor = this.saved },
-  fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign }) },
+  fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign, font: this.font }) },
   drawImage(img, x, y) { commands.push({ s: img.src, x, y }) },
   fillRect() {}, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {},
   stroke() {}, fill() {}, clip() {}
@@ -117,6 +117,7 @@ async function test() {
       const top = 140 + Math.floor(i / 7) * 83
       assert.equal(date.s, i === 0 ? firstDay : String(Number(day.slice(-2))))
       assert.equal(date.y, top + (count ? 16 : 38))
+      assert.match(date.font, count ? /\b14px\b/ : /\b17px\b/)
       assert.equal(date.align, 'center')
       assert.equal(date.x, dates[i % 7].x)
       const lines = commands.filter(c => c.x === date.x && c.y > date.y && c.y < top + 76)

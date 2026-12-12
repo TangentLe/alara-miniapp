@@ -47,9 +47,10 @@ function render(canvas, calendar, results, images) {
     }
     const center = x + 32
     const date = i === 0 ? Number(cell.key.slice(5, 7)) + '/' + cell.day : String(cell.day)
-    const dateY = y + (cell.count > 0 ? 16 : CELL_HEIGHT / 2)
-    text(date, center, dateY, 14, cell.isToday ? BLUE : muted, cell.isToday, 'center')
-    if (cell.count > 0) {
+    const hasPractice = cell.count > 0
+    const dateY = y + (hasPractice ? 16 : CELL_HEIGHT / 2)
+    text(date, center, dateY, hasPractice ? 14 : 17, cell.isToday ? BLUE : muted, cell.isToday, 'center')
+    if (hasPractice) {
       text(cell.count + ' 题', center, y + 39, 17, INK, true, 'center', 56)
       const rate = accuracy(cell, results)
       if (rate) text(rate, center, y + 61, 14, INK, false, 'center')
