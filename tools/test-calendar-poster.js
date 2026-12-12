@@ -4,7 +4,12 @@ const store = require('../utils/store')
 const { accuracy } = require('../utils/calendar-poster')
 const home = require('../pages/index/home')
 const memory = {}
-const today = new Date()
+const RealDate = Date
+let today = new RealDate('2026-11-01T12:00:00')
+global.Date = class extends RealDate {
+  constructor(...args) { super(...(args.length ? args : [today.getTime()])) }
+  static now() { return today.getTime() }
+}
 function offset(days) {
   const date = new Date(today)
   date.setDate(date.getDate() + days)
@@ -17,7 +22,7 @@ const ctx = {
   translate() {},
   save() { this.saved = this.factor },
   restore() { this.factor = this.saved },
-  fillText(s, x, y) { commands.push({ s, x, y }) },
+  fillText(s, x, y) { commands.push({ s, x, y, align: this.textAlign }) },
   drawImage(img, x, y) { commands.push({ s: img.src, x, y }) },
   fillRect() {}, beginPath() {}, moveTo() {}, arcTo() {}, closePath() {},
   stroke() {}, fill() {}, clip() {}
@@ -68,7 +73,14 @@ async function test() {
 
   const page = home(0)
   page.setData = (patch, cb) => { Object.assign(page.data, patch); if (cb) cb() }
-  for (const days of [0, 98, 365]) {
+  for (const [dateKey, days, title, firstDay, lastDay] of [
+    ['2026-11-01', 0, '2026年11月', '10/26', '11/1'],
+    ['2026-11-01', 98, '2026年11月', '10/26', '11/1'],
+    ['2026-11-02', 0, '2026年11月', '11/2', '11/8'],
+    ['2026-12-31', 365, '2026年12月', '12/28', '1/3'],
+    ['2027-01-01', 1, '2027年1月', '12/28', '1/3']
+  ]) {
+    today = new RealDate(dateKey + 'T12:00:00')
     store.setExamDate(key(days))
     page.onShow()
     commands.length = 0
@@ -78,19 +90,27 @@ async function test() {
     assert.equal(page.data.posterTitle, '刷题日历')
     assert.equal(page.data.posterPath, 'wxfile://calendar.png')
     const dates = commands.filter(c => /^\d+\/\d+$/.test(c.s))
-    assert.equal(dates.length, days + 3)
-    const expected = ['—', '50%', '67%']
+    assert.equal(dates.length, 7)
+    assert.equal(dates[0].s, firstDay)
+    assert.equal(dates[6].s, lastDay)
+    assert.equal(new Set(dates.map(c => c.y)).size, 1)
+    assert.equal(commands[0].s, title)
+    assert.equal(commands.find(c => c.s === 'RT辐射防护刷题').align, 'left')
+    assert(!commands.some(c => /蓝框|累计|刷题量|正确率|刷题日历/.test(c.s)))
+    const monday = -(today.getDay() + 6) % 7
     dates.forEach((date, i) => {
       const j = commands.indexOf(date)
-      assert.equal(commands[j + 1].s, (i < 2 ? 2 : i === 2 ? 3 : 0) + ' 题')
-      assert.equal(commands[j + 2].s, expected[i] || '—')
+      const day = key(monday + i)
+      assert.equal(commands[j + 1].s, (memory.qz_daily[day] || 0) + ' 题')
+      assert.equal(commands[j + 2].s, ({ '2026-10-31': '50%', '2026-11-01': '67%' })[day] || '—')
     })
-    for (const s of ['★', 'RT辐射防护刷题', '/assets/quiz-qr.jpg', '/assets/logo.png']) {
+    assert.equal(commands.filter(c => c.s === '★').length, days <= monday + 6 ? 1 : 0)
+    for (const s of ['RT辐射防护刷题', '/assets/quiz-qr.jpg', '/assets/logo.png']) {
       assert.equal(commands.filter(c => c.s === s).length, 1)
     }
     assert(commands.every(c => c.x >= 0 && c.y >= 0 && c.x * ctx.factor < canvas.width && c.y * ctx.factor < canvas.height))
     page.closePoster()
   }
-  console.log('日历分享：重复刷题、历史迁移、缺失值、14 周与跨年分栏、每格题量和正确率通过')
+  console.log('日历分享：重复刷题、历史迁移、缺失值、本周单行、跨月跨年标题、每格题量和正确率通过')
 }
 test().catch(err => { console.error(err); process.exitCode = 1 })

@@ -23,6 +23,30 @@ function dateOpacity(day, start, today, exam) {
   return +(0.25 + 0.75 * strength).toFixed(4)
 }
 
+// 连续色阶，刷题量超过十题后仍能体现差异。
+function heatFor(count) {
+  return count ? +(0.14 + 0.85 * count / (count + 24)).toFixed(3) : 0
+}
+
+// 分享固定取本地今天所在的周一至周日，首刷日和考试日都不截断这一周。
+function currentWeek() {
+  const todayKey = store.dayKey(new Date())
+  const today = dayNumber(todayKey)
+  const monday = today - (new Date(today * DAY).getUTCDay() + 6) % 7
+  const daily = store.getDaily()
+  const exam = store.getExamDate()
+  const cells = WEEK_LABEL.map((_, i) => {
+    const day = monday + i
+    const key = new Date(day * DAY).toISOString().slice(0, 10)
+    const count = daily[key] || 0
+    return {
+      key, count, heat: heatFor(count), day: Number(key.slice(-2)),
+      isToday: day === today, future: day > today, exam: key === exam
+    }
+  })
+  return { todayKey, cells, weekLabel: WEEK_LABEL }
+}
+
 function buildHeatmap(examDate) {
   const daily = store.getDaily()
   const todayKey = store.dayKey(new Date())
@@ -58,10 +82,8 @@ function buildHeatmap(examDate) {
     const isExam = day === exam
     const showDay = !weekColumns || thisWeek || label === 1
     const month = date.getUTCMonth() + 1
-    // 连续色阶，刷题量超过十题后仍能体现差异。
-    const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
-      key, count: n, heat, day: label, label: showDay ? label : '',
+      key, count: n, heat: heatFor(n), day: label, label: showDay ? label : '',
       canFlip: day === today || (day < today && n > 0),
       opacity: dateOpacity(day, start, today, exam),
       portraitMonth: day === start || label === 1 ? month : 0,
@@ -115,9 +137,9 @@ module.exports = {
 
   actions: {
     shareCalendar() {
-      const hm = buildHeatmap(store.getExamDate())
+      const week = currentWeek()
       const results = store.getDailyResults()
-      preview.open.call(this, '刷题日历', canvas => calendarPoster.generate(canvas, hm, results))
+      preview.open.call(this, '刷题日历', canvas => calendarPoster.generate(canvas, week, results))
     },
 
     onCalendarTap(event) {
