@@ -1,5 +1,6 @@
 <view class="page practice-panel {{!landscape && calendarAxis === 'x' ? 'tablet-weeks' : ''}}">
   <view class="head between">
+    <image wx:if="{{phoneLandscape}}" class="head-logo" src="/assets/logo.png" mode="aspectFill" />
     <text class="h1">刷题</text>
     <view class="head-date touch-link" bindtap="goSetup" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
       <text wx:if="{{stats.examDate}}" class="t3">考试日</text>

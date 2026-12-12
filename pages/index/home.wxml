@@ -1,6 +1,6 @@
 <view class="home-root {{landscape ? 'wide-home' : ''}} {{tabletPortrait ? 'tablet-home' : ''}} {{phoneLandscape ? 'side-nav' : ''}} {{darkMode ? 'theme-dark' : ''}}"
-  style="--panel-height: calc(100vh - {{navTop}}px);">
-<app-header />
+  style="--panel-height: calc(100vh - {{navTop}}px); --menu-space: {{menuSpace}}px;">
+<app-header wx:if="{{!phoneLandscape}}" />
 <view class="home" style="top: {{navTop}}px;"
   vertical="{{phoneLandscape}}" change:vertical="{{motion.changeAxis}}"
   data-initial="{{initial}}" bindtouchstart="{{motion.start}}" bindtouchmove="{{motion.move}}"

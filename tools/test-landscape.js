@@ -78,6 +78,13 @@ function resize(width, height, status, wide) {
   assert.equal(home.data.active, 2)
   assert.equal(home.data.landscape, wide)
   assert.equal(home.data.phoneLandscape, wide && height < 550)
+  if (home.data.phoneLandscape) {
+    assert.equal(home.data.navTop, status + 4)
+    assert.equal(home.data.menuSpace, 106)
+  } else {
+    assert.equal(home.data.navTop, status + 44 + (wide ? 2 : 8))
+    assert.equal(home.data.menuSpace, 0)
+  }
   assert.equal(quiz.data.nav.phoneLandscape, wide && height < 550)
   if (wide && height < 550) assert.equal(quiz.data.nav.compactTop + 20, status + 22)
   assert.equal(home.data.tabletPortrait, !wide && width >= 550)
@@ -105,6 +112,14 @@ resize(844, 390, 0, true)
 const menuRect = wx.getMenuButtonBoundingClientRect
 wx.getMenuButtonBoundingClientRect = () => ({ left: 700, top: 6, height: 32 })
 win.statusBarHeight = 47
+home.onResize({ size: win })
+assert.equal(home.data.navTop, 4)
+assert.equal(home.data.menuSpace, 152)
+wx.getMenuButtonBoundingClientRect = () => ({ left: 748, top: 6, height: 32 })
+home.onResize({ size: win })
+assert.equal(home.data.menuSpace, 104)
+assert.equal(home.data.active, 2)
+wx.getMenuButtonBoundingClientRect = () => ({ left: 700, top: 6, height: 32 })
 quiz.onResize({ size: win })
 assert.equal(quiz.data.nav.compactTop, 2)
 assert.equal(quiz.data.nav.buttonRight, 152)

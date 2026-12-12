@@ -1,5 +1,5 @@
 // 自定义导航统一使用微信胶囊的实际位置。窗口变化时重新计算，避免沿用旧坐标。
-function metrics(size, compactQuiz = false) {
+function metrics(size, compactPhone = false) {
   const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
   const width = (size && size.windowWidth) || win.windowWidth || 375
   const height = (size && size.windowHeight) || win.windowHeight
@@ -10,7 +10,7 @@ function metrics(size, compactQuiz = false) {
   let menu
   try { menu = wx.getMenuButtonBoundingClientRect() } catch (e) {}
   const valid = menu && menu.height > 0 && menu.left > 0 && menu.left < width &&
-    (compactQuiz && phoneLandscape
+    (compactPhone && phoneLandscape
       ? menu.left > width / 2 && menu.top >= 0 && menu.top < 60
       : menu.top >= statusBarHeight && menu.top - statusBarHeight < 32)
   const buttonSize = valid ? menu.height : 32

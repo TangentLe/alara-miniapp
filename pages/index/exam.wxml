@@ -1,5 +1,6 @@
 <view class="page exam-panel">
   <view class="head">
+    <image wx:if="{{phoneLandscape}}" class="head-logo" src="/assets/logo.png" mode="aspectFill" />
     <text class="h1">模拟考试</text>
   </view>
 
