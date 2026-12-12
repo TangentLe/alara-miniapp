@@ -153,4 +153,55 @@ now += 86400000
 hm = calendar('2027-02-01')
 assert.notEqual(home.data.calendarRevealedOn, hm.todayKey)
 assert.deepEqual(hm.cells.filter(c => c.nextMonth).map(c => c.key), ['2027-02-01'])
+
+// 点击只更新指定日期。模拟小程序的嵌套 setData 和独立定时器。
+memory.qz_daily = { '2026-12-28': 12, '2026-12-30': 37 }
+hm = calendar('2027-02-01')
+const timers = new Map()
+const realSetTimeout = global.setTimeout
+const realClearTimeout = global.clearTimeout
+global.setTimeout = (fn, ms) => { timers.set(fn, ms); return fn }
+global.clearTimeout = id => timers.delete(id)
+const page = {
+  data: { hm },
+  setData(patch) {
+    for (const [key, value] of Object.entries(patch)) {
+      const match = /^hm\.cells\[(\d+)\]\.flipped$/.exec(key)
+      if (match) this.data.hm.cells[match[1]].flipped = value
+      else this.data[key] = value
+    }
+  }
+}
+const tap = key => {
+  const index = page.data.hm.cells.findIndex(c => c.key === key)
+  assert(index >= 0)
+  practice.actions.onCalendarTap.call(page, { currentTarget: { dataset: { index } } })
+}
+const visible = () => page.data.hm.cells.filter(c => c.flipped).map(c => c.count)
+try {
+  tap('2026-12-29')
+  tap('2027-01-02')
+  assert.deepEqual(visible(), [])
+  tap('2026-12-30')
+  tap('2026-12-28')
+  assert.deepEqual(visible(), [12, 37])
+  tap(hm.todayKey)
+  assert.deepEqual(visible(), [12, 0])
+  assert.deepEqual([...timers.values()], [4000, 4000])
+  const expire = timers.keys().next().value
+  timers.delete(expire)
+  expire()
+  assert.deepEqual(visible(), [0])
+  tap(hm.todayKey)
+  assert.deepEqual(visible(), [])
+  assert.equal(timers.size, 0)
+  tap(hm.todayKey)
+  practice.refresh.call(page)
+  assert.equal(timers.size, 0)
+  assert.deepEqual(visible(), [])
+} finally {
+  global.setTimeout = realSetTimeout
+  global.clearTimeout = realClearTimeout
+}
+console.log('日历翻转通过：可点日期、零题、按点击顺序收起、独立超时、再次点击和刷新清理')
 console.log('横屏四周分界、考试日数字、夏令时、跨年连续日历、自然周切换、月末标签、竖屏逐日显示、次月淡显、跨日重做和动态色阶通过')

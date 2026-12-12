@@ -64,11 +64,19 @@
       <view class="hm-grid {{!landscape && calendarRevealedOn !== hm.todayKey ? 'dim-next' : ''}}"
         data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}">
         <view wx:for="{{hm.cells}}" wx:key="key" id="{{landscape ? 'wide-' : 'day-'}}{{item.key}}"
-          class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}}"
-          style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 作答' + item.count + '次'}}">
-          <text wx:if="{{landscape ? item.month : item.portraitMonth}}" class="hm-month">{{landscape ? item.month : item.portraitMonth}}月</text>
-          <text wx:if="{{landscape ? item.label : item.day}}" class="hm-day" style="opacity: {{item.opacity}};">{{landscape ? item.label : item.day}}</text>
-          <text wx:if="{{item.exam}}" class="hm-star">★</text>
+          class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}} {{item.canFlip ? 'can-flip' : ''}} {{item.flipped ? 'flipped' : ''}}"
+          data-calendar-axis="{{landscape ? (hm.weekColumns ? 'x' : '') : 'y'}}"
+          data-index="{{index}}" bindtap="onCalendarTap"
+          style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 刷题' + item.count + '题'}}">
+          <view class="hm-date">
+            <text wx:if="{{landscape ? item.month : item.portraitMonth}}" class="hm-month">{{landscape ? item.month : item.portraitMonth}}月</text>
+            <text wx:if="{{landscape ? item.label : item.day}}" class="hm-day" style="opacity: {{item.opacity}};">{{landscape ? item.label : item.day}}</text>
+            <text wx:if="{{item.exam}}" class="hm-star">★</text>
+          </view>
+          <view wx:if="{{item.canFlip}}" class="hm-count" aria-hidden="true">
+            <text class="hm-total {{item.count >= 1000 ? 'compact' : ''}}">{{item.count}}</text>
+            <text class="hm-unit">题</text>
+          </view>
         </view>
       </view>
     </scroll-view>

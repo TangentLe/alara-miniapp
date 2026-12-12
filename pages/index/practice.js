@@ -3,6 +3,7 @@ const pkg = require('../../utils/pkg')
 const bank = require('../../utils/bank')
 
 const DAY = 86400000
+const FLIP_DURATION = 4000
 const WEEK_LABEL = ['一', '二', '三', '四', '五', '六', '日']
 
 // 用本地年月日对应的整日序号排周，避开夏令时的 23 / 25 小时日。
@@ -60,6 +61,7 @@ function buildHeatmap(examDate) {
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
       key, count: n, heat, day: label, label: showDay ? label : '',
+      canFlip: day === today || (day < today && n > 0),
       opacity: dateOpacity(day, start, today, exam),
       portraitMonth: day === start || label === 1 ? month : 0,
       nextMonth: key.startsWith(nextMonthKey),
@@ -75,6 +77,17 @@ function buildHeatmap(examDate) {
   }
 }
 
+// 只更新翻动的格子，避免重传日历和重置滚动位置。
+function flipPath(index) {
+  return `hm.cells[${index}].flipped`
+}
+
+function clearFlips() {
+  if (!this.calendarFlips) return
+  this.calendarFlips.forEach(timer => clearTimeout(timer))
+  this.calendarFlips.clear()
+}
+
 module.exports = {
   data: {
     stats: { answered: 0, total: bank.TOTAL },
@@ -83,11 +96,41 @@ module.exports = {
   },
 
   refresh() {
+    clearFlips.call(this)
     const stats = store.getStats(bank.TOTAL)
     this.setData({ stats, hm: buildHeatmap(stats.examDate) })
   },
 
+  clearFlips,
+
   actions: {
+    onCalendarTap(event) {
+      const index = Number(event.currentTarget.dataset.index)
+      const cell = this.data.hm && this.data.hm.cells[index]
+      if (!cell || !cell.canFlip) return
+
+      // Map 保留点击顺序，每格单独计时。再次轻点可提前翻回。
+      if (!this.calendarFlips) this.calendarFlips = new Map()
+      const flips = this.calendarFlips
+      const patch = {}
+      const close = i => {
+        clearTimeout(flips.get(i))
+        flips.delete(i)
+        patch[flipPath(i)] = false
+      }
+      if (flips.has(index)) {
+        close(index)
+      } else {
+        if (flips.size === 2) close(flips.keys().next().value)
+        patch[flipPath(index)] = true
+        flips.set(index, setTimeout(() => {
+          flips.delete(index)
+          this.setData({ [flipPath(index)]: false })
+        }, FLIP_DURATION))
+      }
+      this.setData(patch)
+    },
+
     onCalendarSwipe() {
       const { hm, landscape, calendarRevealedOn } = this.data
       if (!landscape && hm && calendarRevealedOn !== hm.todayKey) {

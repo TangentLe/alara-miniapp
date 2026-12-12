@@ -95,21 +95,47 @@
 }
 .hm-cell {
   position: relative;
-  /* 手势统一交给带方向标记的日期网格。 */
+  /* 仅可翻转的日期接收点击，其他手势交给网格。 */
   pointer-events: none;
   width: 100%;
   aspect-ratio: 1 / 1;
   min-height: 0;
   border-radius: 8rpx;
   background: var(--line);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   font-size: 22rpx;
   color: var(--text-2);
   line-height: 1;
   min-width: 0;
+}
+.hm-date, .hm-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.hm-cell.can-flip {
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  transition: transform .38s cubic-bezier(.3, .1, .2, 1);
+}
+.can-flip .hm-date, .hm-count {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.hm-cell.flipped { transform: perspective(180px) rotateY(180deg); }
+.hm-count {
+  transform: rotateY(180deg);
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hm-total.compact { font-size: .8em; }
+.hm-unit { margin-top: .1em; font-size: .8em; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+  .hm-cell.can-flip { transition: none; }
 }
 .practice-panel .hm-cell.pad { background: transparent; }
 .practice-panel .hm-cell.future { background: var(--muted); }

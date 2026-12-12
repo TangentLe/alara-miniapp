@@ -53,10 +53,12 @@ module.exports = function home(initial) {
 
     onHide() {
       clearTimeout(this.setupTimer)
+      practice.clearFlips.call(this)
     },
 
     onUnload() {
       clearTimeout(this.setupTimer)
+      practice.clearFlips.call(this)
     },
 
     onSelect(selection) {
