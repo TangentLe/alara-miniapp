@@ -80,10 +80,10 @@
 /* ── 刷题打卡格子 ───────────────────────── */
 .practice-panel .hm {
   margin-top: 24rpx;
-  padding: 24rpx 24rpx 20rpx;
+  padding: 18rpx 24rpx 14rpx;
   flex: 0 0 auto;
   --columns: 7;
-  --pitch: 88rpx;
+  --pitch: min(74rpx, 4.8vh);
   --column-gap: 12rpx;
 }
 .practice-panel .hm-title { font-size: 28rpx; color: var(--text-2); }
@@ -92,7 +92,7 @@
   grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   column-gap: var(--column-gap);
 }
-.hm-week { margin: 18rpx 0 4rpx; }
+.hm-week { margin: 10rpx 0 2rpx; }
 .hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
 /* 竖屏最多显示四周，保持日历卡片紧凑，星期行固定在滚动区外。 */
 .hm-body { height: calc(var(--pitch) * min(var(--rows), 4)); }
@@ -135,3 +135,87 @@
   color: var(--warn);
 }
 .hm-month { font-size: 16rpx; white-space: nowrap; margin-bottom: 2rpx; }
+
+/* 竖屏优先给进度、按钮和底部安全区留位，只有日历内的日期区能收缩和滚动。 */
+.portrait-practice .practice-panel.page {
+  height: 100%;
+  min-height: 0;
+}
+.portrait-practice .practice-panel .hm {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex-shrink: 1;
+  --scroll-gutter: min(18rpx, 10px);
+}
+.portrait-practice .hm-title, .portrait-practice .hm-week { flex: none; }
+.portrait-practice .hm-body {
+  min-height: 0;
+  flex-shrink: 1;
+  width: calc(100% + var(--scroll-gutter));
+  overscroll-behavior-y: contain;
+}
+.portrait-practice .hm-grid { width: calc(100% - var(--scroll-gutter)); }
+.portrait-practice .hm-cell {
+  max-width: calc(var(--pitch) - 6rpx);
+  font-size: min(22rpx, 1.8vh);
+}
+.portrait-practice .hm-month { font-size: min(16rpx, 1.25vh); }
+.portrait-practice .hm-star { font-size: min(14rpx, 1.1vh); }
+.portrait-practice .hm-cell:not(.studied):not(.pad) {
+  background: #F6F7FA;
+  color: #929CA9;
+}
+.theme-dark .portrait-practice .hm-cell:not(.studied):not(.pad) {
+  background: #242B37;
+  color: #8693A6;
+}
+.portrait-practice .practice-panel .actions { padding-top: 24rpx; }
+
+/* 较短的竖屏按可用高度收紧留白，避免进度卡和操作区挤掉日历。 */
+@media (min-aspect-ratio: 1/2) {
+  .portrait-practice .practice-panel {
+    --space: min(20rpx, 1.5vh);
+    font-size: clamp(12px, 2.4vh, 30rpx);
+    line-height: 1.35;
+  }
+  .portrait-practice .head { margin-bottom: var(--space); }
+  .portrait-practice .h1, .portrait-practice .big { font-size: 1.45em; }
+  .portrait-practice .link { font-size: .9em; }
+  .portrait-practice .pcard { padding-block: var(--space); }
+  .portrait-practice .bar, .portrait-practice .divider { margin: var(--space) 0; }
+  .portrait-practice .today-num { font-size: 1.7em; }
+  .portrait-practice .today-done { font-size: 1.2em; }
+  .portrait-practice .today-label, .portrait-practice .hm-title { font-size: .95em; }
+  .portrait-practice .days { margin-top: 3px; font-size: .85em; }
+  .portrait-practice .practice-panel .hm {
+    margin-top: var(--space);
+    padding-block: var(--space);
+  }
+  .portrait-practice .hm-week { margin: 4px 0 1px; }
+  .portrait-practice .hm-wd { font-size: .8em; }
+  .portrait-practice .practice-panel .actions { padding-top: var(--space); gap: var(--space); }
+  .portrait-practice .actions .btn { height: min(96rpx, 7.5vh); font-size: 1.05em; }
+  .portrait-practice .tip { display: none; }
+}
+/* 接近方形的折叠屏并排放置刷题入口。 */
+@media (min-aspect-ratio: 4/5) {
+  .portrait-practice .actions { flex-direction: row; }
+  .portrait-practice .actions .btn { flex: 1; min-height: 34px; }
+}
+
+@media (min-aspect-ratio: 3/4) and (max-height: 520px) {
+  .portrait-practice .practice-panel { --space: 4px; }
+  .portrait-practice .pcard {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-inline: 10px;
+  }
+  .portrait-practice .pcard .between, .portrait-practice .bar { grid-column: 1 / -1; }
+  .portrait-practice .divider { display: none; }
+  .portrait-practice .today, .portrait-practice .days { margin-top: 4px; }
+  .portrait-practice .hm { --pitch: 24px; }
+  .portrait-practice .hm-cell { font-size: 10px; }
+  .portrait-practice .hm-month { font-size: 7px; }
+}

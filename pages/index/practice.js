@@ -44,14 +44,15 @@ function buildHeatmap(examDate) {
     // 连续色阶，刷题量超过十题后仍能体现差异。
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({
-      key, count: n, heat, label: showDay ? label : '',
+      key, count: n, heat, day: label, label: showDay ? label : '',
+      portraitMonth: day === start || label === 1 ? month : 0,
       month: showDay && month !== lastShownMonth ? month : 0,
       isToday: day === today, future: day > today, exam: day === exam
     })
     if (showDay) lastShownMonth = month
   }
   return {
-    cells, dense, weeks,
+    cells, dense, weeks, todayKey,
     anchor: weeks > 4 && anchor > start ? cells[anchor - origin].key : '',
     weekLabel: WEEK_LABEL
   }

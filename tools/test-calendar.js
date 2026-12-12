@@ -20,6 +20,11 @@ function calendar(end) {
   practice.refresh.call(home)
   const hm = home.data.hm
   assert.equal(hm.cells.filter(c => c.isToday).length, 1)
+  assert.equal(hm.cells.find(c => c.isToday).key, hm.todayKey)
+  for (const c of hm.cells) {
+    if (c.empty) assert.equal(c.day, undefined)
+    else assert.equal(c.day, Number(c.key.slice(-2)))
+  }
   assert.deepEqual(hm.weekLabel, ['一', '二', '三', '四', '五', '六', '日'])
   assert.equal(hm.weeks, Math.ceil(hm.cells.length / hm.weekLabel.length))
   return hm
@@ -63,6 +68,8 @@ assert.equal(hm.cells.findIndex(c => c.isToday) - anchor, 14)
 assert.equal(hm.cells.filter(c => c.month).length, 5)
 assert(hm.cells.every(c => !c.month || c.label))
 assert.equal(hm.cells.find(c => !c.empty).label, '')
+assert.deepEqual(hm.cells.filter(c => c.portraitMonth).map(c => [c.portraitMonth, c.day]),
+  [[7, 19], [8, 1], [9, 1], [10, 1], [11, 1]])
 assert.deepEqual(labels(hm).slice(-10), [1, 10, 20, 26, 27, 28, 29, 30, 31, 1])
 // 平年和闰年二月，以及 30、31 天的月份。
 const months = calendar('2028-03-02')
@@ -92,4 +99,4 @@ now = new RealDate('2026-11-01T23:30:00').getTime()
 assert.deepEqual(labels(calendar('2026-11-30')), [28, 29, 30, 31, 1, 10, 20, 30])
 now = new RealDate('2026-11-02T00:30:00').getTime()
 assert.deepEqual(labels(calendar('2026-11-30')), [31, 1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30])
-console.log('21天分界、夏令时、跨年连续日历、自然周切换、月末标签、跨日重做和动态色阶通过')
+console.log('21天分界、夏令时、跨年连续日历、自然周切换、月末标签、竖屏逐日显示、跨日重做和动态色阶通过')
