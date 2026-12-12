@@ -35,7 +35,7 @@ function buildHeatmap(examDate) {
     const n = daily[key] || 0
     const label = date.getUTCDate()
     const weekday = date.getUTCDay()
-    const showDay = !dense || label === 1 || weekday === 1 || weekday === 0 || day === start || day === exam
+    const showDay = !dense || label === 1 || weekday === 1 || weekday === 5 || day === start || day === exam
     // 连续色阶，刷题量超过十题后仍能体现差异。
     const heat = n ? +(0.14 + 0.85 * n / (n + 24)).toFixed(3) : 0
     cells.push({

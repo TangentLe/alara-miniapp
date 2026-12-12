@@ -22,7 +22,9 @@ function calendar(end) {
   assert.equal(hm.cells.filter(c => c.isToday).length, 1)
   return hm
 }
-assert(!calendar('2026-11-17').dense)
+const normal = calendar('2026-11-17')
+assert(!normal.dense)
+assert.equal(normal.cells.find(c => c.key === '2026-11-08').label, 8)
 let hm = calendar('2026-11-18')
 assert(hm.dense)
 assert.equal(hm.cells.filter(c => !c.empty).length, 22)
@@ -31,7 +33,10 @@ assert.equal(hm.cells.find(c => c.key === '2026-10-29').label, '')
 assert.equal(hm.cells.find(c => c.key === '2026-10-28').label, 28)
 assert.equal(hm.cells.find(c => c.key === '2026-11-01').label, 1)
 assert.equal(hm.cells.find(c => c.key === '2026-11-02').label, 2)
+assert.equal(hm.cells.find(c => c.key === '2026-11-06').label, 6)
+assert.equal(hm.cells.find(c => c.key === '2026-11-08').label, '')
 assert.equal(hm.cells.at(-1).label, 18)
+assert.equal(calendar('2026-11-22').cells.at(-1).label, 22)
 hm = calendar('2027-12-31')
 // 超过一年也不拆页，首尾和中间的每一天都能在同一份网格中找到。
 assert(!('page' in hm || 'pages' in hm))
