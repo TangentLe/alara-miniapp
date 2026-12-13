@@ -17,7 +17,7 @@
         <include src="./exam.wxml" />
       </scroll-view>
       <view wx:if="{{!landscape}}" class="exam-footer">
-        <view class="btn btn-primary" bindtap="start" hover-class="press-down" hover-start-time="0" hover-stay-time="55">开始考试</view>
+        <view class="btn btn-primary" bindtap="start" hover-class="press-down" hover-start-time="0" hover-stay-time="55">{{resumeExam ? '继续考试' : '开始考试'}}</view>
       </view>
     </view>
     <scroll-view class="panel" scroll-y show-scrollbar="{{false}}" aria-hidden="{{active !== 2}}">

@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "成绩",
   "usingComponents": {
+    "iso-text": "/components/iso-text/iso-text",
     "q-card": "/components/q-card/q-card"
   }
 }

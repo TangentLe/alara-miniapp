@@ -1,14 +1,17 @@
 @import "../landscape.wxss";
 
 .paper {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  --sheet-width: 434rpx;
   background: var(--bg);
 }
 
 /* 顶部：返回 / 题号 / 细进度条 */
 .topbar {
-  position: sticky;
-  top: 0;
+  flex: none;
   z-index: 10;
   background: var(--bg);
 }
@@ -34,7 +37,15 @@
   color: var(--text);
 }
 
-.body { padding: 8rpx 32rpx 220rpx; }
+.paper-pager { flex: 1; min-height: 0; width: 100%; }
+.paper-scroll { height: 100%; }
+.paper-center {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12rpx 32rpx;
+}
+.paper-center .qcard-wrap { flex: none; margin: auto 0; }
 
 .counter {
   flex: none;
@@ -49,18 +60,9 @@
 
 .qcard-wrap { padding-bottom: 28rpx; }
 
-.mtip {
-  margin-top: 24rpx;
-  font-size: 24rpx;
-  text-align: center;
-}
-
 /* 底部操作栏 */
 .bottom {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: none;
   z-index: 20;
   display: flex;
   gap: 16rpx;
@@ -117,14 +119,18 @@
   right: 0;
   bottom: 0;
   z-index: 40;
-  max-height: 82vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  max-height: 84vh;
+  overflow: hidden;
   padding: 32rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
   background: var(--card);
   border-radius: 24rpx 24rpx 0 0;
 }
 
-.sheet-head { margin-bottom: 8rpx; }
+.sheet-head { flex: none; margin-bottom: 8rpx; }
+.sheet-scroll { flex: 0 1 auto; min-height: 0; }
+.section-title { margin: 16rpx 0 10rpx; color: var(--text-2); font-size: 26rpx; font-weight: 500; }
 
 .sheet-title {
   font-size: 32rpx;
@@ -136,7 +142,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16rpx;
-  margin: 24rpx 0 8rpx;
+  margin-bottom: 8rpx;
 }
 
 .cell {
@@ -164,26 +170,53 @@
 }
 
 .sheet-foot {
-  margin-top: 24rpx;
+  flex: none;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 16rpx;
+  margin-top: 24rpx;
 }
-
-.sheet-foot .btn-primary { border-radius: 44rpx; }
-.sheet-close { height: 80rpx; }
-
+.sheet-foot .btn { width: var(--sheet-width); max-width: 100%; border-radius: 34rpx; }
+.tablet-portrait { --sheet-width: 288px; }
+.tablet-portrait .sheet, .landscape.paper .sheet {
+  margin: 0 auto;
+  max-width: 680px;
+  padding: 18px 18px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 20px 20px 0 0;
+  font-size: 15px;
+}
+.tablet-portrait .sheet-title { font-size: 18px; }
+.tablet-portrait .sheet-head, .landscape .sheet-head { margin: 0; }
+.tablet-portrait .sheet-grid, .landscape .sheet-grid { padding: 0; margin: 0; gap: 7px; }
+.tablet-portrait .cell { width: calc((100% - 63px) / 10); height: 42px; font-size: 16px; border-radius: 9px; }
+.tablet-portrait .section-title, .landscape .section-title { margin: 10px 0 6px; font-size: 15px; }
+.tablet-portrait .sheet-foot { gap: 10px; margin-top: 16px; }
+.tablet-portrait .sheet-foot .btn { height: 50px; font-size: 17px; border-radius: 17px; }
+.landscape.paper { --sheet-width: 240px; }
+.landscape.paper .bottom { position: absolute; bottom: 0; right: 0; }
 .landscape.paper .topbar { background: var(--card); border-bottom: 1px solid var(--line); }
 .landscape .counter { font-size: 15px; }
 .landscape .topbar-row { gap: 12px; }
 .landscape .bbtn { gap: 3px; }
 .landscape .bbtn-count { font-size: 12px; }
-.landscape .wide-tip { font-size: 12px; }
-.landscape.paper .sheet { padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-.landscape .sheet-head { padding: 0 16px; margin: 0; }
-.landscape .sheet-grid { margin: 6px 0; }
-.landscape .sheet-foot { flex-direction: row; padding: 0 16px; margin: 0; gap: 10px; }
-.landscape .sheet-foot .btn { flex: 1; }
+.landscape .sheet-foot { flex-direction: row; justify-content: center; margin: 14px 0 0; gap: 10px; }
+.landscape .sheet-foot .btn { border-radius: 15px; }
+.landscape .cell-cur, .tablet-portrait .cell-cur { box-shadow: inset 0 0 0 2px var(--text); }
 @media (max-width: 959px) {
-  .landscape .wide-tip, .landscape .bbtn-count { display: none; }
+  .landscape .bbtn-count { display: none; }
+}
+@media (min-width: 1000px) and (min-height: 650px) {
+  .landscape.paper { --sheet-width: 306px; }
+  .landscape .sheet-foot .btn { height: 54px; border-radius: 19px; }
+}
+@media (max-height: 500px) {
+  .landscape.paper { --sheet-width: 212px; }
+  .landscape.paper .sheet {
+    max-height: 94vh;
+    padding: 8px max(16px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+  .landscape .sheet-foot { margin-top: 8px; }
+  .landscape .section-title { font-size: 13px; margin: 4px 0; }
+  .landscape .cell { height: 30px; }
 }

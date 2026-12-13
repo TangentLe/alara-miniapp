@@ -507,3 +507,18 @@
   box-shadow: none;
 }
 .tags.answer-down { transform: scale(.96); transition-duration: .06s; }
+
+/* 试卷横屏两栏各自利用空余高度，长题和长选项从顶部开始滚动。 */
+.exam-layout .prompt-pad, .exam-layout .options-pad {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: auto;
+  box-sizing: border-box;
+}
+.exam-layout .prompt-pad::before, .exam-layout .prompt-pad::after,
+.exam-layout .options-pad::before, .exam-layout .options-pad::after {
+  content: '';
+  flex: 1 0 0;
+}
+.exam-layout .opts, .exam-layout .optgrid { flex: none; margin-top: 0; }

@@ -3,7 +3,9 @@ const theme = require('../../../utils/theme')
 const bank = require('../../../utils/bank')
 
 const LETTERS = 'ABCDE'
-const PAPER_KEY = 'qz_lastExam'
+const { KEY: PAPER_KEY } = require('../../../utils/exam-session')
+const preview = require('../../../utils/poster-preview')
+const scorePoster = require('./score-poster')
 
 function sortKeys(keys) {
   return (keys || []).slice().sort((a, b) => LETTERS.indexOf(a) - LETTERS.indexOf(b))
@@ -44,6 +46,8 @@ function buildReview(d) {
 
 Page({
   data: {
+    ...preview.data,
+    nav: { statusBarHeight: 0, navHeight: 0 },
     darkMode: theme.isDark(),
     loaded: false,
     totalScore: 120,
@@ -109,8 +113,16 @@ Page({
     })
   },
 
+  ...preview.actions,
+
+  onUnload() { this._posterTask = null },
+
+  shareScore() {
+    if (this.data.loaded) preview.open.call(this, '分享成绩', canvas => scorePoster.generate(canvas, this.data))
+  },
+
   again() {
-    wx.reLaunch({ url: '/pages/exam/exam' })
+    wx.redirectTo({ url: '/pkg/pages/paper/paper?fresh=1' })
   },
 
   home() {

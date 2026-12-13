@@ -6,12 +6,10 @@ const bank = require('../../../utils/bank')
 const shuffleUtil = require('../../../utils/shuffle')
 
 const LETTERS = 'ABCDE'
-const PAPER_KEY = 'qz_lastExam'
-const PAPER_SIZE = 50
+const session = require('../../../utils/exam-session')
+const { KEY: PAPER_KEY, SINGLE: SINGLE_TOTAL, MULTI: MULTI_TOTAL, SIZE: PAPER_SIZE } = session
 const SINGLE_SCORE = 2
 const MULTI_SCORE = 4
-const SINGLE_TOTAL = 40
-const MULTI_TOTAL = 10
 const PASS_SCORE = 90
 
 function pad2(n) {
@@ -43,23 +41,24 @@ Page({
     opts: [],
     states: {},
     answered: 0,
-    cells: [],
+    slides: [],
+    sections: [],
+    turnDuration: 230,
     sheetOpen: false,
     submitting: false,
     isFirst: true,
     isLast: false,
-    isMulti: false,
     nav: navbar.metrics()
   },
 
   onShow() { theme.sync(this) },
 
-  onLoad() {
-    this.setData({ nav: navbar.metrics() })
-    this.paper = this.createPaper()
-    this.setData({ total: this.paper.qids.length })
+  onLoad(options = {}) {
+    const draft = options.fresh === '1' ? null : session.readDraft()
+    this.paper = draft || this.createPaper()
+    this.setData({ nav: navbar.metrics(), total: this.paper.qids.length })
+    this.render(draft ? draft.idx : 0)
     this.persist()
-    this.render(0)
   },
 
   onResize(event) {
@@ -80,54 +79,62 @@ Page({
     }
   },
 
+  optionStates(i, opts) {
+    const states = {}
+    opts.forEach(o => { states[o.k] = this.paper.answers[i].includes(o.k) ? 'sel' : 'normal' })
+    return states
+  },
+
+  slide(i) {
+    const q = bank.byId(this.paper.qids[i])
+    const opts = buildOpts(q, this.paper.maps[i])
+    return { n: i + 1, q: { ...q, num: i + 1 }, opts, states: this.optionStates(i, opts) }
+  },
+
   render(i) {
     const total = this.data.total
-    if (i < 0 || i >= total) return
-    const q = bank.byId(this.paper.qids[i])
-    if (!q) return
-    const sel = this.paper.answers[i] || []
-    const opts = buildOpts(q, this.paper.maps[i])
-    const states = {}
-    opts.forEach(o => { states[o.k] = sel.indexOf(o.k) >= 0 ? 'sel' : 'normal' })
+    if (!Number.isInteger(i) || i < 0 || i >= total) return
+    // 滑块位置固定，仅挂载当前题及左右邻题，图片题也不必整卷预加载。
+    const slides = this.paper.qids.map((_, j) => Math.abs(i - j) <= 1 ? this.slide(j) : { n: j + 1 })
+    const cells = this.paper.answers.map((row, j) => ({ n: j + 1, done: row.length > 0, cur: i === j }))
+    const sections = [
+      { title: '单选题', cells: cells.slice(0, SINGLE_TOTAL) },
+      { title: '多选题', cells: cells.slice(SINGLE_TOTAL) }
+    ]
+    const { q, opts, states } = slides[i]
+    const jump = Math.abs(i - this.data.idx) > 1
     this.setData({
-      idx: i,
-      q: Object.assign({}, q, { num: i + 1 }),
-      opts: opts,
-      states: states,
-      isFirst: i === 0,
-      isLast: i === total - 1,
-      isMulti: q.type === 'multi'
+      idx: i, q, opts, states, slides, sections,
+      answered: cells.filter(cell => cell.done).length,
+      isFirst: i === 0, isLast: i === total - 1,
+      turnDuration: jump ? 0 : 230
+    }, () => {
+      if (jump) this.setData({ turnDuration: 230 })
     })
-    this.syncSheet(i)
   },
 
-  /** 答题卡格子与已答数量 */
-  syncSheet(current) {
-    const cells = this.paper.qids.map((qid, i) => ({
-      n: i + 1,
-      done: (this.paper.answers[i] || []).length > 0,
-      cur: i === current
-    }))
-    let answered = 0
-    cells.forEach(c => { if (c.done) answered++ })
-    this.setData({ cells: cells, answered: answered })
+  // 按钮和答题卡也会改变 current，只消费原生手势触发的翻页。
+  onSwipe(e) {
+    if (e.detail.source === 'touch' && !this.data.sheetOpen) this.go(e.detail.current)
   },
 
-  /** 把当前作答状态写入本地，供成绩页读取 */
   persist() {
-    const rec = {
-      qids: this.paper.qids.slice(),
-      maps: this.paper.maps.map(m => m.slice()),
-      answers: this.paper.answers.map(a => (a || []).slice()),
-      done: false
+    if (this.data.submitting) return
+    try {
+      wx.setStorageSync(PAPER_KEY, { ...this.paper, idx: this.data.idx, done: false })
+      this._saveFailed = false
+    } catch (e) {
+      if (!this._saveFailed) wx.showToast({ title: '本次进度未保存，请检查存储空间', icon: 'none' })
+      this._saveFailed = true
     }
-    try { wx.setStorageSync(PAPER_KEY, rec) } catch (e) {}
   },
 
   onChoose(e) {
-    if (this.data.submitting) return
+    if (this.data.submitting || this.data.sheetOpen) return
+    const source = e.currentTarget && e.currentTarget.dataset
+    if (source && source.index != null && Number(source.index) !== this.data.idx) return
     const k = e.detail.k
-    if (!k) return
+    if (!this.data.opts.some(o => o.k === k)) return
     const i = this.data.idx
     const q = this.data.q
     if (!q) return
@@ -139,15 +146,26 @@ Page({
       if (p >= 0) sel.splice(p, 1)
       else sel.push(k)
     }
+    // 点选只更新当前题和对应的答题格，保持相邻题及图片节点不动。
+    const wasDone = this.paper.answers[i].length > 0
     this.paper.answers[i] = sel
-    this.render(i)
+    const states = this.optionStates(i, this.data.opts)
+    const done = sel.length > 0
+    const section = i < SINGLE_TOTAL ? 0 : 1
+    const cell = section ? i - SINGLE_TOTAL : i
+    this.setData({
+      states,
+      ['slides[' + i + '].states']: states,
+      ['sections[' + section + '].cells[' + cell + '].done']: done,
+      answered: this.data.answered + Number(done) - Number(wasDone)
+    })
     this.persist()
   },
 
   go(i) {
-    if (i < 0 || i >= this.data.total || i === this.data.idx) return
+    if (this.data.submitting || !Number.isInteger(i) || i < 0 || i >= this.data.total || i === this.data.idx) return
     this.render(i)
-    wx.pageScrollTo({ scrollTop: 0, duration: 0 })
+    this.persist()
   },
 
   onPrev() {
@@ -177,10 +195,10 @@ Page({
 
   onBack() {
     this.setData({ sheetOpen: false })
-    const left = this.data.total - this.data.answered
-    const content = left > 0
-      ? '还有 ' + left + ' 道题未作答，退出后本次作答不会保留，确认退出？'
-      : '退出后本次作答不会保留，确认退出？'
+    this.persist()
+    const content = this._saveFailed
+      ? '最新进度未能保存，仍要退出吗？'
+      : '进度已保存在本机，下次可从第 ' + (this.data.idx + 1) + ' 题继续。'
     wx.showModal({
       confirmColor: theme.modal.confirm,
       title: '退出答题',
@@ -250,8 +268,6 @@ Page({
           singleScore += SINGLE_SCORE
           singleRight++
         }
-      } else {
-        store.addWrong(qid, 'exam')
       }
       detail.push({
         i: i + 1,
@@ -288,7 +304,14 @@ Page({
       answers: p.answers.map(a => (a || []).slice()),
       detail: detail
     }
-    try { wx.setStorageSync(PAPER_KEY, last) } catch (e) {}
+    try {
+      wx.setStorageSync(PAPER_KEY, last)
+    } catch (e) {
+      this.setData({ submitting: false })
+      wx.showToast({ title: '交卷失败，请检查存储空间后重试', icon: 'none' })
+      return
+    }
+    detail.forEach(d => { if (!d.ok) store.addWrong(d.qid, 'exam') })
 
     store.addHistory({
       date: date,

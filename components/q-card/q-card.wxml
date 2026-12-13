@@ -1,4 +1,4 @@
-<view wx:if="{{split}}" class="split {{tablet ? 'tablet' : ''}}">
+<view wx:if="{{split}}" class="split {{exam ? 'exam-layout' : ''}} {{tablet ? 'tablet' : ''}}">
   <!-- 题干超长时单独滚动，换题后按题号重建以回到顶部。 -->
   <block wx:if="{{tablet}}">
     <view class="tablet-heading {{longStem ? 'long-stem' : ''}}" wx:for="{{[q]}}" wx:key="id">

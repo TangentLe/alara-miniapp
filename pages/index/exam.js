@@ -2,6 +2,7 @@
 const store = require('../../utils/store')
 const pkg = require('../../utils/pkg')
 
+const session = require('../../utils/exam-session')
 const RECENT_LIMIT = 5
 
 module.exports = {
@@ -11,7 +12,8 @@ module.exports = {
       { name: '法律法规', pct: 30, color: 'var(--chart-green)' },
       { name: '专业实务', pct: 40, color: 'var(--chart-gold)' }
     ],
-    recent: []
+    recent: [],
+    resumeExam: false
   },
 
   refresh() {
@@ -26,7 +28,7 @@ module.exports = {
         pass: item.pass === true || (item.pass === undefined && score >= 90)
       }
     })
-    this.setData({ recent: recent })
+    this.setData({ recent, resumeExam: !!session.readDraft() })
   },
 
   actions: {

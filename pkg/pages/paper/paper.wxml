@@ -1,4 +1,4 @@
-<view class="{{darkMode ? 'theme-dark' : ''}} paper {{nav.landscape ? 'landscape' : ''}}">
+<view class="{{darkMode ? 'theme-dark' : ''}} paper {{nav.landscape ? 'landscape' : (nav.tabletPortrait ? 'tablet-portrait' : '')}}">
   <view class="topbar" style="padding-top: {{nav.statusBarHeight}}px">
     <view class="topbar-row" style="padding-right: {{nav.buttonRight}}px; {{nav.landscape ? 'height:' + nav.navHeight + 'px;' : ''}}">
       <view class="back touch-link" bindtap="onBack" hover-class="link-down" hover-start-time="0" hover-stay-time="55">‹</view>
@@ -9,23 +9,25 @@
     </view>
   </view>
 
-  <view class="body">
-    <view class="card qcard-wrap" wx:if="{{q}}">
-      <q-card
-        split="{{nav.landscape}}"
-        tablet="{{nav.tablet}}"
-        q="{{q}}"
-        opts="{{opts}}"
-        states="{{states}}"
-        disabled="{{false}}"
-        bindchoose="onChoose"
-      />
-      <view class="mtip t3" wx:if="{{isMulti && !nav.landscape}}">多选题：全部选对且不选错，才得分</view>
-    </view>
-  </view>
+  <swiper class="paper-pager" current="{{idx}}" duration="{{turnDuration}}" bindchange="onSwipe">
+    <swiper-item wx:for="{{slides}}" wx:key="n">
+      <block wx:if="{{item.q}}">
+        <q-card wx:if="{{nav.landscape}}" split="{{true}}" tablet="{{nav.tablet}}" exam="{{true}}"
+          q="{{item.q}}" opts="{{item.opts}}" states="{{item.states}}" data-index="{{index}}"
+          disabled="{{index !== idx || submitting}}" bindchoose="onChoose" bindopensheet="openSheet" />
+        <scroll-view wx:else class="paper-scroll" scroll-y>
+          <view class="paper-center">
+            <view class="card qcard-wrap">
+              <q-card q="{{item.q}}" opts="{{item.opts}}" states="{{item.states}}" data-index="{{index}}"
+                disabled="{{index !== idx || submitting}}" bindchoose="onChoose" bindopensheet="openSheet" />
+            </view>
+          </view>
+        </scroll-view>
+      </block>
+    </swiper-item>
+  </swiper>
 
   <view class="bottom">
-    <text class="wide-tip t3" wx:if="{{nav.landscape && isMulti}}">多选题须全部选对</text>
     <view class="bbtn bbtn-plain {{isFirst ? 'bbtn-off' : ''}}" bindtap="onPrev" hover-class="press-down" hover-start-time="0" hover-stay-time="55">上一题</view>
     <view class="bbtn bbtn-primary" wx:if="{{!isLast}}" bindtap="onNext" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一题</view>
     <view class="bbtn bbtn-primary" wx:else bindtap="onSubmit" hover-class="press-down" hover-start-time="0" hover-stay-time="55">交卷</view>
@@ -41,18 +43,20 @@
       <text class="t3 mono">已答 {{answered}} / {{total}}</text>
     </view>
 
-    <view class="sheet-grid">
-      <view
-        wx:for="{{cells}}"
-        wx:key="n"
-        class="cell {{item.done ? 'cell-done' : ''}} {{item.cur ? 'cell-cur' : ''}} touch-link"
-        data-n="{{item.n}}"
-        bindtap="goTo" hover-class="link-down" hover-start-time="0" hover-stay-time="55">{{item.n}}</view>
-    </view>
+    <scroll-view class="sheet-scroll" scroll-y>
+      <view class="sheet-section" wx:for="{{sections}}" wx:key="title" wx:for-item="section">
+        <view class="section-title">{{section.title}}</view>
+        <view class="sheet-grid">
+          <view wx:for="{{section.cells}}" wx:key="n"
+            class="cell {{item.done ? 'cell-done' : ''}} {{item.cur ? 'cell-cur' : ''}} touch-link"
+            data-n="{{item.n}}" bindtap="goTo" hover-class="link-down" hover-start-time="0" hover-stay-time="55">{{item.n}}</view>
+        </view>
+      </view>
+    </scroll-view>
 
     <view class="sheet-foot">
       <view class="btn btn-primary" bindtap="onSubmit" hover-class="press-down" hover-start-time="0" hover-stay-time="55">交卷</view>
-      <view class="btn btn-plain sheet-close" bindtap="closeSheet" hover-class="press-down" hover-start-time="0" hover-stay-time="55">继续答题</view>
+      <view class="btn btn-plain" bindtap="closeSheet" hover-class="press-down" hover-start-time="0" hover-stay-time="55">继续答题</view>
     </view>
   </view>
 </view>

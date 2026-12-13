@@ -1,6 +1,10 @@
 <view class="{{darkMode ? 'theme-dark' : ''}} page">
   <block wx:if="{{loaded}}">
     <view class="card score-card">
+      <view class="score-share touch-link" bindtap="shareScore" aria-label="分享成绩" aria-role="button"
+        hover-class="link-down" hover-start-time="0" hover-stay-time="55">
+        <view class="poster-share-icon"></view>
+      </view>
       <view class="score-line">
         <text class="score mono {{pass ? 'score-ok' : 'score-bad'}}">{{score}}</text>
         <text class="score-max t3 mono">/ {{totalScore}}</text>
@@ -51,6 +55,10 @@
           <text class="t3">正确答案</text>
           <text class="mono ans-ok">{{item.ansText}}</text>
         </view>
+        <view wx:if="{{item.q.exp}}" class="review-exp">
+          <text class="exp-title">解析</text>
+          <iso-text text="{{item.q.exp}}" />
+        </view>
       </view>
     </block>
   </block>
@@ -59,4 +67,5 @@
     <view class="empty">暂无考试成绩</view>
     <view class="btn btn-primary empty-btn" bindtap="again" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去考试</view>
   </block>
+  <include src="../../../components/poster-preview.wxml" />
 </view>

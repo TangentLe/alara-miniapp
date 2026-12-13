@@ -96,14 +96,6 @@
   align-items: center;
   justify-content: center;
 }
-.hm-share-icon {
-  width: 17px;
-  height: 17px;
-  background: var(--brand);
-  --share-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 14V2m-5 5 5-5 5 5M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2'/%3E%3C/svg%3E");
-  -webkit-mask: var(--share-icon) center / contain no-repeat;
-  mask: var(--share-icon) center / contain no-repeat;
-}
 .hm-week, .hm-grid {
   display: grid;
 }
