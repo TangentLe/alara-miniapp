@@ -40,14 +40,14 @@
           <text class="entry-title">复习卡</text>
           <text class="entry-arrow">→</text>
         </view>
-        <view class="entry-desc t3">翻转卡片，先回忆再看答案</view>
+        <view class="entry-desc t3">翻转卡片回忆</view>
       </view>
       <view class="card entry" bindtap="goList" hover-class="press-down" hover-start-time="0" hover-stay-time="55">
         <view class="entry-head">
           <text class="entry-title">错题列表</text>
           <text class="entry-arrow">→</text>
         </view>
-        <view class="entry-desc t3">按错误次数排序，逐题查看</view>
+        <view class="entry-desc t3">按错误次数排序</view>
       </view>
     </view>
 
