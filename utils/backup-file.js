@@ -29,12 +29,16 @@ function cleanExpired() {
 }
 
 // 电脑用系统另存为，手机由本人在微信里选择接收备份的会话。
-function download() {
+async function download() {
   const platform = wx.getDeviceInfo ? wx.getDeviceInfo().platform : wx.getSystemInfoSync().platform
   const desktop = ['mac', 'windows', 'linux'].includes(platform)
   const disk = desktop && wx.saveFileToDisk
   if (!wx.getFileSystemManager || (!disk && !wx.shareFileMessage)) {
     notice('当前微信不支持导出文件，请更新后重试')
+    return
+  }
+  if (!wx.getRandomValues) {
+    notice('当前微信不支持加密备份，请更新微信')
     return
   }
   const fs = wx.getFileSystemManager()
@@ -47,8 +51,10 @@ function download() {
   }
   try {
     const text = backup.snapshot()
-    fs.writeFileSync(filePath, text, 'utf8')
-    if (fs.readFileSync(filePath, 'utf8') !== text) throw new Error('备份写入不完整')
+    const crypto = require('./backup-crypto')
+    const buffer = await crypto.seal(text)
+    fs.writeFileSync(filePath, buffer)
+    if (crypto.open(fs.readFileSync(filePath)) !== text) throw new Error('备份写入不完整')
   } catch (e) {
     cleanup()
     notice('备份生成失败，请检查进度和存储空间')
@@ -101,19 +107,22 @@ function choose(onRestored) {
     return
   }
   wx.chooseMessageFile({
-    count: 1, type: 'file', extension: ['txt', 'backup'],
+    count: 1, type: 'file', extension: ['backup'],
     success(res) {
+      const crypto = require('./backup-crypto')
       const file = res.tempFiles && res.tempFiles[0]
-      if (!file || !/\.(txt|backup)$/i.test(file.name) || !file.path ||
-          !Number.isFinite(file.size) || file.size <= 0 || file.size > backup.MAX_BYTES) {
-        notice('请选择 .backup 或 .txt 进度文件')
+      if (!file || !/\.backup$/i.test(file.name) || !file.path ||
+          !Number.isFinite(file.size) || file.size <= 0 || file.size > crypto.MAX_BYTES) {
+        notice('请选择有效的 .backup 加密备份')
         return
       }
       try {
-        const text = wx.getFileSystemManager().readFileSync(file.path, 'utf8')
-        confirmRestore(backup.decode(text.replace(/^\uFEFF/, '')), onRestored)
+        const buffer = wx.getFileSystemManager().readFileSync(file.path)
+        if (buffer.byteLength !== file.size) throw new Error('文件不完整')
+        confirmRestore(backup.decode(crypto.open(buffer)), onRestored)
       } catch (e) {
-        notice(e.message === '备份与当前题库不匹配' ? e.message : '文件无效或版本不兼容，未更改进度')
+        const known = ['备份与当前题库不匹配', '请选择新版加密备份']
+        notice(known.includes(e.message) ? e.message : '备份校验失败，未更改进度')
       }
     },
     fail(err) { if (!cancelled(err)) notice('无法读取文件，请从微信聊天中选择备份') }

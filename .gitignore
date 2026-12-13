@@ -10,3 +10,6 @@ project.private.config.json
 
 # 日志
 *.log
+
+# 正式版备份密钥由构建机器单独保管
+/utils/backup-key.local.js

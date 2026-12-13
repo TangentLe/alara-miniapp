@@ -13,6 +13,7 @@ const memory = {
 }
 let url, picker, confirm, file, previous, quiz
 global.wx = {
+  getRandomValues: ({length, success}) => success({randomValues: new ArrayBuffer(length)}),
   getStorageSync: key => memory[key],
   setStorageSync: (key, value) => { memory[key] = value },
   getWindowInfo: () => ({ windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }),
@@ -31,7 +32,7 @@ function attach(page) {
 async function test() {
   const home = attach(require('../pages/index/home')(0))
   store.markAnswer(sample.id, false)
-  file = backup.snapshot()
+  file = await require('../utils/backup-crypto').seal(backup.snapshot())
   for (const key of Object.keys(memory)) delete memory[key]
   memory[K.exam] = '2027-01-21'
   home.onLoad()
@@ -94,7 +95,7 @@ async function test() {
   assert(!home.data.shelfOpen && !home.data.searchActive)
   home.openShelf()
   home.restoreProgress()
-  picker({ tempFiles: [{ name: 'a.backup', path: 'a', size: file.length }] })
+  picker({ tempFiles: [{ name: 'a.backup', path: 'a', size: file.byteLength }] })
   assert.equal(home.data.stats.answered, 1)
   assert.equal(home.data.stats.examDate, '2027-01-21')
   confirm({ confirm: true })
