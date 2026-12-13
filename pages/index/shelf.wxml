@@ -26,7 +26,7 @@
           <text>恢复进度</text>
         </view>
       </view>
-      <view class="shelf-note">仅含学习记录，可将 .txt 发给文件传输助手</view>
+      <view class="shelf-note">仅备份学习记录，可发送给文件传输助手</view>
     </view>
     <view wx:if="{{searching}}" class="shelf-results {{found ? 'has-results' : ''}}">
       <view class="result-caption">{{found ? '找到 ' + found + ' 道题' : '未找到题目，试试其他关键词或题号'}}</view>

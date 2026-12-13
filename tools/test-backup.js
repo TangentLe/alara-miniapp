@@ -41,7 +41,7 @@ global.wx = {
   getFileSystemManager: () => fs,
   shareFileMessage(o) {
     shared = o
-    o.success()
+    if (o.success) o.success()
     if (o.complete) o.complete()
   },
   saveFileToDisk(o) { disk = o.filePath; o.complete() },
@@ -56,9 +56,9 @@ assert.equal(data.results[today].right, 3)
 assert(!data.results[earlier])
 assert.deepEqual(JSON.parse(text).distribution, [1, 0, 0, 0])
 files.download()
-assert.match(shared.fileName, /^RT-study-\d{13}\.txt$/)
+assert.match(shared.fileName, /^RT-study-\d{13}\.backup$/)
 assert.equal(shared.filePath, wx.env.USER_DATA_PATH + '/' + shared.fileName)
-assert(!message.includes('已发送'))
+assert.equal(message, undefined)
 // 模拟聊天在分享接口返回后才读取文件，并且此时用户又点了一次下载。
 const first = shared.filePath
 files.download()
@@ -67,11 +67,13 @@ sent = fs.readFileSync(first)
 assert.equal(sent, text)
 assert.equal(fs.readFileSync(shared.filePath), text)
 const stale = 'wxfile://usr/RT-study-' + (ts - 25 * 3600000) + '.txt'
+const expiredBackup = stale.replace('.txt', '.backup')
 const unrelated = 'wxfile://usr/notes.txt'
 local.set(stale, text)
+local.set(expiredBackup, text)
 local.set(unrelated, 'keep')
 files.cleanExpired()
-assert(!local.has(stale))
+assert(!local.has(stale) && !local.has(expiredBackup))
 assert(local.has(first) && local.has(unrelated))
 const writeFile = fs.writeFileSync
 fs.writeFileSync = (path, value) => writeFile(path, value.slice(0, 30))
@@ -82,7 +84,7 @@ assert.match(message, /生成失败/)
 fs.writeFileSync = writeFile
 wx.getDeviceInfo = () => ({ platform: 'windows' })
 files.download()
-assert.match(disk, /\.txt$/)
+assert.match(disk, /\.backup$/)
 assert(!local.has(disk))
 assert.equal(fs.readFileSync(first), text)
 

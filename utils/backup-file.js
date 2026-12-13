@@ -20,7 +20,7 @@ function cleanExpired() {
   try {
     const fs = wx.getFileSystemManager()
     for (const name of fs.readdirSync(dir)) {
-      const match = /^RT-study-(\d{13})\.txt$/.exec(name)
+      const match = /^RT-study-(\d{13})\.(?:backup|txt)$/.exec(name)
       if (match && Number(match[1]) < cutoff) {
         try { fs.unlinkSync(dir + '/' + name) } catch (e) {}
       }
@@ -40,7 +40,7 @@ function download() {
   const fs = wx.getFileSystemManager()
   cleanExpired()
   lastExport = Math.max(Date.now(), lastExport + 1)
-  const fileName = 'RT-study-' + lastExport + '.txt'
+  const fileName = 'RT-study-' + lastExport + '.backup'
   const filePath = wx.env.USER_DATA_PATH + '/' + fileName
   const cleanup = () => {
     try { fs.unlinkSync(filePath) } catch (e) {}
@@ -61,10 +61,7 @@ function download() {
     if (disk) {
       wx.saveFileToDisk({ filePath, success: () => notice('备份已保存'), fail, complete: cleanup })
     } else {
-      wx.shareFileMessage({
-        filePath, fileName, fail,
-        success: () => notice('请在微信聊天中确认文件已送达')
-      })
+      wx.shareFileMessage({ filePath, fileName, fail })
     }
   } catch (e) {
     cleanup()
@@ -109,7 +106,7 @@ function choose(onRestored) {
       const file = res.tempFiles && res.tempFiles[0]
       if (!file || !/\.(txt|backup)$/i.test(file.name) || !file.path ||
           !Number.isFinite(file.size) || file.size <= 0 || file.size > backup.MAX_BYTES) {
-        notice('请选择 .txt 或 .backup 进度文件')
+        notice('请选择 .backup 或 .txt 进度文件')
         return
       }
       try {
