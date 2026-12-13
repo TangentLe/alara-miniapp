@@ -125,6 +125,8 @@ Page({
       const pos = store.getPosition()
       const byId = pos.id ? queue.indexOf(pos.id) : -1
       idx = byId >= 0 ? byId : Math.min(pos.order || 0, queue.length - 1)
+    } else if (mode === 'search') {
+      queue = bank.all().filter(q => q.id === query.id).map(q => q.id)
     } else if (mode === 'random') {
       queue = bank.buildQueue('random')
     } else if (mode === 'fav') {
@@ -142,9 +144,9 @@ Page({
       }
     }
 
-    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题' }[mode] || '刷题'
+    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
 
-    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode !== 'wrong' && mode !== 'fav' }, () => {
+    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
       this.refreshToday()
       if (!queue.length) {
         this.setData({ finished: true, rate: 0 })
@@ -379,13 +381,13 @@ Page({
       states, answerText, submitted: true, correct: ok, selected, stat,
       scrollTop: highlight ? this.nextScrollTop() : this.data.scrollTop,
       banner: ok
-        ? { type: 'ok', title: '回答正确' }
+        ? { type: 'ok', title: '回答正确', exp: mode === 'search' ? q.exp || '' : '' }
         : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '', highlight },
       history: history, viewPos: history.length, reviewing: false
     }, () => this.fitWrongAnswer())
     this.refreshToday()
 
-    if (ok) {
+    if (ok && mode !== 'search') {
       this._nextTimer = setTimeout(() => this.next(), 260)
     }
   },
@@ -407,7 +409,7 @@ Page({
     const d = this.data
     if (!d.queue.length) return null
     if (dir === 'next' && !d.reviewing) {
-      if (!d.submitted || d.correct) return null
+      if (!d.submitted || d.correct || d.mode === 'search') return null
       const target = this.prepareQuestion(d.idx + 1)
       if (!target) return { dir, kind: 'finish' }
       return { ...target, dir, kind: 'advance', states: {}, banner: null }
@@ -638,6 +640,10 @@ Page({
   },
 
   back() {
+    if (this.data.mode === 'search') {
+      wx.navigateBack()
+      return
+    }
     if (this.data.finished) {
       wx.reLaunch({ url: '/pages/index/index' })
       return

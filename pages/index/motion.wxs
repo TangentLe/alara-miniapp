@@ -28,6 +28,7 @@ function shift(x, vertical) {
 function changeAxis(vertical, previous, owner) {
   var s = owner.getState()
   s.vertical = vertical
+  s.shelfDrag = false
   if (s.pos === undefined) return
   s.run++
   s.tracking = false
@@ -91,6 +92,8 @@ function start(event, owner) {
   var target = event.target
   var axis = target && target.dataset && target.dataset.calendarAxis
   if (axis === 'x' && !s.vertical) return cancel(event, owner)
+  s.calendarX = axis === 'x'
+  s.shelfDrag = false
   s.calendarY = axis === 'y'
   if (event.touches.length !== 1) return cancel(event, owner)
   var point = event.touches[0]
@@ -128,6 +131,13 @@ function move(event, owner) {
   var dy = point.clientY - s.y
   var distance = s.vertical ? dy : dx
   var cross = s.vertical ? dx : dy
+  // 仅刷题页内容区右滑打开工具层。横排日历、导航拖动和手机上下翻页各自独立。
+  if (!s.drag && !s.nav && !s.calendarX && s.target === 0 &&
+      dx >= 5 && dx > Math.abs(dy) * 1.5) s.shelfDrag = true
+  if (s.shelfDrag) {
+    s.pull = dx
+    return false
+  }
   if (!s.drag) {
     if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return
     if (Math.abs(distance) < Math.abs(cross) * 1.15) {
@@ -169,6 +179,11 @@ function move(event, owner) {
 function end(event, owner) {
   var s = owner.getState()
   s.tracking = false
+  if (s.shelfDrag) {
+    s.shelfDrag = false
+    if (s.pull >= 54) owner.callMethod('openShelf', {})
+    return
+  }
   if (!s.drag) return
   s.drag = false
   var speed = event.timeStamp - s.lastTime > 80 ? 0 : s.velocity
@@ -188,6 +203,7 @@ function end(event, owner) {
 
 function cancel(event, owner) {
   var s = owner.getState()
+  s.shelfDrag = false
   s.tracking = false
   if (s.drag) settle(owner, s, s.target, 0)
   s.drag = false

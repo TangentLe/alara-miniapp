@@ -1,5 +1,6 @@
 const theme = require('../../utils/theme')
 const store = require('../../utils/store')
+const files = require('../../utils/backup-file')
 
 function today() {
   const d = new Date()
@@ -39,6 +40,14 @@ Page({
     const d = e.detail.value
     this.setData({ date: d })
     this.calc(d)
+  },
+
+  restoreProgress() {
+    files.choose(exam => {
+      if (!exam) return
+      if (getCurrentPages().length > 1) wx.navigateBack()
+      else wx.reLaunch({ url: '/pages/index/index' })
+    })
   },
 
   save() {

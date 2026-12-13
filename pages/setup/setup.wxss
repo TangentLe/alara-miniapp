@@ -31,6 +31,7 @@
 .bad { color: var(--bad); }
 
 .save { margin-top: 48rpx; }
+.restore-progress { padding: 14px 0; text-align: center; color: var(--brand); font-size: 14px; }
 
 /* 手机竖屏沿用原有比例。宽屏只增加两侧留白，避免 rpx 随屏宽放大表单。 */
 @media (orientation: landscape), (min-width: 550px) {

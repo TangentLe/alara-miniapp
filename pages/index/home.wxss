@@ -4,6 +4,7 @@
 @import "./wrong.wxss";
 @import "./landscape.wxss";
 @import "./tablet.wxss";
+@import "./shelf.wxss";
 
 .home {
   position: fixed;

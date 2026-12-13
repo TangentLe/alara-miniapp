@@ -5,6 +5,7 @@ const practice = require('./practice')
 const exam = require('./exam')
 const wrong = require('./wrong')
 const preview = require('../../utils/poster-preview')
+const shelf = require('./shelf')
 
 // 三条已有入口共用一套视图。滑动只移动视图，不改变路由或重新读取题库。
 module.exports = function home(initial) {
@@ -21,6 +22,7 @@ module.exports = function home(initial) {
       phoneLandscape: false,
       tabletPortrait: false,
       ...preview.data,
+      ...shelf.data,
       ...practice.data,
       ...exam.data,
       ...wrong.data
@@ -49,12 +51,16 @@ module.exports = function home(initial) {
       this.updateLayout()
       theme.sync(this)
       navLight.start(this)
+      this.refreshProgress()
+      if (this.data.active === 0 && !this.data.stats.examDate && !this.data.shelfOpen) {
+        this.setupTimer = setTimeout(() => this.goSetup(), 120)
+      }
+    },
+
+    refreshProgress() {
       practice.refresh.call(this)
       exam.refresh.call(this)
       wrong.refresh.call(this)
-      if (this.data.active === 0 && !this.data.stats.examDate) {
-        this.setupTimer = setTimeout(() => this.goSetup(), 120)
-      }
     },
 
     toggleTheme: theme.toggle,
@@ -81,6 +87,7 @@ module.exports = function home(initial) {
     },
 
     ...preview.actions,
+    ...shelf.actions,
     ...practice.actions,
     ...exam.actions,
     ...wrong.actions
