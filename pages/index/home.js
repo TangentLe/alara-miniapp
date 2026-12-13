@@ -76,6 +76,7 @@ module.exports = function home(initial) {
     },
 
     onUnload() {
+      this.discardBackup()
       navLight.stop(this)
       this._posterTask = null
       clearTimeout(this.setupTimer)

@@ -28,50 +28,76 @@ function cleanExpired() {
   } catch (e) {} // 清理失败不阻塞启动或导出
 }
 
-// 电脑用系统另存为，手机由本人在微信里选择接收备份的会话。
-async function download() {
+// 打开负一屏时生成并校验加密副本。这里只做本地准备，不打开分享面板。
+async function prepare() {
   const platform = wx.getDeviceInfo ? wx.getDeviceInfo().platform : wx.getSystemInfoSync().platform
   const desktop = ['mac', 'windows', 'linux'].includes(platform)
-  const disk = desktop && wx.saveFileToDisk
-  if (!wx.getFileSystemManager || (!disk && !wx.shareFileMessage)) {
-    notice('当前微信不支持导出文件，请更新后重试')
-    return
-  }
-  if (!wx.getRandomValues) {
-    notice('当前微信不支持加密备份，请更新微信')
-    return
+  const disk = desktop && !!wx.saveFileToDisk
+  if (!wx.getFileSystemManager || !wx.getRandomValues || (!disk && !wx.shareFileMessage)) {
+    throw new Error('请更新微信后导出加密备份')
   }
   const fs = wx.getFileSystemManager()
   cleanExpired()
   lastExport = Math.max(Date.now(), lastExport + 1)
   const fileName = 'RT-study-' + lastExport + '.backup'
   const filePath = wx.env.USER_DATA_PATH + '/' + fileName
-  const cleanup = () => {
-    try { fs.unlinkSync(filePath) } catch (e) {}
-  }
   try {
-    const text = backup.snapshot()
     const crypto = require('./backup-crypto')
+    const text = backup.snapshot()
     const buffer = await crypto.seal(text)
     fs.writeFileSync(filePath, buffer)
     if (crypto.open(fs.readFileSync(filePath)) !== text) throw new Error('备份写入不完整')
   } catch (e) {
-    cleanup()
-    notice('备份生成失败，请检查进度和存储空间')
-    return
+    try { fs.unlinkSync(filePath) } catch (err) {}
+    throw new Error('备份生成失败，请检查进度和存储空间')
+  }
+  return { filePath, fileName, disk }
+}
+
+function release(file) {
+  if (!file || file.released) return
+  file.released = true
+  // 已交给微信的文件不能随页面一起删除。电脑另存期间也要等到回调结束。
+  if (file.shared || file.busy) return
+  try { wx.getFileSystemManager().unlinkSync(file.filePath) } catch (e) {}
+}
+
+// 保持在用户 tap 的同步调用栈内，不在这里取随机数、加密或读写文件。
+function download(file, onMissing) {
+  if (!file || file.busy || file.released) return
+  const { filePath, fileName, disk } = file
+  file.busy = true
+  const complete = () => {
+    file.busy = false
+    if (disk && file.released) {
+      try { wx.getFileSystemManager().unlinkSync(filePath) } catch (e) {}
+    }
   }
   const fail = err => {
-    if (!cancelled(err)) notice(disk ? '备份保存失败，请重试' : '未能分享，请重新下载进度')
+    if (cancelled(err) || file.released) return
+    const reason = (err && err.errMsg) || ''
+    if (/no such file|file not (found|exist)|file does not exist/i.test(reason) && onMissing) {
+      onMissing()
+      notice('备份文件已失效，正在重新准备')
+      return
+    }
+    if (disk) return notice('备份保存失败，请重试')
+    const code = err && (err.errCode || err.errno)
+    const hint = /gesture|user tap/i.test(reason) ? '请直接点击下载进度打开分享'
+      : /frequent|too fast|busy/i.test(reason) ? '微信正忙，请稍后重试'
+      : '微信未打开分享，请重试'
+    notice(hint + (Number.isInteger(code) ? '（' + code + '）' : ''))
   }
   try {
     if (disk) {
-      wx.saveFileToDisk({ filePath, success: () => notice('备份已保存'), fail, complete: cleanup })
+      wx.saveFileToDisk({ filePath, success: () => notice('备份已保存'), fail, complete })
     } else {
-      wx.shareFileMessage({ filePath, fileName, fail })
+      file.shared = true
+      wx.shareFileMessage({ filePath, fileName, fail, complete })
     }
   } catch (e) {
-    cleanup()
     fail(e)
+    complete()
   }
 }
 
@@ -129,4 +155,4 @@ function choose(onRestored) {
   })
 }
 
-module.exports = { download, choose, cleanExpired }
+module.exports = { prepare, download, release, choose, cleanExpired }

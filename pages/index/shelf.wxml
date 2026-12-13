@@ -14,9 +14,10 @@
       <view wx:else class="shelf-close touch-link" catchtap="closeShelf" hover-class="link-down" aria-label="关闭" aria-role="button">关闭</view>
     </view>
     <view wx:if="{{!searchActive}}" class="shelf-actions">
-      <view class="shelf-action" bindtap="downloadProgress" aria-role="button" hover-class="press-down" hover-start-time="0" hover-stay-time="70">
+      <view class="shelf-action" bindtap="downloadProgress" aria-role="button" aria-disabled="{{preparingBackup}}"
+        hover-class="{{preparingBackup ? 'none' : 'press-down'}}" hover-start-time="0" hover-stay-time="70">
         <view class="action-symbol download-symbol"><view class="tray"></view></view>
-        <text>下载进度</text>
+        <text>{{preparingBackup ? '准备中…' : (backupFailed ? '重新准备' : '下载进度')}}</text>
       </view>
       <view class="shelf-action" bindtap="restoreProgress" aria-role="button" hover-class="press-down" hover-start-time="0" hover-stay-time="70">
         <view class="action-symbol restore-symbol"><view class="tray"></view></view>

@@ -59,13 +59,13 @@ async function test() {
   assert.equal(data.results[today].right, 3)
   assert(!data.results[earlier])
   assert.deepEqual(JSON.parse(text).distribution, [1, 0, 0, 0])
-  await files.download()
+  files.download(await files.prepare())
   assert.match(shared.fileName, /^RT-study-\d{13}\.backup$/)
   assert.equal(shared.filePath, wx.env.USER_DATA_PATH + '/' + shared.fileName)
   assert.equal(message, undefined)
   // 模拟聊天在分享接口返回后才读取文件，并且此时用户又点了一次下载。
   const first = shared.filePath
-  await files.download()
+  files.download(await files.prepare())
   assert.notEqual(shared.filePath, first)
   sent = fs.readFileSync(first)
   assert(sent instanceof ArrayBuffer)
@@ -86,12 +86,13 @@ async function test() {
   const writeFile = fs.writeFileSync
   fs.writeFileSync = (path, value) => writeFile(path, value.slice(0, 30))
   shared = null
-  await files.download()
+  await assert.rejects(files.prepare(), /生成失败/)
   assert.equal(shared, null)
-  assert.match(message, /生成失败/)
   fs.writeFileSync = writeFile
   wx.getDeviceInfo = () => ({ platform: 'windows' })
-  await files.download()
+  const desktop = await files.prepare()
+  files.download(desktop)
+  files.release(desktop)
   assert.match(disk, /\.backup$/)
   assert(!local.has(disk))
   assert.equal(codec.open(fs.readFileSync(first)), text)
@@ -191,9 +192,8 @@ async function test() {
   wx.getDeviceInfo = () => ({ platform: 'ios' })
   wx.getRandomValues = ({fail}) => fail(new Error('random unavailable'))
   shared = null
-  await files.download()
+  await assert.rejects(files.prepare(), /生成失败/)
   assert.equal(shared, null)
-  assert.match(message, /生成失败/)
   console.log('加密备份、逐字节篡改、截断、明文伪装、随机数故障、全题库及上限测试通过')
 }
 test().catch(err => { console.error(err); process.exitCode = 1 })

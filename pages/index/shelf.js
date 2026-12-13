@@ -44,13 +44,39 @@ function showResults(page, value) {
 }
 
 module.exports = {
-  data: { shelfOpen: false, ...emptySearch },
+  data: { shelfOpen: false, preparingBackup: false, backupFailed: false, ...emptySearch },
   actions: {
+    discardBackup() {
+      files.release(this._backupFile)
+      this._backupFile = null
+      this._backupTask = null
+    },
+    async prepareBackup(retry = false) {
+      this.discardBackup()
+      this.setData({ preparingBackup: true })
+      const task = files.prepare()
+      this._backupTask = task
+      try {
+        const file = await task
+        if (task !== this._backupTask) return files.release(file)
+        this._backupFile = file
+      } catch (err) {
+        // 仅打开负一屏查题时，导出不可用也不打断用户。
+        if (retry && task === this._backupTask) wx.showToast({ title: err.message, icon: 'none' })
+      } finally {
+        if (task === this._backupTask) {
+          this._backupTask = null
+          this.setData({ preparingBackup: false, backupFailed: !this._backupFile })
+        }
+      }
+    },
     openShelf() {
       if (this.data.active !== 0 || this.data.posterPath || this.data.makingPoster) return
       this.setData({ shelfOpen: true })
+      return this.prepareBackup()
     },
     closeShelf() {
+      this.discardBackup()
       this._matches = []
       this.setData({ shelfOpen: false, ...emptySearch })
     },
@@ -66,11 +92,14 @@ module.exports = {
       if (dx > 54 && dx > Math.abs(to.clientY - from.clientY) * 1.5) this.closeShelf()
     },
     startSearch() {
-      if (!this.data.searchActive) this.setData({ searchActive: true })
+      if (this.data.searchActive) return
+      this.discardBackup()
+      this.setData({ searchActive: true })
     },
     cancelSearch() {
       this._matches = []
       this.setData({ ...emptySearch })
+      return this.prepareBackup()
     },
     searchInput(e) { showResults(this, e.detail.value) },
     clearSearch() { showResults(this, '') },
@@ -85,7 +114,11 @@ module.exports = {
         if (ok && this.data.shelfOpen) wx.navigateTo({ url: '/pkg/pages/quiz/quiz?mode=search&id=' + encodeURIComponent(id) })
       })
     },
-    downloadProgress: files.download,
+    downloadProgress() {
+      if (!this.data.shelfOpen || this.data.searchActive || this._backupTask) return
+      if (!this._backupFile) return this.prepareBackup(true)
+      files.download(this._backupFile, () => this.prepareBackup(true))
+    },
     restoreProgress() {
       files.choose(() => {
         this.closeShelf()
