@@ -1,0 +1,112 @@
+// node tools/test-shelf.js
+const assert = require('node:assert/strict')
+const bank = require('../utils/bank')
+const store = require('../utils/store')
+const { K } = store
+const backup = require('../utils/backup')
+const sample = bank.byId('f2-dx-0065')
+const memory = {
+  [K.exam]: '2027-02-21',
+  [K.fav]: { [sample.id]: Date.now() },
+  [K.wrong]: { [sample.id]: { c: 3, last: Date.now() } },
+  [K.history]: [{ date: '2026-12-13 09:30', score: 104 }]
+}
+let url, picker, confirm, file, previous, quiz
+global.wx = {
+  getStorageSync: key => memory[key],
+  setStorageSync: (key, value) => { memory[key] = value },
+  getWindowInfo: () => ({ windowWidth: 390, windowHeight: 844, statusBarHeight: 47 }),
+  getMenuButtonBoundingClientRect: () => ({ left: 294, top: 52, height: 32 }),
+  navigateTo: options => { url = options.url },
+  navigateBack: () => { previous = true },
+  chooseMessageFile: options => { picker = options.success },
+  getFileSystemManager: () => ({ readFileSync: () => file }),
+  showModal: options => { confirm = options.success },
+  showToast() {}
+}
+function attach(page) {
+  page.setData = (patch, done) => { Object.assign(page.data, patch); if (done) done() }
+  return page
+}
+async function test() {
+  const home = attach(require('../pages/index/home')(0))
+  store.markAnswer(sample.id, false)
+  file = backup.snapshot()
+  for (const key of Object.keys(memory)) delete memory[key]
+  memory[K.exam] = '2027-01-21'
+  home.onLoad()
+  home.onShow()
+  home.onSelect({ index: 1 })
+  home.openShelf()
+  assert(!home.data.shelfOpen)
+  home.onSelect({ index: 0 })
+  home.openShelf()
+  assert(home.data.shelfOpen)
+  assert(!home.data.searchActive)
+  home.startSearch()
+  assert(home.data.searchActive && !home.data.searching)
+  home.cancelSearch()
+  assert(!home.data.searchActive && home.data.shelfOpen)
+  home.startSearch()
+  const search = value => home.searchInput({ detail: { value } })
+  search('不会匹配的检索词123456789')
+  assert.equal(home.data.found, 0)
+  search('单选')
+  assert(home.data.matches.length < home.data.found)
+  home.moreResults()
+  assert.equal(home.data.matches.length, 40)
+  search('65')
+  assert.equal(bank.byId(home.data.matches[0].id).num, 65)
+  search('法律法规 单选 65')
+  assert(home.data.matches.some(row => row.id === sample.id))
+  search(sample.id.toUpperCase())
+  assert.equal(home.data.found, 1)
+  home.openMatch({ currentTarget: { dataset: { id: sample.id } } })
+  await Promise.resolve()
+  assert.equal(url, '/pkg/pages/quiz/quiz?mode=search&id=' + sample.id)
+  global.Page = page => { quiz = attach(page) }
+  require('../pkg/pages/quiz/quiz')
+  quiz.onLoad({ mode: 'search', id: sample.id })
+  assert.equal(quiz.data.q.id, sample.id)
+  assert.equal(quiz.data.total, 1)
+  assert.equal(store.answeredCount(), 0)
+  const answer = quiz.data.opts.find(option => sample.ans.includes(option.origin))
+  quiz.onChoose({ detail: { k: answer.k } })
+  assert(quiz.data.correct && !quiz._nextTimer)
+  assert.equal(quiz.data.banner.exp, sample.exp)
+  assert.equal(store.getPosition().order, 0)
+  quiz.back()
+  assert(previous)
+  home.onShow()
+  assert.equal(home.data.matches[0].id, sample.id)
+  home.clearSearch()
+  assert(!home.data.searching && home.data.searchActive)
+  home.cancelSearch()
+  assert(!home.data.searchActive && !home.data.matches.length)
+  home.startSearch()
+  const close = (x, y) => {
+    home.shelfStart({ touches: [{ clientX: 210, clientY: 90 }] })
+    home.shelfEnd({ changedTouches: [{ clientX: x, clientY: y }] })
+  }
+  close(200, 210)
+  assert(home.data.shelfOpen)
+  close(90, 94)
+  assert(!home.data.shelfOpen && !home.data.searchActive)
+  home.openShelf()
+  home.restoreProgress()
+  picker({ tempFiles: [{ name: 'a.backup', path: 'a', size: file.length }] })
+  assert.equal(home.data.stats.answered, 1)
+  assert.equal(home.data.stats.examDate, '2027-01-21')
+  confirm({ confirm: true })
+  assert(!home.data.shelfOpen)
+  assert.equal(home.data.stats.examDate, '2027-02-21')
+  assert.equal(home.data.stats.answered, 1)
+  assert.equal(home.data.hm.cells.find(c => c.isToday).count, 1)
+  assert.equal(home.data.favCount, 1)
+  assert.equal(home.data.total, 1)
+  assert.equal(home.data.dist.find(c => c.name === sample.cat).n, 1)
+  assert.equal(home.data.recent[0].score, 104)
+  home.onUnload()
+  console.log('负一屏开合、题目搜索分页、指定题跳转、恢复确认和三个主页刷新通过')
+}
+test().catch(err => { console.error(err); process.exitCode = 1 })

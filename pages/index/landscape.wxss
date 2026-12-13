@@ -261,11 +261,26 @@
   --dock: 46px;
   --side-inset: calc(12px + env(safe-area-inset-right));
   --page-width: min(1180px, calc(100vw - var(--side-inset) - var(--dock)));
-  --right-pad: 16px;
+  --right-pad: max(16px, calc(var(--menu-space) - var(--side-inset) - var(--dock)));
   --dock-space: calc(8px + env(safe-area-inset-bottom));
   --available: calc(var(--panel-height) - var(--dock-space));
 }
 .side-nav .home { right: calc(var(--side-inset) + var(--dock)); }
+.side-nav .page .head, .side-nav .page .hd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.side-nav .head-logo { flex: none; width: 26px; height: 26px; border-radius: 8px; }
+.side-nav .head-date { margin-left: auto; }
+.side-nav .pcard .today { flex-wrap: wrap; gap: 4px 8px; }
+.side-nav .today-extra { margin-left: 0; }
+@media (max-width: 680px) {
+  .side-nav .today-done { font-size: 14px; }
+  .side-nav .today-extra { font-size: 11px; }
+  .side-nav .head-date { gap: 5px; }
+}
 .side-nav .deck, .side-nav .rail, .side-nav .ink { flex-direction: column; }
 .side-nav .pill, .side-nav .home-theme {
   right: var(--side-inset);

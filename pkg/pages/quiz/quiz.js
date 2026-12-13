@@ -76,7 +76,7 @@ Page({
     multi: false,
     finished: false,
     rate: 0,
-    nav: navbar.metrics(),
+    nav: navbar.quizMetrics(),
     bodyH: 0,
     bodyPx: 0,
     scrollTop: 0,
@@ -114,7 +114,7 @@ Page({
   onShow() { theme.sync(this) },
 
   onLoad(query) {
-    this.setData({ nav: navbar.metrics() })
+    this.setData({ nav: navbar.quizMetrics() })
     const mode = query.mode || 'order'
     let queue = []
     let idx = 0
@@ -125,6 +125,8 @@ Page({
       const pos = store.getPosition()
       const byId = pos.id ? queue.indexOf(pos.id) : -1
       idx = byId >= 0 ? byId : Math.min(pos.order || 0, queue.length - 1)
+    } else if (mode === 'search') {
+      queue = bank.all().filter(q => q.id === query.id).map(q => q.id)
     } else if (mode === 'random') {
       queue = bank.buildQueue('random')
     } else if (mode === 'fav') {
@@ -142,9 +144,9 @@ Page({
       }
     }
 
-    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题' }[mode] || '刷题'
+    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
 
-    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode !== 'wrong' && mode !== 'fav' }, () => {
+    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
       this.refreshToday()
       if (!queue.length) {
         this.setData({ finished: true, rate: 0 })
@@ -164,7 +166,7 @@ Page({
     clearTimeout(this._turnTimer)
     this._settling = false
     this.setData({
-      nav: navbar.metrics(event && event.size),
+      nav: navbar.quizMetrics(event && event.size),
       comparison: null,
       dragging: false, dragX: 0, sidePane: null
     }, () => this.measure())
@@ -246,32 +248,35 @@ Page({
     })
   },
 
-  answeredBefore(id) {
-    const p = store.getProgress()
-    return !!(p[id] && p[id].s)
+  // 预览和正式切题共用选题规则。拖动时不写入断点，也不改动当前题。
+  prepareQuestion(i, force) {
+    const { queue, mode, total } = this.data
+    const progress = mode === 'order' && !force ? store.getProgress() : null
+    for (let idx = i; idx < total; idx++) {
+      const id = queue[idx]
+      if (progress && progress[id] && progress[id].s) continue
+      const q = bank.byId(id)
+      if (q) return { idx, q, opts: sh.makeOptions(q) }
+    }
+    return null
   },
 
-  load(i, anim, force, extra) {
-    const { queue, mode, total } = this.data
+  load(i, anim, force) {
+    const target = this.prepareQuestion(i, force)
+    if (target && this.data.mode === 'order' && target.idx !== i) {
+      store.setPosition({ order: target.idx, id: target.q.id })
+    }
+    this.showQuestion(target, anim)
+  },
+
+  showQuestion(target, anim, extra) {
     this._live = null
     clearTimeout(this._nextTimer)
-    let idx = i
-    // 顺序模式：跳过已经做过的题（包括随机模式刷过的）；答题卡跳转时 force 不做跳过
-    if (mode === 'order' && !force) {
-      while (idx < total && this.answeredBefore(queue[idx])) idx++
-    }
-    if (idx >= total) {
+    if (!target) {
       this.finish()
       return
     }
-    // 跳过已做题后同步断点，保证下次从中断处继续
-    if (mode === 'order' && idx !== i) store.setPosition({ order: idx, id: queue[idx] })
-    const q = bank.byId(queue[idx])
-    if (!q) {
-      this.load(idx + 1)
-      return
-    }
-    const opts = sh.makeOptions(q)
+    const { idx, q, opts } = target
     const next = {
       reviewing: false,
       viewPos: this.data.history.length,
@@ -376,13 +381,13 @@ Page({
       states, answerText, submitted: true, correct: ok, selected, stat,
       scrollTop: highlight ? this.nextScrollTop() : this.data.scrollTop,
       banner: ok
-        ? { type: 'ok', title: '回答正确' }
+        ? { type: 'ok', title: '回答正确', exp: mode === 'search' ? q.exp || '' : '' }
         : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '', highlight },
       history: history, viewPos: history.length, reviewing: false
     }, () => this.fitWrongAnswer())
     this.refreshToday()
 
-    if (ok) {
+    if (ok && mode !== 'search') {
       this._nextTimer = setTimeout(() => this.next(), 260)
     }
   },
@@ -402,23 +407,31 @@ Page({
   /** 往某个方向滑时，旁边应该露出哪道题 */
   sideTarget(dir) {
     const d = this.data
-    if (d.mode === 'wrong' || !d.queue.length) return null
+    if (!d.queue.length) return null
+    if (dir === 'next' && !d.reviewing) {
+      if (!d.submitted || d.correct || d.mode === 'search') return null
+      const target = this.prepareQuestion(d.idx + 1)
+      if (!target) return { dir, kind: 'finish' }
+      return { ...target, dir, kind: 'advance', states: {}, banner: null }
+    }
+    if (d.mode === 'wrong') return null
     const snapPane = (h, idx) => ({
       dir, kind: 'snap', idx,
       q: h.q, opts: h.opts, states: h.states, submitted: true,
       banner: null,
       multi: h.q.type === 'multi'
     })
+    // 已提交的现场已经在历史末尾，来回滑动时仅展示一次。
+    const live = d.reviewing ? this._live : d
+    const livePos = d.history.length - (live && live.submitted ? 1 : 0)
     if (dir === 'prev') {
-      const i = (d.reviewing ? d.viewPos : d.history.length) - 1
+      const i = (d.reviewing ? d.viewPos : livePos) - 1
       const h = d.history[i]
       return h ? snapPane(h, i) : null
     }
-    if (!d.reviewing) return null
     const i = d.viewPos + 1
-    if (d.history[i]) return snapPane(d.history[i], i)
+    if (i < livePos) return snapPane(d.history[i], i)
     // 拖动预览和松手后的主面板必须共用同一份选项、勾选和解析。
-    const live = this._live
     return live ? Object.assign({ dir, kind: 'live' }, live) : null
   },
 
@@ -439,11 +452,18 @@ Page({
     const dir = dx > 0 ? 'prev' : 'next'
     if (!this._side || this._side.dir !== dir) {
       this._side = this.sideTarget(dir)
-      this.setData({ sidePane: this._side })
+      this.setData({ sidePane: this._side && this._side.kind !== 'finish' ? this._side : null })
     }
     const w = this._winW || 375
-    const move = this._side ? Math.max(-w, Math.min(w, dx)) : dx * 0.2
+    const move = this.data.sidePane ? Math.max(-w, Math.min(w, dx)) : dx * 0.2
     this.setData({ dragX: move })
+  },
+
+  onTouchCancel() {
+    if (this._settling) return
+    this._sx = this._side = null
+    this._dragging = false
+    this.setData({ dragging: false, dragX: 0, sidePane: null })
   },
 
   onTouchEnd(e) {
@@ -457,10 +477,11 @@ Page({
     const side = this._side
     this._side = null
     const horizontal = Math.abs(dx) > Math.abs(dy) * 1.5
-    const hit = side && horizontal && Math.abs(dx) > 70
+    const hit = side && horizontal && Math.abs(dx) > 70 && side.dir === (dx > 0 ? 'prev' : 'next')
 
-    if (!hit) {
+    if (!hit || side.kind === 'finish') {
       this.setData({ dragging: false, dragX: 0, sidePane: null })
+      if (hit) this.advance(null)
       return
     }
     // 先滑出，再切换内容，形成完整翻页
@@ -471,7 +492,7 @@ Page({
     this._turnTimer = setTimeout(() => {
       // 阶段1：侧边题此刻铺满屏幕，先让主体在背后换成目标题（视觉不变，避免闪回旧题）
       const keep = { dragging: true, dragX: out, sidePane: this.data.sidePane }
-      if (side.dir === 'prev') this.showSnapshot(side.idx, keep)
+      if (side.kind === 'advance') this.advance(side, keep)
       else if (side.kind === 'snap') this.showSnapshot(side.idx, keep)
       else this.backToLive(keep)
       // 阶段2：主体已渲染成新题，撤掉侧边题并把主体瞬移回 0（此时无过渡，不会回弹）
@@ -592,13 +613,14 @@ Page({
   },
 
   next() {
-    const i = this.data.idx + 1
+    if (this._settling) return
+    this.advance(this.prepareQuestion(this.data.idx + 1))
+  },
+
+  advance(target, extra) {
+    const i = target ? target.idx : this.data.total
     if (this.data.mode === 'order') store.setPosition({ order: i, id: this.data.queue[i] })
-    if (i >= this.data.total) {
-      this.finish()
-      return
-    }
-    this.load(i)
+    this.showQuestion(target, null, extra)
   },
 
   finish() {
@@ -618,6 +640,10 @@ Page({
   },
 
   back() {
+    if (this.data.mode === 'search') {
+      wx.navigateBack()
+      return
+    }
     if (this.data.finished) {
       wx.reLaunch({ url: '/pages/index/index' })
       return

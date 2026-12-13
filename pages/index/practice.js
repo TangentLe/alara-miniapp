@@ -81,7 +81,7 @@ function buildHeatmap(examDate) {
     const label = date.getUTCDate()
     const thisWeek = day >= monday && day < monday + 7
     const isExam = day === exam
-    const showDay = !weekColumns || thisWeek || label === 1
+    const showDay = !weekColumns || thisWeek || label === 1 || isExam
     const month = date.getUTCMonth() + 1
     cells.push({
       key, count: n, heat: heatFor(n), day: label, label: showDay ? label : '',

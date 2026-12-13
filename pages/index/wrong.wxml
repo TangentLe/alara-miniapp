@@ -1,5 +1,6 @@
 <view class="page wrong-panel">
   <view class="hd">
+    <image wx:if="{{phoneLandscape}}" class="head-logo" src="/assets/logo.png" mode="aspectFill" />
     <view class="hd-title">错题回顾</view>
   </view>
 

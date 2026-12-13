@@ -19,6 +19,10 @@ function gesture(initial, vertical = false) {
     getState: () => state,
     requestAnimationFrame: fn => frames.push(fn),
     callMethod(name, data) {
+      if (name === 'openShelf') {
+        state.opens = (state.opens || 0) + 1
+        return
+      }
       if (name === 'onCalendarSwipe') {
         calendarSwipes++
         return
@@ -79,6 +83,21 @@ function gesture(initial, vertical = false) {
   return { state, selections, send, tick, finish, rotate, content, get calendarSwipes() { return calendarSwipes } }
 }
 
+for (const vertical of [true, false]) {
+  const g = gesture(0, vertical)
+  for (const [dx, axis, action] of [[40, '', 'end'], [96, 'x', 'end'], [125, '', 'cancel']]) {
+    g.send('start', 30, 0, 80, axis)
+    g.send('move', 30 + dx, 80, 84)
+    g.send(action, 30 + dx)
+    assert(!g.state.opens)
+  }
+  g.send('start', 30, 0, 80)
+  g.send('move', 180, 100, 83)
+  g.send('end', 180)
+  assert.equal(g.state.opens, 1)
+  assert.equal(g.state.pos, 0)
+  assert.deepEqual(g.selections, [])
+}
 const nav = gesture(0)
 nav.send('startNav', 100)
 nav.send('move', 140, 40)

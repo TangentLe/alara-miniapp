@@ -38,9 +38,74 @@ for (let i = 0; i < 3; i++) {
 }
 quiz.finishAnswer(['B'],false)
 const banner = quiz.data.banner
-quiz.showSnapshot(1)
+assert.equal(quiz.sideTarget('prev').idx, 0)
+quiz.showSnapshot(0)
 assert.equal(quiz.sideTarget('next').banner, banner)
 quiz.backToLive()
 assert.equal(quiz.data.banner, banner)
 assert.equal(count,before)
-console.log('回看预览、选项顺序、多选和解析状态通过')
+// 走完整手势与翻页定时器，确保提交前不跳题，提交后只前进一次。
+const store = require('../utils/store')
+const timers = []
+const realTimeout = global.setTimeout
+function drag(dx, cancel = false) {
+  const finger = clientX => ({ clientX, clientY: 100 })
+  quiz.onTouchStart({ touches: [finger(180)] })
+  quiz.onTouchMove({ touches: [finger(180 + dx)] })
+  const peek = quiz.data.sidePane
+  if (cancel) quiz.onTouchCancel()
+  else quiz.onTouchEnd({ changedTouches: [finger(180 + dx)] })
+  while (timers.length) timers.shift()()
+  assert.equal(quiz.data.sidePane, null)
+  assert.equal(quiz.data.dragX, 0)
+  return peek
+}
+try {
+  global.setTimeout = fn => timers.push(fn)
+  const queue = bank.buildQueue('order').slice(0, 4)
+  for (const mode of ['order', 'random', 'fav', 'wrong']) {
+    memory.qz_progress = { [queue[1]]: { s: 1 } }
+    quiz.setData({ mode, queue, total: queue.length, history: [], finished: false })
+    quiz.load(0)
+    assert.equal(drag(-140), null)
+    assert.equal(quiz.data.idx, 0)
+    quiz.finishAnswer(['A'], false)
+    const firstOpts = quiz.data.opts
+    const firstBanner = quiz.data.banner
+    const position = { ...store.getPosition() }
+    assert.equal(drag(140), null)
+    drag(-35)
+    drag(-120, true)
+    assert.equal(quiz.data.opts, firstOpts)
+    assert.equal(quiz.data.banner, firstBanner)
+    assert.deepEqual(store.getPosition(), position)
+    const beforeSwipe = count
+    const target = drag(-140)
+    assert.equal(count, beforeSwipe + 1)
+    assert.equal(quiz.data.idx, mode === 'order' ? 2 : 1)
+    assert.equal(quiz.data.opts, target.opts)
+    assert.equal(quiz.data.submitted, false)
+    assert.equal(quiz.data.history.length, 1)
+    if (mode === 'order') assert.equal(store.getPosition().id, queue[2])
+    quiz.finishAnswer(['B'], false)
+    const secondBanner = quiz.data.banner
+    if (mode !== 'wrong') {
+      drag(140)
+      assert.equal(quiz.data.idx, 0)
+      assert.equal(quiz.data.opts, firstOpts)
+      drag(-140)
+      assert.equal(quiz.data.banner, secondBanner)
+      assert.equal(quiz.data.opts, target.opts)
+      assert.equal(quiz.data.reviewing, false)
+    }
+    drag(-140)
+    assert.equal(quiz.data.idx, mode === 'order' ? 3 : 2)
+    if (quiz.data.idx < 3) quiz.next()
+    quiz.finishAnswer(['A'], false)
+    drag(-140)
+    assert.equal(quiz.data.finished, true)
+  }
+} finally {
+  global.setTimeout = realTimeout
+}
+console.log('回看、选项顺序、答错左滑、取消、跳过已答题和末题小结通过')

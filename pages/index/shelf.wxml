@@ -1,0 +1,41 @@
+<view wx:if="{{shelfOpen}}" class="study-shelf" style="--shelf-top: {{navTop}}px;"
+  bindtouchstart="shelfStart" bindtouchend="shelfEnd">
+  <view class="shelf-dismiss" catchtap="closeShelf" aria-label="关闭" aria-role="button"></view>
+  <view class="shelf-content">
+    <view class="shelf-widget">
+      <view class="shelf-row">
+        <view class="shelf-search" bindtap="startSearch">
+          <view class="search-lens"></view>
+          <input class="search-field" placeholder="搜索题目" placeholder-class="search-placeholder"
+            value="{{searchText}}" focus="{{searchActive}}" bindfocus="startSearch" bindinput="searchInput" confirm-type="search"
+            maxlength="80" cursor-spacing="12" aria-label="搜索题目" />
+          <view wx:if="{{searchText}}" class="search-clear" catchtap="clearSearch" aria-role="button" aria-label="清除搜索">×</view>
+        </view>
+        <view wx:if="{{searchActive}}" class="shelf-close touch-link" catchtap="cancelSearch" hover-class="link-down" aria-label="取消搜索" aria-role="button">取消</view>
+        <view wx:else class="shelf-close touch-link" catchtap="closeShelf" hover-class="link-down" aria-label="关闭" aria-role="button">关闭</view>
+      </view>
+    </view>
+    <view wx:if="{{!searchActive}}" class="shelf-widget shelf-backup">
+      <view class="shelf-actions">
+        <view class="shelf-action" bindtap="downloadProgress" aria-role="button" hover-class="press-down" hover-start-time="0" hover-stay-time="70">
+          <view class="action-symbol download-symbol"><view class="tray"></view></view>
+          <text>下载进度</text>
+        </view>
+        <view class="shelf-action" bindtap="restoreProgress" aria-role="button" hover-class="press-down" hover-start-time="0" hover-stay-time="70">
+          <view class="action-symbol restore-symbol"><view class="tray"></view></view>
+          <text>恢复进度</text>
+        </view>
+      </view>
+      <view class="shelf-note">仅备份学习记录，可发送给文件传输助手</view>
+    </view>
+    <view wx:if="{{searching}}" class="shelf-results {{found ? 'has-results' : ''}}">
+      <view class="result-caption">{{found ? '找到 ' + found + ' 道题' : '未找到题目，试试其他关键词或题号'}}</view>
+      <scroll-view wx:if="{{found}}" class="result-scroll" scroll-y scroll-top="{{resultTop}}" lower-threshold="80" bindscrolltolower="moreResults">
+        <view class="result-row" wx:for="{{matches}}" wx:key="id" data-id="{{item.id}}" bindtap="openMatch" hover-class="result-pressed" aria-role="button">
+          <text class="result-label">{{item.label}}</text>
+          <text class="result-stem">{{item.stem}}</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

@@ -1,6 +1,10 @@
 <view class="page practice-panel {{!landscape && calendarAxis === 'x' ? 'tablet-weeks' : ''}}">
   <view class="head between">
-    <text class="h1">刷题</text>
+    <image wx:if="{{phoneLandscape}}" class="head-logo" src="/assets/logo.png" mode="aspectFill" />
+    <view class="practice-heading touch-link" bindtap="openShelf" hover-class="link-down" aria-role="button" aria-label="刷题，搜索题目与备份进度">
+      <text class="h1">刷题</text>
+      <view class="search-lens"></view>
+    </view>
     <view class="head-date touch-link" bindtap="goSetup" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
       <text wx:if="{{stats.examDate}}" class="t3">考试日</text>
       <text class="link">{{stats.examDate ? stats.examDate : '设置考试日期'}}</text>
