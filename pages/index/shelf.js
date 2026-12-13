@@ -3,6 +3,7 @@ const pkg = require('../../utils/pkg')
 const files = require('../../utils/backup-file')
 
 const PAGE_SIZE = 20
+const emptySearch = { searchActive: false, searchText: '', searching: false, matches: [], found: 0, resultTop: 0 }
 let index
 function normalize(s) {
   return s.toLowerCase().replace(/[\s^_{}]/g, '')
@@ -33,6 +34,7 @@ function search(value) {
 function showResults(page, value) {
   page._matches = search(value)
   page.setData({
+    searchActive: true,
     searchText: value,
     searching: !!value.trim(),
     found: page._matches.length,
@@ -42,7 +44,7 @@ function showResults(page, value) {
 }
 
 module.exports = {
-  data: { shelfOpen: false, searchText: '', searching: false, matches: [], found: 0, resultTop: 0 },
+  data: { shelfOpen: false, ...emptySearch },
   actions: {
     openShelf() {
       if (this.data.active !== 0 || this.data.posterPath || this.data.makingPoster) return
@@ -50,7 +52,7 @@ module.exports = {
     },
     closeShelf() {
       this._matches = []
-      this.setData({ shelfOpen: false, searching: false, searchText: '', matches: [], found: 0 })
+      this.setData({ shelfOpen: false, ...emptySearch })
     },
     shelfStart(e) {
       this._shelfStart = e.touches.length === 1 ? e.touches[0] : null
@@ -62,6 +64,13 @@ module.exports = {
       if (!from || !to) return
       const dx = from.clientX - to.clientX
       if (dx > 54 && dx > Math.abs(to.clientY - from.clientY) * 1.5) this.closeShelf()
+    },
+    startSearch() {
+      if (!this.data.searchActive) this.setData({ searchActive: true })
+    },
+    cancelSearch() {
+      this._matches = []
+      this.setData({ ...emptySearch })
     },
     searchInput(e) { showResults(this, e.detail.value) },
     clearSearch() { showResults(this, '') },

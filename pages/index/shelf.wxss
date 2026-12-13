@@ -94,7 +94,7 @@
 }
 .shelf-close { width: 44px; margin-right: -4px; margin-left: 5px; font-size: 14px; color: var(--brand); }
 .search-clear { font-size: 20px; }
-.shelf-actions { gap: 10px; margin-top: 12px; }
+.shelf-actions { gap: 10px; }
 .shelf-action {
   flex: 1; min-width: 0; height: 58px;
   justify-content: center;
@@ -148,7 +148,6 @@
 @keyframes shelf-enter { from { opacity: 0; transform: translate3d(-45%,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
 @media (max-height: 500px) {
   .shelf-widget { padding: 10px; border-radius: 19px; }
-  .shelf-actions { margin-top: 8px; }
   .shelf-action { height: 46px; border-radius: 13px; }
   .shelf-note { margin-top: 10px; }
   .shelf-content { gap: 8px; }
