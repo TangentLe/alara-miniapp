@@ -134,8 +134,7 @@
   border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 .restore-symbol .tray::after { top: -10px; transform: rotate(225deg); }
-.shelf-note, .result-caption { font-size: 12px; color: var(--text-3); }
-.shelf-note { margin-top: 13px; text-align: center; }
+.result-caption { font-size: 12px; color: var(--text-3); }
 .shelf-results { display: flex; flex-direction: column; min-height: 0; }
 .result-caption { padding: 13px 18px; }
 .result-scroll { min-height: 0; flex: 1; height: 48vh; }
@@ -149,7 +148,6 @@
 @media (max-height: 500px) {
   .shelf-widget { padding: 10px; border-radius: 19px; }
   .shelf-action { height: 46px; border-radius: 13px; }
-  .shelf-note { margin-top: 10px; }
   .shelf-content { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
