@@ -22,11 +22,13 @@ let db = {
   [K.settings]: { name: secret, openid: secret, darkMode: true },
   qz_lastExam: { detail: [secret] }, other: secret
 }
-let dialog, file, sent, disk, picker, message, refreshed = 0
+let dialog, shared, sent, disk, picker, message, refreshed = 0
+const local = new Map()
 const fs = {
-  writeFileSync(path, text) { file = { path, text } },
-  readFileSync(path) { assert.equal(path, 'chosen'); return sent },
-  unlinkSync() { file = null }
+  writeFileSync(path, text) { local.set(path, text) },
+  readFileSync(path) { return path === 'chosen' ? sent : local.get(path) },
+  readdirSync(dir) { return [...local.keys()].map(path => path.slice(dir.length + 1)) },
+  unlinkSync(path) { local.delete(path) }
 }
 global.wx = {
   getStorageSync: k => db[k],
@@ -38,13 +40,11 @@ global.wx = {
   getDeviceInfo: () => ({ platform: 'ios' }),
   getFileSystemManager: () => fs,
   shareFileMessage(o) {
-    assert.match(o.fileName, /\.backup$/)
-    assert.equal(o.filePath, file.path)
-    sent = file.text
+    shared = o
     o.success()
-    o.complete()
+    if (o.complete) o.complete()
   },
-  saveFileToDisk(o) { disk = file.text; o.complete() },
+  saveFileToDisk(o) { disk = o.filePath; o.complete() },
   chooseMessageFile(o) { picker = o }
 }
 const text = backup.snapshot()
@@ -56,12 +56,35 @@ assert.equal(data.results[today].right, 3)
 assert(!data.results[earlier])
 assert.deepEqual(JSON.parse(text).distribution, [1, 0, 0, 0])
 files.download()
-assert.equal(file, null)
+assert.match(shared.fileName, /^RT-study-\d{13}\.txt$/)
+assert.equal(shared.filePath, wx.env.USER_DATA_PATH + '/' + shared.fileName)
+assert(!message.includes('已发送'))
+// 模拟聊天在分享接口返回后才读取文件，并且此时用户又点了一次下载。
+const first = shared.filePath
+files.download()
+assert.notEqual(shared.filePath, first)
+sent = fs.readFileSync(first)
 assert.equal(sent, text)
+assert.equal(fs.readFileSync(shared.filePath), text)
+const stale = 'wxfile://usr/RT-study-' + (ts - 25 * 3600000) + '.txt'
+const unrelated = 'wxfile://usr/notes.txt'
+local.set(stale, text)
+local.set(unrelated, 'keep')
+files.cleanExpired()
+assert(!local.has(stale))
+assert(local.has(first) && local.has(unrelated))
+const writeFile = fs.writeFileSync
+fs.writeFileSync = (path, value) => writeFile(path, value.slice(0, 30))
+shared = null
+files.download()
+assert.equal(shared, null)
+assert.match(message, /生成失败/)
+fs.writeFileSync = writeFile
 wx.getDeviceInfo = () => ({ platform: 'windows' })
 files.download()
-assert.equal(disk, text)
-assert.equal(file, null)
+assert.match(disk, /\.txt$/)
+assert(!local.has(disk))
+assert.equal(fs.readFileSync(first), text)
 
 // 不同设备的原设置保留，必须确认后才能覆盖。
 db = { [K.settings]: { darkMode: false }, [K.exam]: '2027-03-10', other: 42 }
@@ -70,10 +93,15 @@ const restore = () => files.choose(() => refreshed++)
 restore()
 picker.fail({ errMsg: 'chooseMessageFile:fail cancel' })
 assert.equal(JSON.stringify(db), before)
-const pick = (size = sent.length) => picker.success({ tempFiles: [{ name: 'file.backup', size, path: 'chosen' }] })
+const pick = (size = sent.length, name = 'file.txt') => picker.success({ tempFiles: [{ name, size, path: 'chosen' }] })
 restore()
+assert.deepEqual(picker.extension, ['txt', 'backup'])
 pick(backup.MAX_BYTES + 1)
 assert(!dialog)
+sent = '普通文本'
+pick()
+assert(!dialog)
+sent = '\uFEFF' + text
 pick()
 assert.match(dialog.content, /替换/)
 dialog.success({ confirm: false })

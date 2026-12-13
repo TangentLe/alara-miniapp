@@ -8,6 +8,7 @@ App({
   },
 
   onLaunch() {
+    require('./utils/backup-file').cleanExpired()
     // 首次进入若未设置考试日期，记录标记，由首页跳转设置页
     this.globalData.needSetup = !store.getExamDate()
   },

@@ -9,6 +9,25 @@ function cancelled(error) {
   return /cancel/i.test(error && error.errMsg || '')
 }
 
+const RETAIN_MS = 24 * 60 * 60 * 1000
+let lastExport = 0
+
+// 微信返回分享结果后仍可能读取源文件。只清理本程序生成且已过期的副本。
+function cleanExpired() {
+  if (!wx.getFileSystemManager || !wx.env || !wx.env.USER_DATA_PATH) return
+  const dir = wx.env.USER_DATA_PATH
+  const cutoff = Date.now() - RETAIN_MS
+  try {
+    const fs = wx.getFileSystemManager()
+    for (const name of fs.readdirSync(dir)) {
+      const match = /^RT-study-(\d{13})\.txt$/.exec(name)
+      if (match && Number(match[1]) < cutoff) {
+        try { fs.unlinkSync(dir + '/' + name) } catch (e) {}
+      }
+    }
+  } catch (e) {} // 清理失败不阻塞启动或导出
+}
+
 // 电脑用系统另存为，手机由本人在微信里选择接收备份的会话。
 function download() {
   const platform = wx.getDeviceInfo ? wx.getDeviceInfo().platform : wx.getSystemInfoSync().platform
@@ -19,24 +38,37 @@ function download() {
     return
   }
   const fs = wx.getFileSystemManager()
-  const fileName = 'RT-' + Date.now() + '.backup'
+  cleanExpired()
+  lastExport = Math.max(Date.now(), lastExport + 1)
+  const fileName = 'RT-study-' + lastExport + '.txt'
   const filePath = wx.env.USER_DATA_PATH + '/' + fileName
   const cleanup = () => {
     try { fs.unlinkSync(filePath) } catch (e) {}
   }
   try {
-    fs.writeFileSync(filePath, backup.snapshot(), 'utf8')
-    const options = {
-      filePath,
-      success: () => notice(disk ? '备份已保存' : '备份已发送'),
-      fail: err => { if (!cancelled(err)) notice('未能导出，请检查微信版本和存储空间') },
-      complete: cleanup
-    }
-    if (disk) wx.saveFileToDisk(options)
-    else wx.shareFileMessage({ ...options, fileName })
+    const text = backup.snapshot()
+    fs.writeFileSync(filePath, text, 'utf8')
+    if (fs.readFileSync(filePath, 'utf8') !== text) throw new Error('备份写入不完整')
   } catch (e) {
     cleanup()
     notice('备份生成失败，请检查进度和存储空间')
+    return
+  }
+  const fail = err => {
+    if (!cancelled(err)) notice(disk ? '备份保存失败，请重试' : '未能分享，请重新下载进度')
+  }
+  try {
+    if (disk) {
+      wx.saveFileToDisk({ filePath, success: () => notice('备份已保存'), fail, complete: cleanup })
+    } else {
+      wx.shareFileMessage({
+        filePath, fileName, fail,
+        success: () => notice('请在微信聊天中确认文件已送达')
+      })
+    }
+  } catch (e) {
+    cleanup()
+    fail(e)
   }
 }
 
@@ -72,17 +104,17 @@ function choose(onRestored) {
     return
   }
   wx.chooseMessageFile({
-    count: 1, type: 'file', extension: ['backup'],
+    count: 1, type: 'file', extension: ['txt', 'backup'],
     success(res) {
       const file = res.tempFiles && res.tempFiles[0]
-      if (!file || !/\.backup$/i.test(file.name) || !file.path ||
+      if (!file || !/\.(txt|backup)$/i.test(file.name) || !file.path ||
           !Number.isFinite(file.size) || file.size <= 0 || file.size > backup.MAX_BYTES) {
-        notice('请选择有效的 .backup 进度文件')
+        notice('请选择 .txt 或 .backup 进度文件')
         return
       }
       try {
         const text = wx.getFileSystemManager().readFileSync(file.path, 'utf8')
-        confirmRestore(backup.decode(text), onRestored)
+        confirmRestore(backup.decode(text.replace(/^\uFEFF/, '')), onRestored)
       } catch (e) {
         notice(e.message === '备份与当前题库不匹配' ? e.message : '文件无效或版本不兼容，未更改进度')
       }
@@ -91,4 +123,4 @@ function choose(onRestored) {
   })
 }
 
-module.exports = { download, choose }
+module.exports = { download, choose, cleanExpired }
