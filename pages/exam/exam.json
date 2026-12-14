@@ -1,6 +1,7 @@
 {
   "navigationBarTitleText": "",
   "usingComponents": {
+    "iso-text": "/components/iso-text/iso-text",
     "progress-bar": "/components/progress-bar/progress-bar",
     "app-header": "/components/app-header/app-header"
   },

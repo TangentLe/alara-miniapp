@@ -30,7 +30,8 @@
       <scroll-view wx:if="{{found}}" class="result-scroll" scroll-y scroll-top="{{resultTop}}" lower-threshold="80" bindscrolltolower="moreResults">
         <view class="result-row" wx:for="{{matches}}" wx:key="id" data-id="{{item.id}}" bindtap="openMatch" hover-class="result-pressed" aria-role="button">
           <text class="result-label">{{item.label}}</text>
-          <text class="result-stem">{{item.stem}}</text>
+          <iso-text wx:if="{{item.hasScript}}" class="result-stem" text="{{item.stem}}" />
+          <text wx:else class="result-stem">{{item.stem}}</text>
         </view>
       </scroll-view>
     </view>

@@ -103,8 +103,14 @@ async function test() {
   ]) assert(has(kw, id), kw + ' 应联想命中 ' + id)
   // 题干里的符号只算题干匹配，选项里的符号仍标「选项匹配」
   search('钴')
+  const isotope = home.data.matches.find(row => row.id === 'f3-dx-0043')
+  assert(isotope.hasScript && isotope.stem.includes('^{60}Co'))
+  assert(!home.data.matches.find(row => row.id === 'f1-dx-0159').hasScript)
   assert.equal(home.data.matches.find(row => row.id === 'f1-dx-0159').label.includes('选项匹配'), false)
   assert(home.data.matches.find(row => row.id === 'f3-dx-0022').label.includes('选项匹配'))
+  search('锂')
+  const lithium = home.data.matches.find(row => row.id === 'f1-dx-0151')
+  assert(lithium.hasScript && lithium.stem.includes('^{7}_{3}Li_{4}'))
   // 反过来搜元素符号，也能找到用中文名写的题
   for (const [kw, id] of [
     ['Co', 'f3-dx-0007'], // 钴治疗机

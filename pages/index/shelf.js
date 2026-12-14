@@ -78,7 +78,11 @@ function search(value) {
     if (!terms.every(word => key.includes(word))) continue
     const inChoice = terms.some(word => !head.includes(word))
     const rank = terms.includes(String(q.num)) ? 0 : inChoice ? 2 : 1
-    matches.push({ id: q.id, label: label + (inChoice ? ' · 选项匹配' : ''), stem: q.stem || '图片题', rank })
+    const stem = q.stem || '图片题'
+    matches.push({
+      id: q.id, label: label + (inChoice ? ' · 选项匹配' : ''), stem, rank,
+      hasScript: /[\^_]\{/.test(stem)
+    })
   }
   return matches.sort((a, b) => a.rank - b.rank)
 }
