@@ -80,6 +80,48 @@ async function test() {
   assert(previous)
   home.onShow()
   assert.equal(home.data.matches[0].id, sample.id)
+  // 中文元素名 ↔ 元素符号的双向联想：搜「钴」能找到写作 ⁶⁰Co / Co-60 的题
+  const found = kw => { search(kw); return home.data.matches.map(row => row.id) }
+  const has = (kw, id) => found(kw).includes(id)
+  for (const [kw, id] of [
+    ['钴', 'f1-dx-0159'], // Co-60 题干
+    ['钴', 'f3-dx-0043'], // ^{60}Co 题干
+    ['钴', 'f3-dx-0022'], // ^{60}Co 选项
+    ['钴', 'f1-dx-0120'], // 选项含同位素列表
+    ['铱', 'f3-dx-0066'], // ^{192}Ir 题干
+    ['铱', 'f3-dx-0022'],
+    ['氟', 'f2-duo-0120'], // F-18
+    ['氟', 'f3-dx-0069'], // ^{18}F
+    ['铯', 'f3-duo-0130'], // ^{137}Cs
+    ['氦', 't-duo-0123'], // ^{3}He
+    ['锂', 'f1-dx-0151'], // ^{7}_{3}Li_{4}
+    ['碳', 'f3-dx-0069'], // ^{14}C
+    ['铅', 't-dx-0022'],
+    ['钋', 't-dx-0022'], // ^{210}Po
+    ['镭', 't-dx-0069'], // ^{222}_{86}Ra
+    ['锎', 'f3-duo-0130'] // ^{252}Cf
+  ]) assert(has(kw, id), kw + ' 应联想命中 ' + id)
+  // 题干里的符号只算题干匹配，选项里的符号仍标「选项匹配」
+  search('钴')
+  assert.equal(home.data.matches.find(row => row.id === 'f1-dx-0159').label.includes('选项匹配'), false)
+  assert(home.data.matches.find(row => row.id === 'f3-dx-0022').label.includes('选项匹配'))
+  // 反过来搜元素符号，也能找到用中文名写的题
+  for (const [kw, id] of [
+    ['Co', 'f3-dx-0007'], // 钴治疗机
+    ['Co', 'f3-dx-0062'],
+    ['co', 'f3-dx-0070'],
+    ['Fe', 'f1-dx-0078'], // 聚乙烯铁铅屏蔽
+    ['Au', 't-dx-0031'], // 金硅面垒探测器
+    ['Na', 't-dx-0021'], // 碘化钠探测器
+    ['I', 't-dx-0035'] // 碘化铯探测器
+  ]) assert(has(kw, id), kw + ' 应联想命中 ' + id)
+  // 非元素词不误联想：「金属」「资金」「铁路」里的字不算元素
+  assert(!has('Au', 'f2-dx-0086'), '废旧金属不应命中 Au')
+  assert(!has('Au', 'f2-duo-0114'), '资金不应命中 Au')
+  assert(!has('Fe', 'f3-duo-0129'), '铁路不应命中 Fe')
+  // 常见中文元素名仍按题干匹配优先
+  search('钴')
+  assert(home.data.matches.find(row => row.id === 'f3-dx-0007').rank === 1)
   home.clearSearch()
   assert(!home.data.searching && home.data.searchActive)
   home.cancelSearch()
@@ -108,6 +150,6 @@ async function test() {
   assert.equal(home.data.dist.find(c => c.name === sample.cat).n, 1)
   assert.equal(home.data.recent[0].score, 104)
   home.onUnload()
-  console.log('负一屏开合、题目搜索分页、指定题跳转、恢复确认和三个主页刷新通过')
+  console.log('负一屏开合、题目搜索分页、元素联想、指定题跳转、恢复确认和三个主页刷新通过')
 }
 test().catch(err => { console.error(err); process.exitCode = 1 })
