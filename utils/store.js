@@ -29,8 +29,8 @@ function getExamDate() { return read(K.exam, '') }
 
 function setExamDate(d) { write(K.exam, d || '') }
 
-function daysLeft() {
-  const d = getExamDate()
+function daysLeft(examDate) {
+  const d = examDate === undefined ? getExamDate() : examDate
   if (!d) return null
   const target = new Date(d + 'T00:00:00')
   const today = new Date()
@@ -67,8 +67,8 @@ function todayStart() {
 }
 
 /** 今天做过的题数（按最近一次作答时间算） */
-function todayAnswered() {
-  const p = getProgress()
+function todayAnswered(progress) {
+  const p = progress || getProgress()
   const t0 = todayStart()
   let n = 0
   for (const k in p) {
@@ -77,8 +77,8 @@ function todayAnswered() {
   return n
 }
 
-function answeredCount() {
-  const p = getProgress()
+function answeredCount(progress) {
+  const p = progress || getProgress()
   let n = 0
   for (const k in p) { if (p[k] && p[k].s) n++ }
   return n
@@ -115,10 +115,13 @@ function addHistory(rec) {
 }
 
 // ── 汇总 ───────────────────────────────────
+// 每次答题后都会调用，进度和考试日期各只读一次。
 function getStats(total) {
-  const answered = answeredCount()
+  const progress = getProgress()
+  const examDate = getExamDate()
+  const answered = answeredCount(progress)
   const left = Math.max(total - answered, 0)
-  const d = daysLeft()
+  const d = daysLeft(examDate)
   let target = left
   if (d !== null) {
     const days = Math.max(d, 1)
@@ -131,8 +134,8 @@ function getStats(total) {
     wrong: wrongCount(),
     daysLeft: d,
     todayTarget: target,
-    todayDone: todayAnswered(),
-    examDate: getExamDate()
+    todayDone: todayAnswered(progress),
+    examDate
   }
 }
 
