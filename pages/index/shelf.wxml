@@ -34,5 +34,5 @@
       </scroll-view>
     </view>
   </view>
-  <view wx:if="{{!searchActive}}" class="shelf-version mono">5.9.1</view>
+  <view wx:if="{{!searchActive}}" class="shelf-version mono">5.9.2</view>
 </view>
