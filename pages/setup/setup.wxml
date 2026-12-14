@@ -22,6 +22,8 @@
     </view>
   </view>
 
-  <view class="btn btn-primary save" bindtap="save" hover-class="press-down" hover-start-time="0" hover-stay-time="55">保存</view>
-  <view wx:if="{{isFirst}}" class="restore-progress touch-link" bindtap="restoreProgress" aria-role="button" hover-class="link-down">从微信聊天恢复进度</view>
+  <view class="setup-actions">
+    <view class="btn btn-primary" bindtap="save" aria-role="button" hover-class="press-down" hover-start-time="0" hover-stay-time="55">保存</view>
+    <view class="btn btn-ghost" bindtap="restoreProgress" aria-role="button" hover-class="press-down" hover-start-time="0" hover-stay-time="55">恢复进度</view>
+  </view>
 </view>

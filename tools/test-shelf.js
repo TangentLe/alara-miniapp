@@ -127,13 +127,34 @@ async function test() {
   home.cancelSearch()
   assert(!home.data.searchActive && !home.data.matches.length)
   home.startSearch()
-  const close = (x, y) => {
-    home.shelfStart({ touches: [{ clientX: 210, clientY: 90 }] })
-    home.shelfEnd({ changedTouches: [{ clientX: x, clientY: y }] })
+  const motion = require('../pages/index/motion.wxs')
+  const state = {}, style = {}
+  const owner = {
+    getState: () => state,
+    selectComponent: () => ({
+      getBoundingClientRect: () => ({ width: 360 }),
+      setStyle: patch => Object.assign(style, patch)
+    }),
+    callMethod: name => home[name]()
+  }
+  const close = (x, y, cancel = false) => {
+    const touches = [{ clientX: x, clientY: y }]
+    motion.shelfStart({ currentTarget: { dataset: {} }, touches: [{ clientX: 210, clientY: 90 }] }, owner)
+    motion.shelfMove({ touches }, owner)
+    if (x === 90) assert.equal(style.transform, 'translate3d(-120px,0,0)')
+    if (cancel) motion.shelfCancel({}, owner)
+    else motion.shelfEnd({ changedTouches: touches }, owner)
   }
   close(200, 210)
-  assert(home.data.shelfOpen)
+  assert.equal(style.transform, undefined)
+  close(175, 92)
+  assert.equal(style.transform, motion.shift(0, false))
+  close(90, 94, true)
+  assert(home.data.shelfOpen && !home.data.shelfClosing)
   close(90, 94)
+  assert.equal(style.opacity, 0)
+  assert(home.data.shelfOpen && home.data.shelfClosing)
+  await new Promise(resolve => setTimeout(resolve, 250))
   assert(!home.data.shelfOpen && !home.data.searchActive)
   home.openShelf()
   home.restoreProgress()
@@ -150,6 +171,24 @@ async function test() {
   assert.equal(home.data.dist.find(c => c.name === sample.cat).n, 1)
   assert.equal(home.data.recent[0].score, 104)
   home.onUnload()
+  // 设置过考试日期也能从日期页恢复，取消覆盖时保留原日期。
+  let setup
+  global.Page = page => { setup = attach(page) }
+  global.getCurrentPages = () => [home, setup]
+  require('../pages/setup/setup')
+  memory[K.exam] = '2027-01-21'
+  setup.onLoad()
+  previous = false
+  const chooseBackup = () => {
+    setup.restoreProgress()
+    picker({ tempFiles: [{ name: 'a.backup', path: 'a', size: file.byteLength }] })
+  }
+  chooseBackup()
+  confirm({ confirm: false })
+  assert(!previous && store.getExamDate() === '2027-01-21')
+  chooseBackup()
+  confirm({ confirm: true })
+  assert(previous && store.getExamDate() === '2027-02-21')
   console.log('负一屏开合、题目搜索分页、元素联想、指定题跳转、恢复确认和三个主页刷新通过')
 }
 test().catch(err => { console.error(err); process.exitCode = 1 })

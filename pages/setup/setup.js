@@ -13,8 +13,7 @@ Page({
     darkMode: theme.isDark(),
     date: '',
     minDate: '',
-    days: null,
-    isFirst: false
+    days: null
   },
 
   onShow() { theme.sync(this) },
@@ -23,8 +22,7 @@ Page({
     const d = store.getExamDate() || today()
     this.setData({
       date: d,
-      minDate: today(),
-      isFirst: !store.getExamDate()
+      minDate: today()
     })
     this.calc(d)
   },

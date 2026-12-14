@@ -215,4 +215,58 @@ function tap(event, owner) {
   if (!s.blockTap && target !== s.target) settle(owner, s, target, 0)
 }
 
-module.exports = { shift: shift, changeAxis: changeAxis, start: start, startNav: startNav, move: move, end: end, cancel: cancel, tap: tap }
+// 负一屏左滑在视图层跟手，纵向滚动搜索结果时不接管手势。
+function shelfStart(event, owner) {
+  if (event.currentTarget.dataset.closing) return
+  if (event.touches.length !== 1) return shelfCancel(event, owner)
+  var p = event.touches[0]
+  owner.getState().closingDrag = { x: p.clientX, y: p.clientY }
+}
+
+function shelfMove(event, owner) {
+  var s = owner.getState()
+  var drag = s.closingDrag
+  if (!drag) return
+  if (event.touches.length !== 1) return shelfCancel(event, owner)
+  var p = event.touches[0]
+  var dx = drag.x - p.clientX
+  var dy = Math.abs(drag.y - p.clientY)
+  if (!drag.panel) {
+    if (Math.abs(dx) < 6 && dy < 6) return
+    if (dx <= dy * 1.5) {
+      s.closingDrag = null
+      return
+    }
+    drag.panel = owner.selectComponent('.shelf-content')
+    drag.width = drag.panel.getBoundingClientRect().width
+    drag.panel.setStyle({ animation: 'none', transition: 'none' })
+  }
+  drag.panel.setStyle({ transform: 'translate3d(' + (-clamp(dx, 0, drag.width)) + 'px,0,0)' })
+  return false
+}
+
+function shelfEnd(event, owner) {
+  var drag = owner.getState().closingDrag
+  if (!drag) return
+  var p = event.changedTouches[0]
+  if (!p || drag.x - p.clientX < 54 || drag.x - p.clientX <= Math.abs(drag.y - p.clientY) * 1.5) {
+    return shelfCancel(event, owner)
+  }
+  owner.getState().closingDrag = null
+  var panel = drag.panel || owner.selectComponent('.shelf-content')
+  panel.setStyle({ transition: 'transform .22s ease-out, opacity .18s ease-out', transform: 'translate3d(-100%,0,0)', opacity: 0 })
+  owner.callMethod('finishShelfSwipe', {})
+}
+
+function shelfCancel(event, owner) {
+  var drag = owner.getState().closingDrag
+  owner.getState().closingDrag = null
+  if (drag && drag.panel) {
+    drag.panel.setStyle({ transition: 'transform .26s cubic-bezier(.2,.82,.3,1.08)', transform: shift(0, false) })
+  }
+}
+
+module.exports = {
+  shift: shift, changeAxis: changeAxis, start: start, startNav: startNav, move: move, end: end, cancel: cancel, tap: tap,
+  shelfStart: shelfStart, shelfMove: shelfMove, shelfEnd: shelfEnd, shelfCancel: shelfCancel
+}

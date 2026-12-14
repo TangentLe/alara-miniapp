@@ -59,8 +59,14 @@
   background: var(--veil);
   -webkit-backdrop-filter: blur(11px) saturate(1.12);
   backdrop-filter: blur(11px) saturate(1.12);
-  animation: veil-in .18s ease-out both;
+  animation: veil-in .18s ease-out backwards;
 }
+.shelf-closing .shelf-dismiss, .shelf-closing .shelf-version {
+  opacity: 0;
+  transition: opacity .21s ease-out;
+}
+.shelf-closing .shelf-content, .shelf-closing .shelf-dismiss { animation: none; }
+.shelf-closing .shelf-content view { pointer-events: none; }
 .shelf-open .home, .shelf-open .pill, .shelf-open .home-theme { pointer-events: none; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .shelf-open .home, .shelf-open .pill, .shelf-open .home-theme { filter: blur(10px); }
@@ -85,7 +91,7 @@
   flex-direction: column;
   gap: 12px;
   pointer-events: none;
-  animation: shelf-enter .34s cubic-bezier(.2,.82,.3,1.06) both;
+  animation: shelf-enter .34s cubic-bezier(.2,.82,.3,1.06) backwards;
 }
 .side-nav .study-shelf { --shelf-right: calc(var(--menu-space) + 8px); }
 .shelf-row, .shelf-action, .shelf-results {
@@ -190,5 +196,5 @@
   .shelf-content { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shelf-dismiss, .shelf-content { animation: none; }
+  .shelf-dismiss, .shelf-content, .shelf-version { animation: none; transition: none !important; }
 }

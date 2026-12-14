@@ -1,5 +1,6 @@
-<view wx:if="{{shelfOpen}}" class="study-shelf" style="--shelf-top: {{navTop}}px;"
-  bindtouchstart="shelfStart" bindtouchend="shelfEnd">
+<view wx:if="{{shelfOpen}}" class="study-shelf {{shelfClosing ? 'shelf-closing' : ''}}" style="--shelf-top: {{navTop}}px;"
+  data-closing="{{shelfClosing}}" bindtouchstart="{{motion.shelfStart}}" bindtouchmove="{{motion.shelfMove}}"
+  bindtouchend="{{motion.shelfEnd}}" bindtouchcancel="{{motion.shelfCancel}}">
   <view class="shelf-dismiss" catchtap="closeShelf" aria-label="关闭" aria-role="button"></view>
   <view class="shelf-content">
     <view class="shelf-row">

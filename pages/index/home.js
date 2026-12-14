@@ -72,6 +72,7 @@ module.exports = function home(initial) {
     onHide() {
       navLight.stop(this)
       clearTimeout(this.setupTimer)
+      clearTimeout(this._shelfTimer)
       practice.clearFlips.call(this)
     },
 

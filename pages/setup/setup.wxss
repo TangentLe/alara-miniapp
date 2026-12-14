@@ -30,8 +30,13 @@
 
 .bad { color: var(--bad); }
 
-.save { margin-top: 48rpx; }
-.restore-progress { padding: 14px 0; text-align: center; color: var(--brand); font-size: 14px; }
+.setup-actions {
+  display: flex;
+  flex-direction: column;
+  width: 400rpx;
+  margin: 48rpx auto 0;
+  gap: 18rpx;
+}
 
 /* 手机竖屏沿用原有比例。宽屏只增加两侧留白，避免 rpx 随屏宽放大表单。 */
 @media (orientation: landscape), (min-width: 550px) {
@@ -54,10 +59,14 @@
   .picker-val { font-size: 1em; gap: 6px; }
   .chevron { font-size: 20px; }
   .count { font-size: 1.06em; }
-  .save {
-    width: min(100%, 240px);
+  .setup-actions {
+    width: min(100%, 210px);
+    margin-top: 24px;
+    gap: 10px;
+  }
+  .setup-actions .btn {
     height: 46px;
-    margin: 24px auto 0;
+    border-width: 1px;
     border-radius: 14px;
     font-size: 16px;
     letter-spacing: .5px;
@@ -74,10 +83,17 @@
   }
   .title { font-size: 19px; margin-bottom: 4px; }
   .desc { font-size: 13px; margin-bottom: 12px; }
-  .save { max-width: 200px; height: 44px; margin-top: 16px; font-size: 15px; }
+  .setup-actions { max-width: 176px; margin-top: 16px; gap: 8px; }
+  .setup-actions .btn { height: 44px; font-size: 15px; }
 }
 
-/* 矮屏保留原生导航栏里的「考试日期」，为保存按钮留出空间。 */
-@media (orientation: landscape) and (max-height: 300px) {
+/* 矮屏沿用原生导航栏标题，优先为日期和两个操作留出空间。 */
+@media (orientation: landscape) and (max-height: 320px) {
   .title { display: none; }
+  .page { --row-height: 42px; padding-top: 10px; }
+  .setup-actions { margin-top: 12px; }
+}
+@media (orientation: landscape) and (max-height: 265px) {
+  .desc { display: none; }
+  .setup-actions .btn { height: 40px; }
 }

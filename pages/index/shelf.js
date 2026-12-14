@@ -97,7 +97,7 @@ function showResults(page, value) {
 
 module.exports = {
   search,
-  data: { shelfOpen: false, preparingBackup: false, backupFailed: false, ...emptySearch },
+  data: { shelfOpen: false, shelfClosing: false, preparingBackup: false, backupFailed: false, ...emptySearch },
   actions: {
     discardBackup() {
       files.release(this._backupFile)
@@ -129,20 +129,15 @@ module.exports = {
       return this.prepareBackup()
     },
     closeShelf() {
+      clearTimeout(this._shelfTimer)
       this.discardBackup()
       this._matches = []
-      this.setData({ shelfOpen: false, ...emptySearch })
+      this.setData({ shelfOpen: false, shelfClosing: false, ...emptySearch })
     },
-    shelfStart(e) {
-      this._shelfStart = e.touches.length === 1 ? e.touches[0] : null
-    },
-    shelfEnd(e) {
-      const from = this._shelfStart
-      this._shelfStart = null
-      const to = e.changedTouches[0]
-      if (!from || !to) return
-      const dx = from.clientX - to.clientX
-      if (dx > 54 && dx > Math.abs(to.clientY - from.clientY) * 1.5) this.closeShelf()
+    finishShelfSwipe() {
+      if (!this.data.shelfOpen || this.data.shelfClosing) return
+      this.setData({ shelfClosing: true })
+      this._shelfTimer = setTimeout(() => this.closeShelf(), 220)
     },
     startSearch() {
       if (this.data.searchActive) return
