@@ -258,19 +258,17 @@ Page({
   },
 
   onChoose(e) {
-    const k = e.detail.k
     const { submitted, multi, selected, q, opts } = this.data
     if (submitted) return
+    const next = sh.nextSelection(q, opts, selected, e.detail)
+    if (!next) return
 
     if (!multi) {
-      const ok = sh.judge(q, opts, [k])
-      this.finishAnswer([k], ok)
+      const ok = sh.judge(q, opts, next)
+      this.finishAnswer(next, ok)
       return
     }
 
-    const next = selected.indexOf(k) >= 0
-      ? selected.filter(x => x !== k)
-      : selected.concat(k)
     const states = {}
     next.forEach(x => { states[x] = 'sel' })
     this.setData({ selected: next, states })

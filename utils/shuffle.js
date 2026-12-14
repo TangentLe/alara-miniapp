@@ -73,4 +73,17 @@ function judge(q, displayOpts, selectedKeys) {
   return a === b && originSet.length === q.ans.length
 }
 
-module.exports = { shuffle, makeOptions, judge, keepOriginalOrder, isLastOption }
+// 单击切换一项，框选一次替换整组展示字母，拒绝上一题迟到的手势。
+function nextSelection(q, opts, selected, { k, id, keys }) {
+  if (!q) return null
+  if (Array.isArray(keys)) {
+    if (q.type !== 'multi' || id !== q.id) return null
+    const next = opts.map(o => o.k).filter(key => keys.includes(key))
+    return next.length === keys.length ? next : null
+  }
+  if (!opts.some(o => o.k === k)) return null
+  if (q.type === 'single') return [k]
+  return selected.includes(k) ? selected.filter(x => x !== k) : selected.concat(k)
+}
+
+module.exports = { shuffle, makeOptions, judge, keepOriginalOrder, isLastOption, nextSelection }

@@ -20,6 +20,12 @@ require('../pkg/pages/quiz/quiz')
 quiz.onLoad({mode:'order'})
 quiz.finishAnswer(['A'],false)
 quiz.load(quiz.data.queue.findIndex(id => bank.byId(id).type === 'multi'))
+quiz.onChoose({ detail: { id: quiz.data.q.id, keys: ['A', 'B'] } })
+assert.deepEqual(quiz.data.selected, ['A', 'B'])
+assert(!quiz.data.submitted)
+quiz.onChoose({ detail: { id: 'old', keys: [] } })
+assert.deepEqual(quiz.data.selected, ['A', 'B'])
+quiz.onChoose({ detail: { id: quiz.data.q.id, keys: [] } })
 quiz.onChoose({ detail: { k: 'B' } })
 const before = count
 const live = quiz.data.opts

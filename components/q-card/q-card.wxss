@@ -134,6 +134,17 @@
   justify-content: center;
 }
 
+/* 只有字母列接管拖动，正文保留滚动和左右切题。 */
+.range-start {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max(40px, 68rpx);
+  height: 100%;
+}
+.split .range-start { width: 42px; }
+.tile .range-start { height: 40px; }
+
 .optbody { flex: 1; min-width: 0; }
 
 .opttext {

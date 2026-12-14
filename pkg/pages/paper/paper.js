@@ -133,19 +133,9 @@ Page({
     if (this.data.submitting || this.data.sheetOpen) return
     const source = e.currentTarget && e.currentTarget.dataset
     if (source && source.index != null && Number(source.index) !== this.data.idx) return
-    const k = e.detail.k
-    if (!this.data.opts.some(o => o.k === k)) return
     const i = this.data.idx
-    const q = this.data.q
-    if (!q) return
-    let sel = (this.paper.answers[i] || []).slice()
-    if (q.type === 'single') {
-      sel = [k]
-    } else {
-      const p = sel.indexOf(k)
-      if (p >= 0) sel.splice(p, 1)
-      else sel.push(k)
-    }
+    const sel = shuffleUtil.nextSelection(this.data.q, this.data.opts, this.paper.answers[i], e.detail)
+    if (!sel) return
     // 点选只更新当前题和对应的答题格，保持相邻题及图片节点不动。
     const wasDone = this.paper.answers[i].length > 0
     this.paper.answers[i] = sel

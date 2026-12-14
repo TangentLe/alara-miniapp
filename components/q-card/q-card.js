@@ -24,7 +24,9 @@ Component({
     opts: { type: Array, value: [], observer: 'onOptsChange' },
     // 选项状态映射 { A: 'normal'|'sel'|'right'|'wrong'|'missed' }
     states: { type: Object, value: {} },
-    disabled: { type: Boolean, value: false },
+    disabled: { type: Boolean, value: false, observer(disabled) {
+      if (disabled && this._range) this.rangeCancel()
+    } },
     exam: { type: Boolean, value: false },
     split: { type: Boolean, value: false },
     tablet: { type: Boolean, value: false },
@@ -35,6 +37,7 @@ Component({
   },
 
   data: {
+    rangeStates: {},
     symbolAngles: require('../../utils/symbol-angles'),
     symbolPreview: -1,
     resetTop: 0,
@@ -42,6 +45,10 @@ Component({
     figs: [],
     fav: false,
     grid: false          // 选项全是图片时用 2×2 宫格
+  },
+
+  lifetimes: {
+    detached() { this._range = null }
   },
 
   methods: {
@@ -53,6 +60,7 @@ Component({
 
     /** 题干配图按真实比例算出显示尺寸（高度上限 220rpx），避免留白边 */
     onQChange(q) {
+      if (this._range && (!q || q.id !== this._range.id)) this.rangeCancel()
       // 试卷点选时也会更新 q，只有真正换题才复位左右两栏。
       if (q && q.id !== this._questionId) {
         this._questionId = q.id
@@ -93,6 +101,84 @@ Component({
       if (this.data.disabled) return
       const k = e.currentTarget.dataset.k
       this.triggerEvent('choose', { k })
+    },
+
+    rangeStart(e) {
+      if (this._range) this.rangeCancel()
+      const { q, disabled, grid, states } = this.data
+      if (disabled || !q || q.type !== 'multi' || e.touches.length !== 1) return
+      this._skipRangeTap = false
+      const key = e.currentTarget.dataset.k
+      const from = e.touches[0]
+      const drag = this._range = { id: q.id, from, to: from, states, select: states[key] !== 'sel' }
+      // 一次手势只测量一次。快划松手时，布局回调可能还没返回。
+      this.createSelectorQuery().selectAll(grid ? '.tile' : '.opt').boundingClientRect().exec(([rects]) => {
+        if (this._range !== drag) return
+        if (!rects || rects.length !== this.data.opts.length) return this.rangeCancel()
+        drag.rects = rects
+        this.updateRange()
+      })
+    },
+
+    rangeMove(e) {
+      if (e.touches.length !== 1) return this.rangeCancel()
+      if (!this._range) return
+      this._range.to = e.touches[0]
+      this.updateRange()
+    },
+
+    rangeEnd(e) {
+      const drag = this._range
+      if (!drag) return
+      drag.to = e.changedTouches[0] || drag.to
+      drag.ended = true
+      this.updateRange()
+    },
+
+    updateRange() {
+      const drag = this._range
+      const { from, to, rects, states, select, ended } = drag
+      const left = Math.min(from.clientX, to.clientX)
+      const right = Math.max(from.clientX, to.clientX)
+      const top = Math.min(from.clientY, to.clientY)
+      const bottom = Math.max(from.clientY, to.clientY)
+      if (Math.max(right - left, bottom - top) > 8) this._skipRangeTap = true
+      if (!this._skipRangeTap) {
+        if (ended) this._range = null
+        return
+      }
+      if (!rects) return
+      const hit = rects.map(r => r.right >= left && r.left <= right && r.bottom >= top && r.top <= bottom)
+      // 以按下前的状态为基准，回拖缩小范围时自动还原退出范围的选项。
+      if (!drag.active && hit.filter(Boolean).length < 2) {
+        if (ended) this._range = null
+        return
+      }
+      drag.active = true
+      const rangeStates = {}
+      const keys = []
+      this.data.opts.forEach(({ k }, i) => {
+        const on = hit[i] ? select : states[k] === 'sel'
+        rangeStates[k] = on ? 'sel' : 'normal'
+        if (on) keys.push(k)
+      })
+      if (ended) {
+        this.triggerEvent('choose', { id: drag.id, keys })
+        this.rangeCancel()
+      } else if (drag.last !== keys.join('')) {
+        drag.last = keys.join('')
+        this.setData({ rangeStates })
+      }
+    },
+
+    rangeCancel() {
+      this._skipRangeTap = true
+      this._range = null
+      if (Object.keys(this.data.rangeStates).length) this.setData({ rangeStates: {} })
+    },
+
+    rangeTap(e) {
+      if (!this._skipRangeTap) this.onTapOption(e)
     },
 
     // 原生图片预览不保留选项的旋转角度，放大时复用同一张透明图和当前选项顺序。
