@@ -38,11 +38,25 @@ async function seal(text) {
   return output.buffer
 }
 
+// 开发者工具的 readFileSync 可能返回跨域 ArrayBuffer（instanceof 为 false）或 Uint8Array 视图。
+// 统一按字节来源转换，再做格式校验。
+function view(buffer) {
+  if (buffer instanceof ArrayBuffer ||
+      Object.prototype.toString.call(buffer) === '[object ArrayBuffer]') {
+    return new Uint8Array(buffer)
+  }
+  if (ArrayBuffer.isView(buffer)) {
+    return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength)
+  }
+  throw new Error('备份格式无效')
+}
+
 function open(buffer) {
-  if (!(buffer instanceof ArrayBuffer) || buffer.byteLength <= overhead || buffer.byteLength > MAX_BYTES) {
+  let bytes
+  try { bytes = view(buffer) } catch (e) { throw new Error('备份格式无效') }
+  if (bytes.byteLength <= overhead || bytes.byteLength > MAX_BYTES) {
     throw new Error('备份格式无效')
   }
-  const bytes = new Uint8Array(buffer)
   if (!magic.every((v, i) => bytes[i] === v)) throw new Error('请选择新版加密备份')
   const plain = box.open(bytes.subarray(offset), bytes.subarray(magic.length, offset), key)
   if (!plain) throw new Error('备份校验失败')
