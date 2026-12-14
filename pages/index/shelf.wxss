@@ -65,6 +65,16 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .shelf-open .home, .shelf-open .pill, .shelf-open .home-theme { filter: blur(10px); }
 }
+.shelf-version {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+  pointer-events: none;
+}
 .shelf-content {
   position: absolute;
   top: max(14px, var(--shelf-top));
