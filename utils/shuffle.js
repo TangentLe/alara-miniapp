@@ -29,13 +29,28 @@ function keepOriginalOrder(q) {
   return q.opts.every(o => !o.i && /^[a-dA-D]$/.test((o.t || '').trim()))
 }
 
+// 指向「前面所有选项」的兜底项：以上都对 / 上述所有 / 以上全错……固定放在最后，不参与随机。
+// 必须从「以上 / 上述」开头，避免误伤「县级以上」「省级以上」「豁免活度以上」等正常表述。
+const ALL_ABOVE = /^(?:以上|上述)(?:所有|全部|各项|选项|说法|答案|内容|均|都|全|各|几|两|三|四|五)/
+function isLastOption(text) {
+  return ALL_ABOVE.test((text || '').trim())
+}
+
 /**
  * 把题目的原始选项打乱，生成展示用选项。
  * 返回 [{k:'A'(展示字母), t, i, origin:'原始字母'}]
  */
 function makeOptions(q) {
   const idx = q.opts.map((_, i) => i)
-  const order = keepOriginalOrder(q) ? idx : shuffle(idx)
+  let order
+  if (keepOriginalOrder(q)) {
+    order = idx
+  } else {
+    const rest = []
+    const last = []
+    for (const i of idx) (isLastOption(q.opts[i].t) ? last : rest).push(i)
+    order = shuffle(rest).concat(last)
+  }
   return order.map((oi, i) => ({
     k: 'ABCDE'[i],
     t: q.opts[oi].t,
@@ -58,4 +73,4 @@ function judge(q, displayOpts, selectedKeys) {
   return a === b && originSet.length === q.ans.length
 }
 
-module.exports = { shuffle, makeOptions, judge, keepOriginalOrder }
+module.exports = { shuffle, makeOptions, judge, keepOriginalOrder, isLastOption }
