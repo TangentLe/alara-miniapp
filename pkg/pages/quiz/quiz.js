@@ -7,55 +7,7 @@ const highlights = require('./highlights')
 const preview = require('../../../utils/poster-preview')
 const poster = require('../../../utils/question-poster')
 
-/** 今日任务进度条：左侧正常填充，右侧尾部按完成轮次堆叠「)」弧线 */
-// 首阶与主按钮同色，其余九阶取手册辅助色的浅色，保留多轮堆叠的区分度。
-const BAR_COLORS = [
-  'var(--brand)', // 天坛蓝
-  '#E9AE40', // 金橙
-  '#8FC6B4', // 青绿
-  '#D77C78', // 珊瑚红
-  '#CA8AB6', // 玫紫
-  '#6794B8', // 辅助蓝
-  '#EDCA40', // 金黄
-  '#E8B2D0', // 粉色
-  '#A1C15E', // 草绿
-  '#7DACA3'  // 松绿
-]
-const BAR_TIERS = BAR_COLORS.length
-const TAIL_STEP = 2       // 每层尾部占 2%
-const TAIL_MAX = 5        // 最多堆 5 层，占 10%
-
-function calcBar(done, target) {
-  const t = Math.max(target || 0, 1)
-  const ratio = Math.max(done, 0) / t
-  if (ratio <= 0) {
-    return { barLayers: [], barTopColor: '', barTopW: 0 }
-  }
-
-  // 第几阶（0 起）：0~100% 为第 0 阶，100~200% 为第 1 阶……
-  const tier = Math.max(0, Math.ceil(ratio - 1e-9) - 1)
-  const frac = Math.min(Math.max(ratio - tier, 0), 1)
-
-  // 从第 3 阶（210% 起）开始出现右侧内缩堆叠；最多 6 层，总内缩不超过 10%
-  const n = tier >= 2 ? Math.min(tier, 6) : 0
-  // 每层内缩，且纯色进度条再比最窄那层少一档，
-  // 保证上一层的右端始终露出来、不会被当前进度完全盖住
-  const step = n > 0 ? Math.min(2, 10 / n) : 0
-  const layers = []
-  for (let k = 0; k < n; k++) {
-    layers.push({
-      w: Math.round((100 - k * step) * 10) / 10,
-      c: BAR_COLORS[(tier - n + k + BAR_TIERS * 2) % BAR_TIERS]
-    })
-  }
-  const inner = n ? 100 - n * step : 100
-
-  return {
-    barLayers: layers,
-    barTopColor: BAR_COLORS[tier % BAR_TIERS],
-    barTopW: Math.round(frac * inner * 10) / 10
-  }
-}
+const { calcBar } = require('../../../utils/quiz-bar')
 
 Page({
   data: {
