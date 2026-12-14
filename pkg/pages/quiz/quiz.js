@@ -456,7 +456,18 @@ Page({
     }
     const w = this._winW || 375
     const move = this.data.sidePane ? Math.max(-w, Math.min(w, dx)) : dx * 0.2
-    this.setData({ dragX: move })
+    this._dragTo = Math.round(move)
+    if (!this._dragBusy) this.flushDrag()
+  },
+
+  // 上一帧送达视图层前只记最新位置，避免 touchmove 排起一串 setData。
+  flushDrag() {
+    if (!this._dragging || this._dragTo === this.data.dragX) {
+      this._dragBusy = false
+      return
+    }
+    this._dragBusy = true
+    this.setData({ dragX: this._dragTo }, () => this.flushDrag())
   },
 
   onTouchCancel() {

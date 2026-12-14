@@ -108,4 +108,29 @@ try {
 } finally {
   global.setTimeout = realTimeout
 }
+// 真机 setData 异步送达：拖动途中只保留最新位置，松手后仍归零。
+{
+  const sync = quiz.setData
+  const inflight = []
+  const sent = []
+  quiz.setData = (data, cb) => {
+    if ('dragX' in data) sent.push(data.dragX)
+    Object.assign(quiz.data, data)
+    inflight.push(cb || (() => {}))
+  }
+  quiz.setData({ finished: false, submitted: false, correct: false, reviewing: false })
+  inflight.length = 0
+  const finger = clientX => ({ clientX, clientY: 100 })
+  quiz.onTouchStart({ touches: [finger(180)] })
+  for (const x of [160, 150, 140, 130]) quiz.onTouchMove({ touches: [finger(x)] })
+  assert.equal(sent.length, 1)
+  while (inflight.length) inflight.shift()()
+  assert.equal(sent.length, 2)
+  assert.equal(quiz.data.dragX, Math.round(-50 * 0.2))
+  quiz.onTouchCancel()
+  while (inflight.length) inflight.shift()()
+  assert.equal(quiz.data.dragX, 0)
+  assert.equal(quiz._dragBusy, false)
+  quiz.setData = sync
+}
 console.log('回看、选项顺序、答错左滑、取消、跳过已答题和末题小结通过')
