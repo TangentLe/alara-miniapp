@@ -24,6 +24,18 @@
 
 参考微信官方[隐私协议开发指南](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/PrivacyAuthorize.html)、[指引内容与接口对照表](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html)及 [wx.openPrivacyContract](https://developers.weixin.qq.com/miniprogram/dev/api/open-api/privacy/wx.openPrivacyContract.html)。
 
+## 提交身份约定
+
+所有提交的作者/提交者统一为 `TanGentLine <30646247+TangentLe@users.noreply.github.com>`（GitHub 关联邮箱，会正常计入 contributions）。
+
+审核合并 GPT / Claude 等分支后、推送前执行：
+
+```bash
+tools/claim-commits.sh
+```
+
+脚本会把 `origin/main..HEAD` 范围内新增的提交作者统一为上述身份，只改作者/提交者信息、不改代码内容（会校验重写前后 tree 一致），然后正常推送即可。若在另一台电脑克隆，先执行一次脚本或手动设置 `git config user.name` / `user.email` 为同一身份。
+
 ## 加密备份与构建
 
 本机第一次为新项目生成密钥时，执行 `node tools/init-backup-key.js`。脚本只创建一次 `utils/backup-key.local.js`，不会覆盖已有文件。该文件已从 Git 排除。测试环境可独立生成测试密钥。
