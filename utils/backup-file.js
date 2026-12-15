@@ -129,15 +129,16 @@ function confirmRestore(data, onRestored) {
 }
 
 // 微信可能在文件列表打开前就拒绝请求，此时还没有读取任何备份。
-function pickerFailed(err) {
+function restoreFailed(err, authorizing = false) {
   if (cancelled(err)) return
   const code = Number(err && (err.errno || err.errCode))
   const reason = (err && (err.errMsg || err.message)) || ''
   const privacy = privacyError(err)
   if (privacy === 'undeclared') {
     wx.showModal({
-      title: '暂时无法选择备份',
-      content: '小程序尚未在隐私保护指引中声明「选中的文件」。请联系开发者更新指引。本机进度未更改。（112）',
+      title: authorizing ? '微信未通过隐私授权' : '微信未开放文件选择',
+      content: (authorizing ? '微信暂时无法确认隐私授权' : '微信暂未放行「选中的文件」') +
+        '（112）。请完全退出微信，重新打开小程序后再试。本机进度未更改，请勿清除数据。',
       showCancel: false,
       confirmText: '知道了'
     })
@@ -145,18 +146,37 @@ function pickerFailed(err) {
   }
   if (privacy === 'banned') return notice('微信已停用文件选择接口，请联系开发者')
   if (privacy === 'declined' || privacy === 'denied' || /auth deny|auth denied/i.test(reason)) {
-    notice('未获得文件选择授权，已保留本机进度')
+    notice(authorizing ? '未同意隐私指引，已保留本机进度' : '未获得文件选择授权，已保留本机进度')
     return
   }
   const suffix = Number.isInteger(code) && code ? '（' + code + '）' : ''
-  notice('微信未能打开文件列表，请重试' + suffix)
+  notice((authorizing ? '未能完成微信隐私授权，请重试' : '微信未能打开文件列表，请重试') + suffix)
 }
+
+let authorizingRestore = false
 
 function choose(onRestored) {
   if (!wx.chooseMessageFile || !wx.getFileSystemManager) {
     notice('请更新微信后从聊天记录选择备份')
     return
   }
+  // 分享图的写入相册权限不适用于聊天文件。先让微信核对当前指引的同意状态。
+  if (typeof wx.requirePrivacyAuthorize !== 'function') return pickBackup(onRestored)
+  if (authorizingRestore) return
+  authorizingRestore = true
+  wx.requirePrivacyAuthorize({
+    success() {
+      authorizingRestore = false
+      pickBackup(onRestored)
+    },
+    fail(err) {
+      authorizingRestore = false
+      restoreFailed(err, true)
+    }
+  })
+}
+
+function pickBackup(onRestored) {
   wx.chooseMessageFile({
     count: 1, type: 'file', extension: ['backup'],
     success(res) {
@@ -176,7 +196,7 @@ function choose(onRestored) {
         notice(known.includes(e.message) ? e.message : '备份校验失败，未更改进度')
       }
     },
-    fail: pickerFailed
+    fail: restoreFailed
   })
 }
 

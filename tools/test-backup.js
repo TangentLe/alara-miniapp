@@ -101,6 +101,31 @@ async function test() {
   db = { [K.settings]: { darkMode: false }, [K.exam]: '2027-03-10', other: 42 }
   const before = JSON.stringify(db)
   const restore = () => files.choose(() => refreshed++)
+  // 微信先确认隐私授权。等待或拒绝期间不打开聊天列表，不更改进度。
+  let auth, requests = 0
+  wx.requirePrivacyAuthorize = opts => { requests++; auth = opts }
+  restore()
+  restore()
+  assert.equal(requests, 1)
+  assert(!picker)
+  auth.fail({ errno: 104 })
+  assert.match(message, /未同意隐私指引/)
+  assert(!picker)
+  restore()
+  auth.fail({ errno: 112 })
+  assert.match(dialog.title, /隐私授权/)
+  assert(!picker)
+  dialog = null
+  assert.equal(JSON.stringify(db), before)
+  restore()
+  auth.success()
+  assert.deepEqual(picker.extension, ['backup'])
+  picker.fail({ errno: 112 })
+  assert.match(dialog.title, /文件选择/)
+  assert.doesNotMatch(dialog.content, /尚未.*声明/)
+  dialog = null
+  // 已同意过指引时微信直接返回成功。
+  wx.requirePrivacyAuthorize = opts => opts.success()
   // 选择器被微信拦截时，还没有拿到备份，不应报读取失败或进入覆盖确认。
   for (const err of [{ errno: 112 }, { errMsg: 'chooseMessageFile:fail api scope is not declared in the privacy agreement' }]) {
     restore()
@@ -117,6 +142,7 @@ async function test() {
   picker.fail({ errno: 104 })
   assert.match(message, /未获得文件选择授权/)
   assert.equal(JSON.stringify(db), before)
+  delete wx.requirePrivacyAuthorize
   restore()
   picker.fail({ errCode: 999, errMsg: 'chooseMessageFile:fail' })
   assert.match(message, /打开文件列表.*999/)
