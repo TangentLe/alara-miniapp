@@ -1,5 +1,6 @@
 const backup = require('./backup')
 const theme = require('./theme')
+const { privacyError } = require('./privacy')
 
 function notice(title) {
   wx.showToast({ title, icon: 'none', duration: 2600 })
@@ -127,6 +128,30 @@ function confirmRestore(data, onRestored) {
   })
 }
 
+// 微信可能在文件列表打开前就拒绝请求，此时还没有读取任何备份。
+function pickerFailed(err) {
+  if (cancelled(err)) return
+  const code = Number(err && (err.errno || err.errCode))
+  const reason = (err && (err.errMsg || err.message)) || ''
+  const privacy = privacyError(err)
+  if (privacy === 'undeclared') {
+    wx.showModal({
+      title: '暂时无法选择备份',
+      content: '小程序尚未在隐私保护指引中声明「选中的文件」。请联系开发者更新指引。本机进度未更改。（112）',
+      showCancel: false,
+      confirmText: '知道了'
+    })
+    return
+  }
+  if (privacy === 'banned') return notice('微信已停用文件选择接口，请联系开发者')
+  if (privacy === 'declined' || privacy === 'denied' || /auth deny|auth denied/i.test(reason)) {
+    notice('未获得文件选择授权，已保留本机进度')
+    return
+  }
+  const suffix = Number.isInteger(code) && code ? '（' + code + '）' : ''
+  notice('微信未能打开文件列表，请重试' + suffix)
+}
+
 function choose(onRestored) {
   if (!wx.chooseMessageFile || !wx.getFileSystemManager) {
     notice('请更新微信后从聊天记录选择备份')
@@ -151,7 +176,7 @@ function choose(onRestored) {
         notice(known.includes(e.message) ? e.message : '备份校验失败，未更改进度')
       }
     },
-    fail(err) { if (!cancelled(err)) notice('无法读取文件，请从微信聊天中选择备份') }
+    fail: pickerFailed
   })
 }
 

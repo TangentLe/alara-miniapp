@@ -104,6 +104,13 @@ try {
   wx.startGyroscope = () => { throw Error('unsupported') }
   light.start(home)
   assert.equal(home._navLight, null)
+  let attempts = 0
+  wx.startGyroscope = ({ fail }) => { attempts++; fail({ errno: 104 }) }
+  light.start(home)
+  light.start(home)
+  assert.equal(attempts, 1)
+  assert.equal(home._navLight, null)
+  assert.deepEqual(home.data.navLight, light.rest)
 } finally {
   Date.now = originalNow
 }

@@ -1,4 +1,5 @@
 const theme = require('./theme')
+const { privacyError } = require('./privacy')
 
 const data = {
   makingPoster: false,
@@ -64,7 +65,16 @@ const actions = {
       success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
       fail: err => {
         if (/cancel/i.test(err.errMsg)) return
-        if (!/auth deny|auth denied|authorize|permission/i.test(err.errMsg)) {
+        const privacy = privacyError(err)
+        if (privacy === 'undeclared' || privacy === 'banned') {
+          wx.showToast({ title: '相册写入暂不可用，请联系开发者更新隐私指引', icon: 'none' })
+          return
+        }
+        if (privacy === 'declined') {
+          wx.showToast({ title: '未同意隐私指引，图片未保存', icon: 'none' })
+          return
+        }
+        if (privacy !== 'denied' && !/auth deny|auth denied|authorize|permission/i.test(err.errMsg)) {
           wx.showToast({ title: '保存失败，请重试', icon: 'none' })
           return
         }

@@ -4,6 +4,13 @@
   margin-bottom: 12rpx;
 }
 
+.privacy-link {
+  font-size: 13px;
+  line-height: 30px;
+  font-weight: 400;
+  color: var(--brand);
+}
+
 .desc {
   font-size: 26rpx;
   margin-bottom: 32rpx;

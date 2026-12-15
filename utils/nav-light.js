@@ -1,5 +1,6 @@
 // 陀螺仪给出角速度。短时间累积转动量并逐步衰减，防止静止时光带漂移。
 const FRAME_MS = 50
+const { privacyError } = require('./privacy')
 const rest = { x: 0, y: 0, angle: 0, opacity: .8 }
 
 function clamp(value, limit) {
@@ -13,7 +14,7 @@ function reset(page) {
 
 function start(page) {
   reset(page)
-  if (page._navLight || !wx.startGyroscope || !wx.onGyroscopeChange ||
+  if (page._navLight || page._lightDeclined || !wx.startGyroscope || !wx.onGyroscopeChange ||
       !wx.offGyroscopeChange || !wx.stopGyroscope) return
 
   let previous = 0
@@ -52,8 +53,12 @@ function start(page) {
   }
 
   page._navLight = onChange
-  const fail = () => {
-    if (page._navLight === onChange) page._navLight = null
+  const fail = err => {
+    if (page._navLight !== onChange) return
+    page._navLight = null
+    // 拒绝授权后保留静态光效，返回首页不再重复弹窗。
+    const privacy = privacyError(err)
+    if (privacy === 'declined' || privacy === 'denied') page._lightDeclined = true
   }
   try {
     wx.startGyroscope({
@@ -64,7 +69,7 @@ function start(page) {
       fail
     })
   } catch (err) {
-    fail()
+    fail(err)
   }
 }
 

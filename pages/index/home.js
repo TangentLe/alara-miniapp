@@ -50,10 +50,11 @@ module.exports = function home(initial) {
     onShow() {
       this.updateLayout()
       theme.sync(this)
-      navLight.start(this)
       this.refreshProgress()
       if (this.data.active === 0 && !this.data.stats.examDate && !this.data.shelfOpen) {
         this.setupTimer = setTimeout(() => this.goSetup(), 120)
+      } else {
+        navLight.start(this)
       }
     },
 

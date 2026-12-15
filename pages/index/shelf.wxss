@@ -81,6 +81,15 @@
   color: var(--text-2);
   pointer-events: none;
 }
+.shelf-version .privacy-link {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  pointer-events: auto;
+  color: var(--brand);
+}
+.shelf-closing .shelf-version .privacy-link { pointer-events: none; }
 .shelf-content {
   position: absolute;
   top: max(14px, var(--shelf-top));

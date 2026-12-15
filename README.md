@@ -8,6 +8,20 @@
 - 功能：刷题（顺序/随机）、模拟考试（40单选+10多选，120分/90及格）、错题回顾（复习卡/错题列表/错题重做）
 - 数据全部本地存储，无后端、无网络请求
 
+## 微信隐私声明
+
+在[微信公众平台](https://mp.weixin.qq.com/)的「设置 → 服务内容声明 → 用户隐私保护指引」中，按下表填写用途。请核对当前小程序和版本，补齐运营者真实联系方式、信息保存期限及平台要求的其他项目，提交并确认生效。可上传 [UTF-8 格式的补充说明](docs/privacy-supplement.txt)。
+
+| 信息或权限 | 对应接口 | 用途（可直接填写） |
+| --- | --- | --- |
+| 选中的文件 | `wx.chooseMessageFile` | 在你点击恢复进度后，在本机读取并校验你从微信聊天中选中的加密备份文件，用于恢复学习进度。文件不上传至开发者服务器。 |
+| 相册（仅写入） | `wx.saveImageToPhotosAlbum` | 在你点击保存时，将你预览的题目、刷题日历或模拟考试成绩图片保存到系统相册。不读取相册中的照片。 |
+| 陀螺仪传感器 | `wx.startGyroscope`、`wx.onGyroscopeChange` | 在首页根据设备转动调整导航栏的光影效果。仅在本机实时处理，不保存或上传传感器数据。 |
+
+小程序通过微信默认授权流程按需申请权限。「考试日期」页和首页右滑面板提供指引入口。阅读说明不会代替用户授权。若恢复进度时微信返回 112，先核对「选中的文件」是否已在对应版本声明并生效，再重新打开小程序测试。
+
+参考微信官方[隐私协议开发指南](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/PrivacyAuthorize.html)、[指引内容与接口对照表](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html)及 [wx.openPrivacyContract](https://developers.weixin.qq.com/miniprogram/dev/api/open-api/privacy/wx.openPrivacyContract.html)。
+
 ## 加密备份与构建
 
 本机第一次为新项目生成密钥时，执行 `node tools/init-backup-key.js`。脚本只创建一次 `utils/backup-key.local.js`，不会覆盖已有文件。该文件已从 Git 排除。测试环境可独立生成测试密钥。

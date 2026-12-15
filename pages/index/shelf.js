@@ -103,6 +103,7 @@ module.exports = {
   search,
   data: { shelfOpen: false, shelfClosing: false, preparingBackup: false, backupFailed: false, ...emptySearch },
   actions: {
+    showPrivacy: require('../../utils/privacy').showPrivacy,
     discardBackup() {
       files.release(this._backupFile)
       this._backupFile = null

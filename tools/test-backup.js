@@ -101,8 +101,29 @@ async function test() {
   db = { [K.settings]: { darkMode: false }, [K.exam]: '2027-03-10', other: 42 }
   const before = JSON.stringify(db)
   const restore = () => files.choose(() => refreshed++)
+  // 选择器被微信拦截时，还没有拿到备份，不应报读取失败或进入覆盖确认。
+  for (const err of [{ errno: 112 }, { errMsg: 'chooseMessageFile:fail api scope is not declared in the privacy agreement' }]) {
+    restore()
+    picker.fail(err)
+    assert.match(dialog.content, /选中的文件.*112/)
+    assert.equal(dialog.showCancel, false)
+    assert.equal(dialog.success, undefined)
+    dialog = null
+  }
+  restore()
+  picker.fail({ errno: 103 })
+  assert.match(message, /未获得文件选择授权/)
+  restore()
+  picker.fail({ errno: 104 })
+  assert.match(message, /未获得文件选择授权/)
+  assert.equal(JSON.stringify(db), before)
+  restore()
+  picker.fail({ errCode: 999, errMsg: 'chooseMessageFile:fail' })
+  assert.match(message, /打开文件列表.*999/)
+  message = undefined
   restore()
   picker.fail({ errMsg: 'chooseMessageFile:fail cancel' })
+  assert(!message && !dialog && !refreshed)
   assert.equal(JSON.stringify(db), before)
   const pick = (size = sent.byteLength, name = 'file.backup') => picker.success({ tempFiles: [{ name, size, path: 'chosen' }] })
   restore()

@@ -18,6 +18,8 @@ Page({
 
   onShow() { theme.sync(this) },
 
+  showPrivacy: require('../../utils/privacy').showPrivacy,
+
   onLoad() {
     const d = store.getExamDate() || today()
     this.setData({

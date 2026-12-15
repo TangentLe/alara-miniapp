@@ -36,5 +36,8 @@
       </scroll-view>
     </view>
   </view>
-  <view wx:if="{{!searchActive}}" class="shelf-version mono">5.9.2</view>
+  <view wx:if="{{!searchActive}}" class="shelf-version">
+    <view class="privacy-link touch-link" catchtap="showPrivacy" hover-class="link-down" aria-role="button">隐私保护指引</view>
+    <view class="mono">5.9.2</view>
+  </view>
 </view>
