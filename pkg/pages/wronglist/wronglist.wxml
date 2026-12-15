@@ -1,10 +1,7 @@
 <view class="{{darkMode ? 'theme-dark' : ''}} page">
   <view class="topbar">
-    <view class="topbar-main">
-      <view class="topbar-title">共 <text class="mono">{{total}}</text> 道错题</view>
-      <view class="topbar-sub t3">按错误次数从多到少排序</view>
-    </view>
-    <view wx:if="{{has}}" class="clear touch-link" bindtap="onClear" hover-class="link-down" hover-start-time="0" hover-stay-time="55">清空错题</view>
+    <view class="topbar-title">共 <text class="mono">{{total}}</text> 道错题</view>
+    <view class="topbar-sub t3">按错误次数从多到少排序</view>
   </view>
 
   <view class="list" wx:if="{{has}}">

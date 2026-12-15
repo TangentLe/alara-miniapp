@@ -73,29 +73,6 @@ Page({
     wx.navigateTo({ url: '/pkg/pages/cards/cards?id=' + id })
   },
 
-  onClear() {
-    if (!this.data.has) return
-    const that = this
-    wx.showModal({
-      confirmColor: theme.modal.destructive,
-      title: '清空错题',
-      content: '将删除全部 ' + this.data.total + ' 道错题记录，清空后不可恢复。',
-      confirmText: '清空',
-      cancelText: '取消',
-      success: function (res) {
-        if (!res.confirm) return
-        try {
-          wx.removeStorageSync(store.K.wrong)
-        } catch (err) {
-          const wrong = store.getWrong()
-          Object.keys(wrong).forEach(function (qid) { store.removeWrong(qid) })
-        }
-        that.setData({ rows: [], total: 0, has: false })
-        wx.showToast({ title: '已清空', icon: 'success' })
-      }
-    })
-  },
-
   goPractice() {
     wx.reLaunch({ url: '/pages/index/index' })
   }

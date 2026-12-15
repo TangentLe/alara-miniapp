@@ -316,23 +316,24 @@ Page({
       wrong: this.data.stat.wrong + (ok ? 0 : 1)
     }
 
-    // 记入回顾栈（供右滑回看）
+    const canHighlight = mode === 'order' || mode === 'random' || mode === 'wrong'
+    const highlight = canHighlight && !ok ? highlights[q.id] || '' : ''
+    const banner = ok
+      ? { type: 'ok', title: '回答正确', exp: mode === 'search' ? q.exp || '' : '' }
+      : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '', highlight }
+
+    // 回看错题时，拖动预览和落定的题卡都复用原反馈，不重新判题。
     const snapshot = {
       idx: this.data.idx, q: q, opts: opts,
       states: states, selected: selected, correct: ok,
-      answerText: answerText, submitted: true
+      answerText, submitted: true, banner: ok ? null : banner
     }
     const history = (this.data.history || []).slice(0, this.data.viewPos)
     history.push(snapshot)
 
-    const canHighlight = mode === 'order' || mode === 'random' || mode === 'wrong'
-    const highlight = canHighlight && !ok ? highlights[q.id] || '' : ''
     this.setData({
-      states, answerText, submitted: true, correct: ok, selected, stat,
+      states, answerText, submitted: true, correct: ok, selected, stat, banner,
       scrollTop: highlight ? this.nextScrollTop() : this.data.scrollTop,
-      banner: ok
-        ? { type: 'ok', title: '回答正确', exp: mode === 'search' ? q.exp || '' : '' }
-        : { type: 'bad', title: '回答错误', sub: '正确答案：' + answerText, exp: q.exp || '', highlight },
       history: history, viewPos: history.length, reviewing: false
     }, () => this.fitWrongAnswer())
     this.refreshToday()
@@ -368,7 +369,7 @@ Page({
     const snapPane = (h, idx) => ({
       dir, kind: 'snap', idx,
       q: h.q, opts: h.opts, states: h.states, submitted: true,
-      banner: null,
+      banner: h.banner,
       multi: h.q.type === 'multi'
     })
     // 已提交的现场已经在历史末尾，来回滑动时仅展示一次。
@@ -550,13 +551,13 @@ Page({
       correct: h.correct,
       answerText: h.answerText,
       submitted: true,
-      banner: null,
+      banner: h.banner,
       comparison: null,
       multi: h.q.type === 'multi',
       dragX: 0, sidePane: null,
       scrollTop: this.nextScrollTop(),
       anim: ''
-    }, extra || {}))
+    }, extra || {}), () => this.fitWrongAnswer())
   },
 
   /** 回到当前正在做的题：恢复进入回看前的现场，选项顺序保持原样 */

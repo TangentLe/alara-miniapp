@@ -390,7 +390,7 @@
 }
 .compact-nav .stat { gap: 4px; }
 .compact-nav .remain-n { margin: 0 3px; }
-.compact-nav .kof { grid-column: 1 / -1; height: 4px; margin-bottom: 3px; }
+.compact-nav .kof { grid-column: 1 / -1; height: 4px; margin-bottom: 6px; }
 @media (max-width: 699px) {
   .compact-nav { grid-template-columns: calc(var(--gutter) + env(safe-area-inset-left) + 98px) minmax(0, 1fr) var(--menu-space); }
   .compact-nav .nav-back { width: 30px; }

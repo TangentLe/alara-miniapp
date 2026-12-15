@@ -68,7 +68,7 @@ function drag(dx, cancel = false) {
 }
 try {
   global.setTimeout = fn => timers.push(fn)
-  const queue = bank.buildQueue('order').slice(0, 4)
+  const queue = ['f2-dx-0020', 'f1-dx-0001', 'f2-dx-0090', 'f1-dx-0002']
   for (const mode of ['order', 'random', 'fav', 'wrong']) {
     memory.qz_progress = { [queue[1]]: { s: 1 } }
     quiz.setData({ mode, queue, total: queue.length, history: [], finished: false })
@@ -96,10 +96,17 @@ try {
     quiz.finishAnswer(['B'], false)
     const secondBanner = quiz.data.banner
     if (mode !== 'wrong') {
-      drag(140)
+      const stats = { ...quiz.data.stat }
+      const wrongCount = store.getWrong()[queue[0]].c
+      assert(firstBanner.exp)
+      assert.deepEqual(drag(140).banner, firstBanner)
       assert.equal(quiz.data.idx, 0)
       assert.equal(quiz.data.opts, firstOpts)
+      assert.deepEqual(quiz.data.banner, firstBanner)
+      assert.equal(quiz.data.banner.exp, bank.byId(queue[0]).exp)
       drag(-140)
+      assert.deepEqual(quiz.data.stat, stats)
+      assert.equal(store.getWrong()[queue[0]].c, wrongCount)
       assert.equal(quiz.data.banner, secondBanner)
       assert.equal(quiz.data.opts, target.opts)
       assert.equal(quiz.data.reviewing, false)

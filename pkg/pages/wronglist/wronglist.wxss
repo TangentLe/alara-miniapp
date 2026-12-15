@@ -1,13 +1,4 @@
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8rpx 0 24rpx;
-}
-
-.topbar-main {
-  min-width: 0;
-}
+.topbar { padding: 8rpx 0 24rpx; }
 
 .topbar-title {
   font-size: 34rpx;
@@ -20,21 +11,6 @@
   margin-top: 6rpx;
   font-size: 24rpx;
   line-height: 1.4;
-}
-
-.clear {
-  flex: none;
-  height: 88rpx;
-  margin-left: 24rpx;
-  padding-left: 24rpx;
-  display: flex;
-  align-items: center;
-  font-size: 26rpx;
-  color: var(--bad);
-}
-
-.clear-hover {
-  opacity: .6;
 }
 
 /* 列表 */

@@ -27,7 +27,7 @@
       <text class="fav-star">★</text>
       <view>
         <view class="entry-title">我的收藏</view>
-        <view class="entry-desc t3">收藏了 {{favCount}} 道题</view>
+        <view class="entry-desc t3">{{favCount}} 道题</view>
       </view>
     </view>
     <text class="entry-arrow">→</text>
