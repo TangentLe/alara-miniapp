@@ -18,7 +18,9 @@
 | 相册（仅写入） | `wx.saveImageToPhotosAlbum` | 在你点击保存时，将你预览的题目、刷题日历或模拟考试成绩图片保存到系统相册。不读取相册中的照片。 |
 | 陀螺仪传感器 | `wx.startGyroscope`、`wx.onGyroscopeChange` | 在首页根据设备转动调整导航栏的光影效果。仅在本机实时处理，不保存或上传传感器数据。 |
 
-小程序通过微信默认授权流程按需申请权限。「考试日期」页和首页右滑面板提供指引入口。阅读说明不会代替用户授权。若恢复进度时微信返回 112，先核对「选中的文件」是否已在对应版本声明并生效，再重新打开小程序测试。
+「考试日期」页和首页右滑面板提供指引入口。阅读说明不会代替用户授权。点击恢复进度后，支持的微信版本会先通过 [wx.requirePrivacyAuthorize](https://developers.weixin.qq.com/miniprogram/dev/api/open-api/privacy/wx.requirePrivacyAuthorize.html) 确认隐私授权，再调用文件选择器。已经同意过当前指引时，微信可以直接打开文件列表，无需单独申请相册权限。
+
+遇到 112 时，先核对对应小程序微信指引正文中的「选中的文件」是否已生效。如果正文已有该项，请完全退出微信，再重新打开同一版本测试，保留本机学习数据。仍然失败时，请记录弹窗标题、微信版本和发生时间，区分隐私授权和文件选择两个阶段。
 
 参考微信官方[隐私协议开发指南](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/PrivacyAuthorize.html)、[指引内容与接口对照表](https://developers.weixin.qq.com/miniprogram/dev/framework/user-privacy/miniprogram-intro.html)及 [wx.openPrivacyContract](https://developers.weixin.qq.com/miniprogram/dev/api/open-api/privacy/wx.openPrivacyContract.html)。
 

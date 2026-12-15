@@ -15,7 +15,7 @@
     <view class="stat-split"></view>
     <view class="stat">
       <view class="stat-line">
-        <text class="stat-num mono {{pending ? 'stat-warn' : ''}}">{{pending}}</text>
+        <text class="stat-num mono stat-pending">{{pending}}</text>
         <text class="stat-unit">道</text>
       </view>
       <view class="stat-label t2">待复习</view>
