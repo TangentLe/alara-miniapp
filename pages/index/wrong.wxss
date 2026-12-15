@@ -36,8 +36,8 @@
   color: var(--text);
 }
 
-.wrong-panel .stat-warn {
-  color: var(--warn-text);
+.wrong-panel .stat-pending {
+  color: var(--ok);
 }
 
 .wrong-panel .stat-unit {
