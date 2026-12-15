@@ -5,12 +5,23 @@ function parse(text, highlight) {
   var buf = ''
   var i = 0
   var len = text.length
-  var markAt = highlight ? text.lastIndexOf(highlight) : -1
+  // 各词独立定位，避免将“重大”标在“特别重大”内部。
+  var marks = {}
+  if (highlight) {
+    var words = typeof highlight === 'string' ? [highlight] : highlight
+    for (var j = 0; j < words.length; j++) {
+      var word = words[j]
+      if (!word) continue
+      var pos = text.lastIndexOf(word)
+      if (pos >= 0 && (!marks[pos] || marks[pos].length < word.length)) marks[pos] = word
+    }
+  }
   while (i < len) {
-    if (i === markAt) {
+    var mark = marks[i]
+    if (mark) {
       if (buf) { out.push({ t: 'text', v: buf }); buf = '' }
-      out.push({ t: 'highlight', v: highlight })
-      i += highlight.length
+      out.push({ t: 'highlight', v: mark })
+      i += mark.length
       continue
     }
     var c = text.charAt(i)

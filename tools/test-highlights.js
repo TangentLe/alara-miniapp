@@ -4,12 +4,13 @@ const bank = require('../utils/bank')
 const highlights = require('../pkg/pages/quiz/highlights')
 const { parse } = require('../components/iso-text/iso.wxs')
 
-for (const [id, word] of Object.entries(highlights)) {
+for (const [id, mark] of Object.entries(highlights)) {
   const q = bank.byId(id)
-  assert(q && word && q.stem.includes(word), id)
+  const words = Array.isArray(mark) ? mark : [mark]
+  assert(q && words.length && words.every(word => word && q.stem.includes(word)), id)
   assert(q.cat !== '图片题' && !q.imgs.length && !q.opts.some(o => o.i), id)
-  const parts = parse(q.stem, word)
-  assert.deepEqual(parts.filter(p => p.t === 'highlight').map(p => p.v), [word], id)
+  const parts = parse(q.stem, mark)
+  assert.deepEqual(parts.filter(p => p.t === 'highlight').map(p => p.v), words, id)
   assert.deepEqual(parts.map(p => p.v).join(''), parse(q.stem).map(p => p.v).join(''), id)
 }
 const repeated = bank.byId('f1-dx-0075').stem
@@ -54,6 +55,15 @@ for (const mode of ['order', 'random', 'fav']) {
   choose(true)
   assert.equal(quiz.data.banner.type, 'ok')
   assert(!quiz.data.banner.highlight)
+}
+quiz.setData({ mode: 'order', queue: ['f2-dx-0020', 'f2-dx-0090'], total: 2 })
+for (const [i, expected] of [['转入', '所在地'], ['特别重大', '重大']].entries()) {
+  quiz.load(i, null, true)
+  choose(false)
+  const { q, banner } = quiz.data
+  const parts = parse(q.stem, banner.highlight)
+  assert.deepEqual(parts.filter(p => p.t === 'highlight').map(p => p.v), expected)
+  assert.equal(banner.exp, q.exp)
 }
 const store = require('../utils/store')
 memory.qz_wrong = {}

@@ -2,6 +2,6 @@
 Component({
   properties: {
     text: { type: String, value: '' },
-    highlight: { type: String, value: '' }
+    highlight: { type: String, optionalTypes: [Array], value: '' }
   }
 })
