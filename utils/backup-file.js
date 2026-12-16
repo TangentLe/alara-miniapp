@@ -11,7 +11,21 @@ function cancelled(error) {
 }
 
 const RETAIN_MS = 24 * 60 * 60 * 1000
-let lastExport = 0
+
+function nextFileName(fs) {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  const used = new Set(fs.readdirSync(wx.env.USER_DATA_PATH).map(name => name.toLowerCase()))
+  // 后缀只用于区分文件。碰到同名副本时顺延，避免覆盖微信仍在读取的文件。
+  const start = Math.floor(Math.random() * 0x10000)
+  for (let i = 0; i < 0x10000; i++) {
+    const hex = ((start + i) % 0x10000).toString(16).padStart(4, '0')
+    const name = 'RTsafe-' + month + day + ' ' + hex + '.bak'
+    if (!used.has(name.toLowerCase())) return name
+  }
+  throw new Error('没有可用的备份文件名')
+}
 
 // 微信返回分享结果后仍可能读取源文件。只清理本程序生成且已过期的副本。
 function cleanExpired() {
@@ -21,10 +35,15 @@ function cleanExpired() {
   try {
     const fs = wx.getFileSystemManager()
     for (const name of fs.readdirSync(dir)) {
-      const match = /^RT-study-(\d{13})\.(?:backup|txt)$/.exec(name)
-      if (match && Number(match[1]) < cutoff) {
-        try { fs.unlinkSync(dir + '/' + name) } catch (e) {}
-      }
+      const legacy = /^RT-study-(\d{13})\.(?:backup|txt)$/.exec(name)
+      if (!legacy && !/^RTsafe-\d{4} ?[0-9a-f]{4}\.(?:bak|backup)$/i.test(name)) continue
+      const path = dir + '/' + name
+      try {
+        // 新文件名不含时间戳，按本地修改时间清理，兼容秒和毫秒。
+        let time = legacy ? Number(legacy[1]) : fs.statSync(path).lastModifiedTime
+        if (time < 1e12) time *= 1000
+        if (time > 0 && time < cutoff) fs.unlinkSync(path)
+      } catch (e) {} // 单个文件不可读时继续检查其他副本
     }
   } catch (e) {} // 清理失败不阻塞启动或导出
 }
@@ -39,20 +58,22 @@ async function prepare() {
   }
   const fs = wx.getFileSystemManager()
   cleanExpired()
-  lastExport = Math.max(Date.now(), lastExport + 1)
-  const fileName = 'RT-study-' + lastExport + '.backup'
-  const filePath = wx.env.USER_DATA_PATH + '/' + fileName
+  let filePath
   try {
     const crypto = require('./backup-crypto')
     const text = backup.snapshot()
     const buffer = await crypto.seal(text)
+    const fileName = nextFileName(fs)
+    filePath = wx.env.USER_DATA_PATH + '/' + fileName
     fs.writeFileSync(filePath, buffer)
     if (crypto.open(fs.readFileSync(filePath)) !== text) throw new Error('备份写入不完整')
+    return { filePath, fileName, disk }
   } catch (e) {
-    try { fs.unlinkSync(filePath) } catch (err) {}
+    if (filePath) {
+      try { fs.unlinkSync(filePath) } catch (err) {}
+    }
     throw new Error('备份生成失败，请检查进度和存储空间')
   }
-  return { filePath, fileName, disk }
 }
 
 function release(file) {
@@ -178,13 +199,13 @@ function choose(onRestored) {
 
 function pickBackup(onRestored) {
   wx.chooseMessageFile({
-    count: 1, type: 'file', extension: ['backup'],
+    count: 1, type: 'file', extension: ['bak', 'backup'],
     success(res) {
       const crypto = require('./backup-crypto')
       const file = res.tempFiles && res.tempFiles[0]
-      if (!file || !/\.backup$/i.test(file.name) || !file.path ||
+      if (!file || !/\.(?:bak|backup)$/i.test(file.name) || !file.path ||
           !Number.isFinite(file.size) || file.size <= 0 || file.size > crypto.MAX_BYTES) {
-        notice('请选择有效的 .backup 加密备份')
+        notice('请选择有效的 .bak 或 .backup 加密备份')
         return
       }
       try {

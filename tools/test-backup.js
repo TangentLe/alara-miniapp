@@ -26,7 +26,9 @@ let db = {
 }
 let dialog, shared, sent, disk, picker, message, refreshed = 0
 const local = new Map()
+const modified = new Map()
 const fs = {
+  statSync(path) { return { lastModifiedTime: modified.get(path) || ts } },
   writeFileSync(path, text) { local.set(path, text) },
   readFileSync(path) { return path === 'chosen' ? sent : local.get(path) },
   readdirSync(dir) { return [...local.keys()].map(path => path.slice(dir.length + 1)) },
@@ -59,13 +61,27 @@ async function test() {
   assert.equal(data.results[today].right, 3)
   assert(!data.results[earlier])
   assert.deepEqual(JSON.parse(text).distribution, [1, 0, 0, 0])
-  files.download(await files.prepare())
-  assert.match(shared.fileName, /^RT-study-\d{13}\.backup$/)
+  // 本地月日与十六进制后缀都应补零。强制重名，验证不会覆盖先前的加密副本。
+  const RealDate = Date
+  const random = Math.random
+  let first
+  try {
+    global.Date = class extends RealDate {
+      constructor(...args) { super(...(args.length ? args : [2026, 2, 7, 0, 1])) }
+    }
+    Math.random = () => 0x0a3f / 0x10000
+    files.download(await files.prepare())
+    assert.equal(shared.fileName, 'RTsafe-0307 0a3f.bak')
+    first = shared.filePath
+    files.download(await files.prepare())
+    assert.equal(shared.fileName, 'RTsafe-0307 0a40.bak')
+  } finally {
+    global.Date = RealDate
+    Math.random = random
+  }
   assert.equal(shared.filePath, wx.env.USER_DATA_PATH + '/' + shared.fileName)
   assert.equal(message, undefined)
   // 模拟聊天在分享接口返回后才读取文件，并且此时用户又点了一次下载。
-  const first = shared.filePath
-  files.download(await files.prepare())
   assert.notEqual(shared.filePath, first)
   sent = fs.readFileSync(first)
   assert(sent instanceof ArrayBuffer)
@@ -80,7 +96,15 @@ async function test() {
   local.set(stale, text)
   local.set(expiredBackup, text)
   local.set(unrelated, 'keep')
+  const oldSeconds = 'wxfile://usr/RTsafe-1231FFFF.backup'
+  const oldMillis = 'wxfile://usr/RTsafe-0101 beef.bak'
+  const recent = 'wxfile://usr/RTsafe-1225 0001.bak'
+  for (const path of [oldSeconds, oldMillis, recent]) local.set(path, text)
+  modified.set(oldSeconds, Math.floor(ts / 1000) - 25 * 3600)
+  modified.set(oldMillis, ts - 25 * 3600000)
+  modified.set(recent, Math.floor(ts / 1000) - 23 * 3600)
   files.cleanExpired()
+  assert(!local.has(oldSeconds) && !local.has(oldMillis) && local.has(recent))
   assert(!local.has(stale) && !local.has(expiredBackup))
   assert(local.has(first) && local.has(unrelated))
   const writeFile = fs.writeFileSync
@@ -93,7 +117,7 @@ async function test() {
   const desktop = await files.prepare()
   files.download(desktop)
   files.release(desktop)
-  assert.match(disk, /\.backup$/)
+  assert.match(disk, /\/RTsafe-\d{4} [0-9a-f]{4}\.bak$/)
   assert(!local.has(disk))
   assert.equal(codec.open(fs.readFileSync(first)), text)
 
@@ -119,7 +143,7 @@ async function test() {
   assert.equal(JSON.stringify(db), before)
   restore()
   auth.success()
-  assert.deepEqual(picker.extension, ['backup'])
+  assert.deepEqual(picker.extension, ['bak', 'backup'])
   picker.fail({ errno: 112 })
   assert.match(dialog.title, /文件选择/)
   assert.doesNotMatch(dialog.content, /尚未.*声明/)
@@ -151,9 +175,9 @@ async function test() {
   picker.fail({ errMsg: 'chooseMessageFile:fail cancel' })
   assert(!message && !dialog && !refreshed)
   assert.equal(JSON.stringify(db), before)
-  const pick = (size = sent.byteLength, name = 'file.backup') => picker.success({ tempFiles: [{ name, size, path: 'chosen' }] })
+  const pick = (size = sent.byteLength, name = 'file.bak') => picker.success({ tempFiles: [{ name, size, path: 'chosen' }] })
   restore()
-  assert.deepEqual(picker.extension, ['backup'])
+  assert.deepEqual(picker.extension, ['bak', 'backup'])
   const valid = sent
   for (let i = 0; i < valid.byteLength; i++) {
     sent = valid.slice(0)
@@ -173,7 +197,7 @@ async function test() {
   }
   assert.equal(JSON.stringify(db), before)
   sent = valid
-  pick()
+  pick(valid.byteLength, 'RT-study-' + ts + '.backup')
   assert.match(dialog.content, /替换/)
   dialog.success({ confirm: false })
   assert.equal(JSON.stringify(db), before)
