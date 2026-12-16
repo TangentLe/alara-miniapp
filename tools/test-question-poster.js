@@ -94,6 +94,11 @@ async function test() {
     assert(text.includes(q.cat) && text.includes('第 ' + q.num + ' 题'))
     assert(text.includes('正确答案'))
     assert.equal(text.includes('解析'), !!q.exp, q.id)
+    if (q.id === 't-duo-0175') {
+      assert(text.includes('剂量（mGy）关联症状/效应备注'))
+      assert(text.includes('暂时性脱发') && text.includes('血小板减少'))
+      assert(!text.includes('|'))
+    }
     assert.equal(images, q.imgs.length + opts.filter(o => o.i).length, q.id)
   }
 

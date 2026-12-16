@@ -1,5 +1,25 @@
 .rich { display: block; }
 
+.exp-table {
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text-2);
+  font-size: clamp(12px, 0.95em, 16px);
+  line-height: 1.45;
+}
+.exp-row {
+  display: grid;
+  grid-template-columns: 28% 32% 40%;
+}
+.exp-row + .exp-row { border-top: 1px solid var(--line); }
+.exp-cell { min-width: 0; padding: 6px 5px; overflow-wrap: anywhere; }
+.exp-cell + .exp-cell { border-left: 1px solid var(--line); }
+.dose { font-variant-numeric: tabular-nums; color: var(--text); }
+.exp-head, .exp-head .dose { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+
 .plain, .strong { display: inline; }
 .strong { font-weight: 600; }
 

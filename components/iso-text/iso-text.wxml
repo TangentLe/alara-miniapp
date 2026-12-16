@@ -1,6 +1,6 @@
 <wxs src="./iso.wxs" module="iso" />
 <view class="rich">
-  <block wx:for="{{iso.parse(text, highlight)}}" wx:key="index">
+  <block wx:for="{{iso.parse(table ? table.intro : text, highlight)}}" wx:key="index">
     <text wx:if="{{item.t === 'text'}}" class="plain">{{item.v}}</text>
     <text wx:elif="{{item.t === 'highlight'}}" class="highlighter">{{item.v}}</text>
     <text wx:elif="{{item.t === 'strong'}}" class="strong">{{item.v}}</text>
@@ -11,4 +11,11 @@
       <text class="stack-sub">{{item.sub}}</text>
     </view>
   </block>
+  <view wx:if="{{table}}" class="exp-table">
+    <view wx:for="{{table.rows}}" wx:for-item="row" wx:key="index" class="exp-row {{index === 0 ? 'exp-head' : ''}}">
+      <text class="exp-cell dose">{{row[0]}}</text>
+      <text class="exp-cell">{{row[1]}}</text>
+      <text class="exp-cell">{{row[2]}}</text>
+    </view>
+  </view>
 </view>

@@ -1,7 +1,12 @@
-// 文本 + 核素「上标在上、下标在下」竖排渲染
+const explanationTable = require('../../utils/explanation-table')
+
 Component({
+  data: { table: null },
   properties: {
-    text: { type: String, value: '' },
+    text: { type: String, value: '', observer(text) {
+      const table = explanationTable(text)
+      if (table || this.data.table) this.setData({ table })
+    } },
     highlight: { type: String, optionalTypes: [Array], value: '' }
   }
 })

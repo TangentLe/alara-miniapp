@@ -1,6 +1,7 @@
 const angles = require('./symbol-angles')
 const SYMBOL = '/assets/radiation-symbol.png'
 const poster = require('./poster')
+const explanationTable = require('./explanation-table')
 const { WIDTH, LEFT, INNER, INK, BLUE, font, box } = poster
 
 // 只取已经判过的展示选项。回看时 banner 为空，解析仍从该题快照中读取。
@@ -73,6 +74,27 @@ function render(canvas, card, images) {
       y += row.length ? spacing : spacing / 2
     }
   }
+  function tableRows(rows) {
+    const widths = [128, 150, INNER - 278]
+    y += 10
+    rows.forEach((row, i) => {
+      const cells = row.map((cell, j) => lines(ctx, cell, 16, widths[j] - 22, !i))
+      const height = Math.max(...cells.map(cell => cell.length)) * 23 + 16
+      const top = y
+      let left = LEFT
+      rect(LEFT, top, INNER, height, 0, i === 0 ? '#E4F0F8' : i % 2 ? '#F2F6F9' : '#FEFEFE')
+      cells.forEach((cell, j) => {
+        if (j) rect(left, top, 1, height, 0, '#D9E4EB')
+        const x = left + 8
+        cell.forEach((runs, line) => {
+          const cy = top + 19 + line * 23
+          for (const run of runs) label(run.text, x + run.x, cy, i ? INK : BLUE, 16, !i)
+        })
+        left += widths[j]
+      })
+      y += height
+    })
+  }
   function figure(src, x, width, maxHeight) {
     const img = images[angles[src] ? SYMBOL : src]
     const ratio = Math.min(width / img.width, maxHeight / img.height)
@@ -140,7 +162,9 @@ function render(canvas, card, images) {
     rect(LEFT, y, INNER, 1, 0, '#D9E4EB')
     label('解析', LEFT, y + 30, BLUE, 17, true)
     y += 49
-    paragraph(q.exp, LEFT, INNER - 12, 18, 29)
+    const table = explanationTable(q.exp)
+    paragraph(table ? table.intro : q.exp, LEFT, INNER - 12, 18, 29)
+    if (table) tableRows(table.rows)
   }
   poster.setup(canvas, WIDTH, Math.ceil(y) + poster.FOOTER_HEIGHT)
   draw.forEach(paint => paint())
