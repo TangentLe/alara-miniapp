@@ -14,6 +14,7 @@ Page({
     darkMode: theme.isDark(),
     mode: 'order',
     modeName: '顺序刷题',
+    fromWrongList: false,
     queue: [],
     idx: 0,
     total: 0,
@@ -96,9 +97,10 @@ Page({
       }
     }
 
-    const modeName = { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
+    const fromWrongList = mode === 'search' && query.from === 'wronglist'
+    const modeName = fromWrongList ? '错题练习' : { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
 
-    this.setData({ mode, modeName, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
+    this.setData({ mode, modeName, fromWrongList, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
       this.refreshToday()
       if (!queue.length) {
         this.setData({ finished: true, rate: 0 })

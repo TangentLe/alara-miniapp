@@ -2,6 +2,7 @@ const theme = require('../../../utils/theme')
 // 错题列表：按「错误次数降序 → 最近答错时间降序」排序
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
+const { eligible } = require('../../../utils/review-card')
 
 function pad2(n) {
   return n < 10 ? '0' + n : '' + n
@@ -70,7 +71,12 @@ Page({
   onRow(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
-    wx.navigateTo({ url: '/pkg/pages/cards/cards?id=' + id })
+    const q = bank.byId(id)
+    if (!q) return
+    const url = eligible(q)
+      ? '/pkg/pages/cards/cards?id=' + encodeURIComponent(id)
+      : '/pkg/pages/quiz/quiz?mode=search&from=wronglist&id=' + encodeURIComponent(id)
+    wx.navigateTo({ url })
   },
 
   goPractice() {

@@ -1,57 +1,17 @@
 <view class="{{darkMode ? 'theme-dark' : ''}} cards-page">
   <block wx:if="{{current}}">
-    <view class="stage" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
-      <!-- 正面：类型标签 + 题干 + 配图 -->
-      <view class="card-face front {{flipped ? 'turn-back' : ''}}" bindtap="onFlip">
-        <scroll-view class="face-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
-          <view class="face-inner">
-            <view class="card-head">
-              <text class="tag">{{current.q.cat}} · {{current.typeLabel}}</text>
-              <view class="head-tags">
-                <text wx:if="{{current.lastWrong}}" class="tag tag-bad">上次答错</text>
-                <text wx:if="{{current.times}}" class="tag tag-gray">错 {{current.times}} 次</text>
-              </view>
-            </view>
-            <iso-text class="stem" text="{{current.q.stem}}" />
-            <view wx:if="{{current.q.imgs.length}}" class="figs">
-              <image
-                wx:for="{{current.q.imgs}}"
-                wx:key="*this"
-                class="fig"
-                src="{{item}}"
-                mode="widthFix"
-                data-src="{{item}}"
-                catchtap="previewImg"
-              />
-              <view class="figtip t3">点击图片可放大</view>
+    <view class="stage" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd" bindtouchcancel="onTouchCancel">
+      <view class="card-stack">
+        <view class="card-face front {{flipped ? 'turn-back' : ''}}" bindtap="onFlip">
+          <iso-text class="stem" text="{{current.stem}}" />
+        </view>
+        <view class="card-face back {{flipped ? 'turn-front' : ''}}" bindtap="onFlip">
+          <view class="answers">
+            <view class="answer-row" wx:for="{{current.answers}}" wx:key="k">
+              <iso-text text="{{item.text}}" />
             </view>
           </view>
-        </scroll-view>
-        <view class="face-hint">点击卡片 · 查看答案</view>
-      </view>
-
-      <!-- 背面：完整选项 + 正确答案标绿 -->
-      <view class="card-face back {{flipped ? 'turn-front' : ''}}" bindtap="onFlip">
-        <scroll-view class="face-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
-          <view class="face-inner">
-            <view class="answer-bar">
-              <view class="answer-left">
-                <text class="tag tag-ok">正确答案</text>
-                <text class="answer-keys mono">{{current.ansText}}</text>
-              </view>
-              <text wx:if="{{current.lastWrong}}" class="tag tag-bad">上次答错</text>
-            </view>
-            <view class="back-q" catchtap="noop">
-              <q-card
-                q="{{current.q}}"
-                opts="{{current.opts}}"
-                states="{{current.states}}"
-                disabled="{{true}}"
-              />
-            </view>
-          </view>
-        </scroll-view>
-        <view class="face-hint">点击卡片 · 返回题干</view>
+        </view>
       </view>
     </view>
 
@@ -59,7 +19,6 @@
       <view class="nav {{hasPrev ? '' : 'nav-off'}}" bindtap="onPrev" hover-class="press-down" hover-start-time="0" hover-stay-time="55">上一张</view>
       <view class="counter">
         <text class="counter-num mono">{{posText}}</text>
-        <text class="counter-hint t3">左右滑动切换</text>
       </view>
       <view class="nav {{hasNext ? '' : 'nav-off'}}" bindtap="onNext" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一张</view>
     </view>
@@ -67,8 +26,7 @@
 
   <block wx:else>
     <view class="empty">
-      <view class="empty-title">{{single ? '未找到这道题' : '暂无可复习的错题'}}</view>
-      <view class="empty-sub t3">{{single ? '题目可能已从题库移除' : '刷题或考试时做错的题会自动收进这里'}}</view>
+      <view class="empty-title">{{single ? '该题不适合复习卡' : '暂无可复习的错题'}}</view>
     </view>
     <view class="empty-actions">
       <view class="btn btn-ghost" bindtap="goPractice" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去刷题</view>

@@ -2,6 +2,7 @@ const theme = require('../../../utils/theme')
 // 错题复习卡：单词卡 3D 翻转 + 左右滑动切换
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
+const { eligible } = require('../../../utils/review-card')
 
 // 横向滑动判定阈值（px）
 const SWIPE_MIN = 60
@@ -10,7 +11,7 @@ const SWIPE_MIN = 60
 function sortWrongIds(wrong) {
   const list = []
   for (const id in wrong) {
-    if (!bank.byId(id)) continue
+    if (!eligible(bank.byId(id))) continue
     const rec = wrong[id] || {}
     list.push({ id: id, c: rec.c || 0, last: rec.last || 0 })
   }
@@ -22,23 +23,13 @@ function sortWrongIds(wrong) {
   return list.map(function (it) { return it.id })
 }
 
-function makeCard(id, wrong, progress) {
+function makeCard(id) {
   const q = bank.byId(id)
-  if (!q) return null
-  const rec = wrong[id] || {}
-  const prog = progress[id] || {}
-  // 正确项全部标绿（q-card 的 right 状态会显示 ✓）
-  const states = {}
-  q.ans.forEach(function (k) { states[k] = 'right' })
+  if (!eligible(q)) return null
   return {
-    id: q.id,
-    q: q,
-    opts: q.opts,
-    states: states,
-    typeLabel: q.type === 'single' ? '单选' : '多选',
-    ansText: q.ans.join('、'),
-    times: rec.c || 0,
-    lastWrong: prog.s === 2
+    id,
+    stem: q.stem,
+    answers: q.opts.filter(o => q.ans.includes(o.k)).map(o => ({ k: o.k, text: o.t }))
   }
 }
 
@@ -62,13 +53,12 @@ Page({
     const opts = options || {}
     const singleId = opts.id || ''
     this._wrong = store.getWrong()
-    this._progress = store.getProgress()
     this._touch = null
     this._swipedAt = 0
 
     let ids
     if (singleId) {
-      ids = bank.byId(singleId) ? [singleId] : []
+      ids = eligible(bank.byId(singleId)) ? [singleId] : []
     } else {
       ids = sortWrongIds(this._wrong)
     }
@@ -92,7 +82,7 @@ Page({
   render(i) {
     const ids = this._ids || []
     if (i < 0 || i >= ids.length) return
-    const card = makeCard(ids[i], this._wrong || {}, this._progress || {})
+    const card = makeCard(ids[i])
     if (!card) return
     this.setData({
       current: card,
@@ -127,6 +117,8 @@ Page({
     this._touch = { x: t.clientX, y: t.clientY }
   },
 
+  onTouchCancel() { this._touch = null },
+
   onTouchEnd(e) {
     const start = this._touch
     this._touch = null
@@ -146,20 +138,6 @@ Page({
       else wx.showToast({ title: '已经是第一张', icon: 'none', duration: 1000 })
     }
   },
-
-  // 正面配图放大
-  previewImg(e) {
-    const src = e.currentTarget.dataset.src
-    const card = this.data.current
-    if (!src || !card) return
-    const q = card.q
-    const urls = (q.imgs || []).slice()
-    ;(q.opts || []).forEach(function (o) { if (o.i) urls.push(o.i) })
-    wx.previewImage({ current: src, urls: urls.length ? urls : [src] })
-  },
-
-  // 背面选项区点击不翻回正面
-  noop() {},
 
   goPractice() {
     wx.reLaunch({ url: '/pages/index/index' })
