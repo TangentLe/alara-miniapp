@@ -240,6 +240,28 @@
 .done-num { font-size: 88rpx; font-weight: 600; line-height: 1.1; color: var(--brand); }
 .done-total { font-size: 40rpx; font-weight: 400; }
 
+/* 顺序刷题小结仅收窄按钮，成绩卡仍铺满内容区。 */
+.done-order .btn {
+  align-self: center;
+  width: 434rpx;
+  max-width: 100%;
+  border-radius: 34rpx;
+}
+@media (orientation: portrait) and (min-width: 550px) {
+  .done-order .btn { width: 288px; height: 50px; font-size: 17px; border-radius: 17px; }
+}
+/* 横屏主页的两个刷题入口共用导航宽度的 115%，中间留 10px。 */
+.landscape .done-order .btn {
+  width: calc((var(--tab-width, 240px) * 1.15 - 10px) / 2);
+  border-radius: 15px;
+}
+@media (max-height: 500px) {
+  .landscape .done-order { --tab-width: 212px; }
+}
+@media (min-width: 1000px) and (min-height: 650px) {
+  .landscape .done-order { --tab-width: 306px; }
+}
+
 /* ── 答题卡弹层 ───────────────────────────── */
 .sheet-mask {
   position: fixed;

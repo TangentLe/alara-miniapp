@@ -75,7 +75,7 @@
   </view>
 
   <!-- 成绩小结 -->
-  <view wx:if="{{finished}}" class="done">
+  <view wx:if="{{finished}}" class="done {{mode === 'order' ? 'done-order' : ''}}">
     <view class="done-card card">
       <view class="done-title">本轮完成</view>
       <view class="done-num mono">{{stat.right}}<text class="done-total t3"> / {{total}}</text></view>
