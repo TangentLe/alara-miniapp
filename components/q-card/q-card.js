@@ -4,6 +4,7 @@ const store = require('../../utils/store.js')
 
 const LONG_STEM_LIMIT = 120
 const LONG_QUESTION_MIN = 200
+const LETTER_TAP_SLOP = 14 // px，轻点字母时允许手指小幅移动
 
 // 不计空白和核素上下标标记。使用题库原选项，避免打乱顺序或切题时混入上一题的选项。
 function textLength(text) {
@@ -105,19 +106,12 @@ Component({
 
     rangeStart(e) {
       if (this._range) this.rangeCancel()
-      const { q, disabled, grid, states } = this.data
+      const { q, disabled, states } = this.data
+      this._skipRangeTap = true
       if (disabled || !q || q.type !== 'multi' || e.touches.length !== 1) return
-      this._skipRangeTap = false
       const key = e.currentTarget.dataset.k
       const from = e.touches[0]
-      const drag = this._range = { id: q.id, from, to: from, states, select: states[key] !== 'sel' }
-      // 一次手势只测量一次。快划松手时，布局回调可能还没返回。
-      this.createSelectorQuery().selectAll(grid ? '.tile' : '.opt').boundingClientRect().exec(([rects]) => {
-        if (this._range !== drag) return
-        if (!rects || rects.length !== this.data.opts.length) return this.rangeCancel()
-        drag.rects = rects
-        this.updateRange()
-      })
+      this._range = { id: q.id, key, from, to: from, states, select: states[key] !== 'sel' }
     },
 
     rangeMove(e) {
@@ -142,9 +136,23 @@ Component({
       const right = Math.max(from.clientX, to.clientX)
       const top = Math.min(from.clientY, to.clientY)
       const bottom = Math.max(from.clientY, to.clientY)
-      if (Math.max(right - left, bottom - top) > 8) this._skipRangeTap = true
-      if (!this._skipRangeTap) {
-        if (ended) this._range = null
+      if (!drag.dragging && Math.max(right - left, bottom - top) <= LETTER_TAP_SLOP) {
+        // 字母层接管了 touch 事件，不能依赖微信随后一定派发 tap。
+        if (ended) {
+          this._range = null
+          this.triggerEvent('choose', { k: drag.key })
+        }
+        return
+      }
+      if (!drag.dragging) {
+        // 只有拖动才查询布局。快划松手后仍使用本次手势的最终位置。
+        drag.dragging = true
+        this.createSelectorQuery().selectAll(this.data.grid ? '.tile' : '.opt').boundingClientRect().exec(([rows]) => {
+          if (this._range !== drag) return
+          if (!rows || rows.length !== this.data.opts.length) return this.rangeCancel()
+          drag.rects = rows
+          this.updateRange()
+        })
         return
       }
       if (!rects) return
@@ -178,7 +186,9 @@ Component({
     },
 
     rangeTap(e) {
+      // 消耗 touchend 后的合成点击，保留没有触摸序列的独立点按。
       if (!this._skipRangeTap) this.onTapOption(e)
+      this._skipRangeTap = false
     },
 
     // 原生图片预览不保留选项的旋转角度，放大时复用同一张透明图和当前选项顺序。
