@@ -7,6 +7,7 @@ const shuffleUtil = require('../../../utils/shuffle')
 
 const LETTERS = 'ABCDE'
 const session = require('../../../utils/exam-session')
+const review = require('../../../utils/wrong-review')
 const { KEY: PAPER_KEY, SINGLE: SINGLE_TOTAL, MULTI: MULTI_TOTAL, SIZE: PAPER_SIZE } = session
 const SINGLE_SCORE = 2
 const MULTI_SCORE = 4
@@ -301,7 +302,11 @@ Page({
       wx.showToast({ title: '交卷失败，请检查存储空间后重试', icon: 'none' })
       return
     }
-    detail.forEach(d => { if (!d.ok) store.addWrong(d.qid, 'exam') })
+    detail.forEach(d => {
+      if (d.ok) return
+      store.addWrong(d.qid, 'exam')
+      review.mark(d.qid, 'new-wrong')
+    })
 
     store.addHistory({
       date: date,

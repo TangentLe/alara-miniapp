@@ -6,6 +6,7 @@ const sh = require('../../../utils/shuffle')
 const highlights = require('./highlights')
 const preview = require('../../../utils/poster-preview')
 const poster = require('../../../utils/question-poster')
+const review = require('../../../utils/wrong-review')
 
 const { calcBar } = require('../../../utils/quiz-bar')
 
@@ -29,6 +30,7 @@ Page({
     multi: false,
     finished: false,
     rate: 0,
+    wrongMore: 0,
     nav: navbar.quizMetrics(),
     bodyH: 0,
     bodyPx: 0,
@@ -71,6 +73,7 @@ Page({
     const mode = query.mode || 'order'
     let queue = []
     let idx = 0
+    this._wrongSeen = null
 
     if (mode === 'order') {
       // 全量顺序队列；已做过的题（含随机模式刷过的）在 load 里跳过
@@ -90,8 +93,10 @@ Page({
         wx.showToast({ title: '暂无收藏', icon: 'none' })
       }
     } else if (mode === 'wrong') {
-      const w = store.getWrong()
-      queue = Object.keys(w).sort((a, b) => (w[b].c || 0) - (w[a].c || 0))
+      // 艾宾浩斯每日复习：今日错题、到期题、多次错题优先，考试临近时按剩余天数加量。
+      this._wrongSeen = new Set()
+      queue = review.plan()
+      queue.forEach(id => this._wrongSeen.add(id))
       if (!queue.length) {
         wx.showToast({ title: '暂无错题', icon: 'none' })
       }
@@ -312,6 +317,9 @@ Page({
 
     store.markAnswer(q.id, ok)
     if (!ok) store.addWrong(q.id, mode === 'wrong' ? 'quiz' : mode)
+    // 错题重做按艾宾浩斯排期：答对进阶、答错归零；普通刷题答错当天即进入复习队列。
+    if (mode === 'wrong') review.mark(q.id, ok ? 'review-right' : 'review-wrong')
+    else if (!ok) review.mark(q.id, 'new-wrong')
 
     const stat = {
       right: this.data.stat.right + (ok ? 1 : 0),
@@ -590,7 +598,29 @@ Page({
   finish() {
     const t = this.data.total
     const rate = t ? Math.round((this.data.stat.right / t) * 100) : 0
-    this.setData({ finished: true, rate })
+    const patch = { finished: true, rate }
+    if (this.data.mode === 'wrong') {
+      // 还有未在本轮出现过的错题时，可点「继续复习」再追加 20 题。
+      patch.wrongMore = review.plan(review.MORE_LIMIT, this._wrongSeen).length
+    }
+    this.setData(patch)
+  },
+
+  continueWrong() {
+    if (this.data.mode !== 'wrong') return
+    const next = review.plan(review.MORE_LIMIT, this._wrongSeen)
+    if (!next.length) {
+      wx.showToast({ title: '今日错题已全部复习', icon: 'none' })
+      this.setData({ wrongMore: 0 })
+      return
+    }
+    if (!this._wrongSeen) this._wrongSeen = new Set()
+    next.forEach(id => this._wrongSeen.add(id))
+    this.setData({
+      queue: next, total: next.length, idx: 0, finished: false, rate: 0,
+      stat: { right: 0, wrong: 0 }, wrongMore: 0,
+      history: [], viewPos: 0, reviewing: false, submitted: false, banner: null, sheetOpen: false
+    }, () => this.load(0))
   },
 
   restart() {

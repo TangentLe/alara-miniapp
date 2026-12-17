@@ -6,6 +6,7 @@ const K = {
   progress: 'qz_progress',   // { [qid]: {s:0|1|2, n:次数, t:时间戳} }
   position: 'qz_position',   // { order: n }
   wrong: 'qz_wrong',         // { [qid]: {c:错次, last:时间, src:'quiz'|'exam'} }
+  review: 'qz_review',       // 错题复习排期 { [qid]: {s:阶段, d:到期日, r:复习次数} }
   history: 'qz_examHistory', // [{date, score, pass, right, wrong}]
   settings: 'qz_settings',
   fav: 'qz_fav'              // { [qid]: 收藏时间戳 }

@@ -239,6 +239,7 @@
 .done-title { font-size: 28rpx; color: var(--text-2); margin-bottom: 16rpx; }
 .done-num { font-size: 88rpx; font-weight: 600; line-height: 1.1; color: var(--brand); }
 .done-total { font-size: 40rpx; font-weight: 400; }
+.done-all { align-self: center; padding: 18rpx 0; text-align: center; }
 
 /* 顺序刷题小结仅收窄按钮，成绩卡仍铺满内容区。 */
 .done-order .btn {
