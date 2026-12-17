@@ -115,6 +115,16 @@ assert.equal(redirect, '/pkg/pages/result/result')
 assert.equal(session.readDraft(), null)
 assert.equal(store.getHistory().length, 1)
 assert.equal(store.wrongCount(), 1)
+// 模拟考试答错也进入错题复习队列（当天到期）
+{
+  const wrongId = Object.keys(store.getWrong())[0]
+  const rv = require('../utils/wrong-review')
+  const today = store.dayKey(new Date())
+  const st = rv.stateOf(wrongId, store.getWrong()[wrongId], memory[store.K.review] || {}, today)
+  assert.equal(st.s, 0)
+  assert.equal(st.r, 0)
+  assert.equal(st.d, today)
+}
 home.refresh()
 assert(!home.data.resumeExam)
 const score = mount(result)
