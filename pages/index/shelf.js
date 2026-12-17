@@ -1,6 +1,7 @@
 const bank = require('../../utils/bank')
 const pkg = require('../../utils/pkg')
 const files = require('../../utils/backup-file')
+const version = require('../../utils/version')
 
 const PAGE_SIZE = 20
 const emptySearch = { searchActive: false, searchText: '', searching: false, matches: [], found: 0, resultTop: 0 }
@@ -101,7 +102,7 @@ function showResults(page, value) {
 
 module.exports = {
   search,
-  data: { shelfOpen: false, shelfClosing: false, preparingBackup: false, backupFailed: false, ...emptySearch },
+  data: { shelfOpen: false, shelfClosing: false, preparingBackup: false, backupFailed: false, version: '', ...emptySearch },
   actions: {
     showPrivacy: require('../../utils/privacy').showPrivacy,
     discardBackup() {
@@ -130,7 +131,7 @@ module.exports = {
     },
     openShelf() {
       if (this.data.active !== 0 || this.data.posterPath || this.data.makingPoster) return
-      this.setData({ shelfOpen: true })
+      this.setData({ shelfOpen: true, version: version.current() })
       return this.prepareBackup()
     },
     closeShelf() {
