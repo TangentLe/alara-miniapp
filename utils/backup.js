@@ -5,7 +5,7 @@ const { K } = store
 const VERSION = 1
 const MAX_BYTES = 512 * 1024
 const ids = new Set(bank.all().map(q => q.id))
-const fields = ['exam', 'position', 'progress', 'daily', 'results', 'wrong', 'fav', 'history']
+const fields = ['exam', 'position', 'progress', 'daily', 'results', 'wrong', 'review', 'fav', 'history']
 
 function check(ok) {
   if (!ok) throw new Error('备份数据无效')
@@ -73,6 +73,13 @@ function snapshot() {
   for (const [id, row] of Object.entries(saved.wrong || {})) {
     wrong[question(id)] = { num: bank.byId(id).num, c: row.c, day: localDay(row.last), exam: row.src === 'exam' }
   }
+  // 错题复习排期（艾宾浩斯阶段 / 到期日 / 复习次数）；只保存仍在错题本里的题。
+  const review = {}
+  for (const [id, row] of Object.entries(saved.review || {})) {
+    if (!(id in wrong)) continue
+    const entry = record(row)
+    review[question(id)] = { s: integer(entry.s, 10), day: day(entry.d), r: integer(entry.r, 1000000) }
+  }
   const daily = {}
   const results = saved.results || store.getDailyResults(saved.progress || {})
   for (const [key, count] of Object.entries(saved.daily || store.getDaily(saved.progress || {}))) {
@@ -88,7 +95,7 @@ function snapshot() {
   const data = {
     format: 'rt-study', version: VERSION, exam: saved.exam || '',
     position: { order: pos.order == null ? 0 : pos.order, id: pos.id || '' },
-    progress, wrong, daily, distribution: distribution(wrong),
+    progress, wrong, review, daily, distribution: distribution(wrong),
     favorites: Object.keys(saved.fav || {}).filter(id => saved.fav[id]),
     history: (saved.history || []).map(examRecord)
   }
@@ -108,7 +115,7 @@ function decode(text) {
     position.id = question(pos.id)
     position.order = bank.all().findIndex(q => q.id === pos.id)
   }
-  const progress = {}, wrong = {}, daily = {}, results = {}, fav = {}
+  const progress = {}, wrong = {}, review = {}, daily = {}, results = {}, fav = {}
   for (const [id, row] of Object.entries(record(raw.progress))) {
     check(row.s === 1 || row.s === 2 || row.s === 0)
     progress[question(id)] = { s: row.s, n: integer(row.n), t: localTime(row.day) }
@@ -118,6 +125,14 @@ function decode(text) {
     wrong[question(id)] = { c: row.c, last: localTime(row.day), src: row.exam ? 'exam' : 'quiz' }
   }
   check(JSON.stringify(raw.distribution) === JSON.stringify(distribution(wrong)))
+  // 旧版备份没有 review 字段：恢复后全部错题按到期处理。
+  if (raw.review !== undefined) {
+    for (const [id, row] of Object.entries(record(raw.review))) {
+      const entry = record(row)
+      question(id)
+      review[id] = { s: integer(entry.s, 10), d: day(entry.day), r: integer(entry.r, 1000000) }
+    }
+  }
   for (const [key, row] of Object.entries(record(raw.daily))) {
     const count = integer(row.count)
     daily[day(key)] = count
@@ -130,7 +145,7 @@ function decode(text) {
   for (const id of raw.favorites) fav[question(id)] = 1
   check(Array.isArray(raw.history) && raw.history.length <= 50)
   const history = raw.history.map(examRecord)
-  return { exam, position, progress, daily, results, wrong, fav, history }
+  return { exam, position, progress, daily, results, wrong, review, fav, history }
 }
 
 // 先读齐旧值，再逐项覆盖。留在当前设备的主题和其他设置不参与恢复。
