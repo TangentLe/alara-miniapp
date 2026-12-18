@@ -21,7 +21,7 @@
     </view>
 
     <view class="bar">
-      <progress-bar h="{{landscape ? 8 : 0}}" value="{{stats.answered}}" total="{{stats.total}}" />
+      <progress-bar h="{{landscape ? 8 : 0}}" value="{{stats.completed}}" total="{{stats.goal}}" />
     </view>
 
     <view class="between">

@@ -94,13 +94,25 @@
   .setup-actions .btn { height: 44px; font-size: 15px; }
 }
 
-/* 矮屏沿用原生导航栏标题，优先为日期和两个操作留出空间。 */
+/* 矮屏将操作并排放置，给轮次选择器留出一行。 */
+@media (orientation: landscape) and (max-height: 370px) {
+  .setup-actions {
+    flex-direction: row;
+    width: 100%;
+    max-width: 364px;
+    gap: 12px;
+  }
+  .setup-actions .btn { flex: 1; }
+  .page { padding-top: 10px; }
+}
 @media (orientation: landscape) and (max-height: 320px) {
-  .title { display: none; }
+  .title { justify-content: flex-end; margin: 0; }
+  .title > text { display: none; }
+  .desc { display: none; }
   .page { --row-height: 42px; padding-top: 10px; }
   .setup-actions { margin-top: 12px; }
 }
 @media (orientation: landscape) and (max-height: 265px) {
-  .desc { display: none; }
+  .page { padding-top: 0; --row-height: 38px; }
   .setup-actions .btn { height: 40px; }
 }

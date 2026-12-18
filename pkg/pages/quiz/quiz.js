@@ -10,6 +10,19 @@ const review = require('../../../utils/wrong-review')
 
 const { calcBar } = require('../../../utils/quiz-bar')
 
+// 一轮覆盖全部题。顺序刷题进入时确定本轮，最后一题提交后仍先展示小结。
+function orderRound(queue) {
+  const goal = store.getRounds()
+  if (goal === 1) return 1
+  const progress = store.getProgress()
+  let round = goal
+  for (const id of queue) {
+    round = Math.min(round, store.attempts(progress[id]) + 1)
+    if (round === 1) break
+  }
+  return round
+}
+
 Page({
   data: {
     darkMode: theme.isDark(),
@@ -86,7 +99,9 @@ Page({
       queue = bank.buildQueue('order')
       const pos = store.getPosition()
       const byId = pos.id ? queue.indexOf(pos.id) : -1
-      idx = byId >= 0 ? byId : Math.min(pos.order || 0, queue.length - 1)
+      this._orderRound = orderRound(queue)
+      // 首轮结束的断点可能仍指向最后一题，后续轮次从本轮首道未答题续做。
+      if (this._orderRound === 1) idx = byId >= 0 ? byId : Math.min(pos.order || 0, queue.length - 1)
     } else if (mode === 'search') {
       queue = bank.all().filter(q => q.id === query.id).map(q => q.id)
     } else if (mode === 'random') {
@@ -222,7 +237,7 @@ Page({
     const base = this._wrongDone || 0
     const s = mode === 'wrong'
       ? { answered: stat.right + stat.wrong, todayDone: base + stat.right + stat.wrong, todayTarget: base + total }
-      : store.getStats(bank.TOTAL)
+      : store.getStats(bank.TOTAL, store.getRounds())
     const bar = calcBar(s.todayDone, s.todayTarget)
     this.setData({
       answered: s.answered,
@@ -243,12 +258,13 @@ Page({
     const progress = mode === 'order' && !force ? store.getProgress() : null
     // 从答题卡跳题后，自动绕回本轮漏答的题，已提交的题不重复计数。
     const answered = mode === 'wrong' && !force ? new Set(this.data.history.map(h => h.idx)) : null
-    const end = answered ? i + total : total
+    const wrap = answered || (progress && this._orderRound > 1)
+    const end = wrap ? i + total : total
     for (let pos = i; pos < end; pos++) {
-      const idx = answered ? pos % total : pos
+      const idx = wrap ? pos % total : pos
       if (answered && answered.has(idx)) continue
       const id = queue[idx]
-      if (progress && progress[id] && progress[id].s) continue
+      if (progress && store.attempts(progress[id]) >= (this._orderRound || 1)) continue
       const q = bank.byId(id)
       if (q) return { idx, q, opts: sh.makeOptions(q) }
     }
@@ -410,7 +426,6 @@ Page({
       if (!target) return { dir, kind: 'finish' }
       return { ...target, dir, kind: 'advance', states: {}, banner: null }
     }
-    if (d.mode === 'wrong') return null
     const snapPane = (h, idx) => ({
       dir, kind: 'snap', idx,
       q: h.q, opts: h.opts, states: h.states, submitted: true,
@@ -520,6 +535,11 @@ Page({
     if (this.data.mode === 'wrong') {
       for (const h of this.data.history) prog[h.q.id] = { s: h.correct ? 1 : 2 }
     }
+    const status = id => {
+      const row = prog[id]
+      if (this.data.mode === 'order' && store.attempts(row) < this._orderRound) return 0
+      return row ? row.s : 0
+    }
     // 与页面顶部一致：按「部分 · 题型」分组，编号用题目本身的题号（每个部分各自从 1 开始）
     const ORDER = [
       ['基础知识', 'single'], ['基础知识', 'multi'],
@@ -534,7 +554,7 @@ Page({
       if (!q) return
       const key = q.cat + '|' + q.type
       ;(buckets[key] = buckets[key] || []).push({ i, q })
-      const s = prog[id] ? prog[id].s : 0
+      const s = status(id)
       if (s === 1) { done++; right++ } else if (s === 2) { done++; wrong++ }
     })
 
@@ -545,7 +565,7 @@ Page({
       list.sort((a, b) => a.q.num - b.q.num)
       cells.push({ kind: 'head', label: cat + ' · ' + (type === 'single' ? '单选' : '多选'), key: 'h' + gi })
       list.forEach(({ i, q }) => {
-        const s = prog[q.id] ? prog[q.id].s : 0
+        const s = status(q.id)
         cells.push({ kind: 'cell', i, n: q.num, s, cur: i === idx, key: 'c' + i })
       })
     })
@@ -564,6 +584,7 @@ Page({
     this.setData({ sheetOpen: false })
     if (this.data.mode === 'wrong') {
       if (i === this.data.idx) return
+      if (this.data.reviewing && this._live && this._live.idx === i) return this.backToLive()
       const pos = this.data.history.findIndex(h => h.idx === i)
       if (pos >= 0) {
         clearTimeout(this._nextTimer)
@@ -628,10 +649,13 @@ Page({
       sidePane: null,
       scrollTop: this.nextScrollTop()
     }, extra || {}), () => this.fitWrongAnswer())
+    // 答对后通过答题卡回看会取消自动切题，回到现场再继续。
+    if (live.correct && live.submitted) this._nextTimer = setTimeout(() => this.next(), 260)
   },
 
   next() {
     if (this._settling) return
+    if (this.data.mode === 'wrong' && this.data.reviewing) return this.backToLive()
     this.advance(this.prepareQuestion(this.data.idx + 1))
   },
 
@@ -676,7 +700,10 @@ Page({
   },
 
   restart() {
-    if (this.data.mode === 'order') store.setPosition({ order: 0, id: this.data.queue[0] })
+    if (this.data.mode === 'order') {
+      this._orderRound = orderRound(this.data.queue)
+      store.setPosition({ order: 0, id: this.data.queue[0] })
+    }
     this.setData({ finished: false, stat: { right: 0, wrong: 0 }, history: [], viewPos: 0 })
     if (this.data.mode === 'wrong') this.refreshToday()
     this.load(0)

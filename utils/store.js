@@ -1,6 +1,7 @@
 // 全局存储层：考试日期 / 刷题进度 / 错题本 / 组卷历史
 const K = {
   exam: 'qz_examDate',
+  rounds: 'qz_rounds',
   daily: 'qz_daily',
   results: 'qz_daily_results',
   progress: 'qz_progress',   // { [qid]: {s:0|1|2, n:次数, t:时间戳} }
@@ -30,6 +31,20 @@ function getExamDate() { return read(K.exam, '') }
 
 function setExamDate(d) { write(K.exam, d || '') }
 
+const MAX_ROUNDS = 10
+function validRounds(n) { return Number.isInteger(n) && n >= 1 && n <= MAX_ROUNDS }
+function getRounds() {
+  const n = read(K.rounds, 1)
+  return validRounds(n) ? n : 1
+}
+function setRounds(n) { if (validRounds(n)) write(K.rounds, n) }
+
+// 旧记录可能只有答题状态。某题超出目标的练习次数不能代替其他题。
+function attempts(row) {
+  if (!row || !row.s) return 0
+  return Number.isInteger(row.n) && row.n > 0 ? row.n : 1
+}
+
 function daysLeft(examDate) {
   const d = examDate === undefined ? getExamDate() : examDate
   if (!d) return null
@@ -56,7 +71,7 @@ function markAnswer(qid, correct) {
   write(K.results, results)
   daily[key] = (daily[key] || 0) + 1
   write(K.daily, daily)
-  p[qid] = { s: correct ? 1 : 2, n: (old.n || 0) + 1, t: now }
+  p[qid] = { s: correct ? 1 : 2, n: attempts(old) + 1, t: now }
   write(K.progress, p)
   return p[qid]
 }
@@ -117,11 +132,21 @@ function addHistory(rec) {
 
 // ── 汇总 ───────────────────────────────────
 // 每次答题后都会调用，进度和考试日期各只读一次。
-function getStats(total) {
+// rounds 不传时按设置里保存的刷题轮次计算：今日应刷 = ceil(剩余题次 / 剩余天数)。
+function getStats(total, rounds) {
+  if (rounds === undefined) rounds = getRounds()
+  if (!validRounds(rounds)) rounds = 1
   const progress = getProgress()
   const examDate = getExamDate()
   const answered = answeredCount(progress)
-  const left = Math.max(total - answered, 0)
+  const goal = total * rounds
+  let completed = answered
+  if (rounds > 1) {
+    completed = 0
+    for (const id in progress) completed += Math.min(rounds, attempts(progress[id]))
+  }
+  // 剩余题次与总进度同口径：已完成一轮后设 2 轮，仍剩一轮的题次要排进每日任务。
+  const left = Math.max(goal - completed, 0)
   const d = daysLeft(examDate)
   let target = left
   if (d !== null) {
@@ -131,7 +156,8 @@ function getStats(total) {
   return {
     total: total,
     answered: answered,
-    percent: total ? Math.round((answered / total) * 100) : 0,
+    completed, goal,
+    percent: goal ? Math.min(completed < goal ? 99 : 100, Math.round(completed * 100 / goal)) : 0,
     wrong: wrongCount(),
     daysLeft: d,
     todayTarget: target,
@@ -201,7 +227,7 @@ function getSettings() { return read(K.settings, { vibrate: true }) }
 function setSettings(s) { write(K.settings, Object.assign(getSettings(), s)) }
 
 module.exports = {
-  K, getExamDate, setExamDate, daysLeft,
+  K, getExamDate, setExamDate, daysLeft, MAX_ROUNDS, validRounds, getRounds, setRounds, attempts,
   getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
   getWrong, addWrong, removeWrong, wrongCount,
   getHistory, addHistory,

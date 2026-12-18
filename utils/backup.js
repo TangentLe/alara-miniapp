@@ -5,7 +5,7 @@ const { K } = store
 const VERSION = 1
 const MAX_BYTES = 512 * 1024
 const ids = new Set(bank.all().map(q => q.id))
-const fields = ['exam', 'position', 'progress', 'daily', 'results', 'wrong', 'review', 'fav', 'history']
+const fields = ['exam', 'position', 'progress', 'daily', 'results', 'wrong', 'review', 'fav', 'history', 'rounds']
 
 function check(ok) {
   if (!ok) throw new Error('备份数据无效')
@@ -95,6 +95,7 @@ function snapshot() {
   }
   const data = {
     format: 'rt-study', version: VERSION, exam: saved.exam || '',
+    rounds: store.validRounds(saved.rounds) ? saved.rounds : 1,
     position: { order: pos.order == null ? 0 : pos.order, id: pos.id || '' },
     progress, wrong, review, daily, distribution: distribution(wrong),
     favorites: Object.keys(saved.fav || {}).filter(id => saved.fav[id]),
@@ -110,6 +111,8 @@ function decode(text) {
   const raw = record(JSON.parse(text))
   check(raw.format === 'rt-study' && raw.version === VERSION)
   const exam = raw.exam === '' ? '' : day(raw.exam)
+  const rounds = raw.rounds === undefined ? 1 : raw.rounds
+  check(store.validRounds(rounds))
   const pos = record(raw.position)
   const position = { order: integer(pos.order, bank.TOTAL) }
   if (pos.id !== '') {
@@ -147,7 +150,7 @@ function decode(text) {
   for (const id of raw.favorites) fav[question(id)] = 1
   check(Array.isArray(raw.history) && raw.history.length <= 50)
   const history = raw.history.map(examRecord)
-  return { exam, position, progress, daily, results, wrong, review, fav, history }
+  return { exam, rounds, position, progress, daily, results, wrong, review, fav, history }
 }
 
 // 先读齐旧值，再逐项覆盖。留在当前设备的主题和其他设置不参与恢复。

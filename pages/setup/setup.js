@@ -13,6 +13,8 @@ Page({
     darkMode: theme.isDark(),
     date: '',
     minDate: '',
+    rounds: 1,
+    roundOptions: Array.from({ length: store.MAX_ROUNDS }, (_, i) => (i + 1) + ' 轮'),
     days: null
   },
 
@@ -24,7 +26,8 @@ Page({
     const d = store.getExamDate() || today()
     this.setData({
       date: d,
-      minDate: today()
+      minDate: today(),
+      rounds: store.getRounds()
     })
     this.calc(d)
   },
@@ -42,6 +45,11 @@ Page({
     this.calc(d)
   },
 
+  onRoundsChange(e) {
+    const rounds = Number(e.detail.value) + 1
+    if (store.validRounds(rounds)) this.setData({ rounds })
+  },
+
   restoreProgress() {
     files.choose(exam => {
       if (!exam) return
@@ -52,6 +60,7 @@ Page({
 
   save() {
     store.setExamDate(this.data.date)
+    store.setRounds(this.data.rounds)
     wx.showToast({ title: '已保存', icon: 'success' })
     setTimeout(() => {
       if (getCurrentPages().length > 1) {

@@ -128,7 +128,7 @@ module.exports = {
 
   refresh() {
     clearFlips.call(this)
-    const stats = store.getStats(bank.TOTAL)
+    const stats = store.getStats(bank.TOTAL, store.getRounds())
     const hm = buildHeatmap(stats.examDate)
     this.setData({ stats, hm, calendarAxis: calendarAxis(hm, this.data.landscape, this.data.tabletPortrait) })
   },

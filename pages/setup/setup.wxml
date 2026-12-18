@@ -3,7 +3,7 @@
     <text>考试日期</text>
     <view class="privacy-link touch-link" bindtap="showPrivacy" hover-class="link-down" aria-role="button">隐私保护指引</view>
   </view>
-  <view class="t2 desc">设定后，首页会按剩余天数和剩余题量计算「今日应刷」。</view>
+  <view class="t2 desc">考试日期和刷题轮次共同决定今日应刷量，轮次也用于计算总进度。</view>
 
   <view class="card">
     <picker mode="date" value="{{date}}" start="{{minDate}}" bindchange="onDateChange">
@@ -11,6 +11,18 @@
         <text class="t2">考试日期</text>
         <view class="picker-val">
           <text class="mono">{{date}}</text>
+          <text class="chevron">›</text>
+        </view>
+      </view>
+    </picker>
+
+    <view class="divider"></view>
+
+    <picker mode="selector" range="{{roundOptions}}" value="{{rounds - 1}}" bindchange="onRoundsChange">
+      <view class="picker-row between touch-link" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
+        <text class="t2">刷题轮次</text>
+        <view class="picker-val">
+          <text class="mono">{{rounds}} 轮</text>
           <text class="chevron">›</text>
         </view>
       </view>
