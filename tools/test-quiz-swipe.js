@@ -95,9 +95,11 @@ try {
     if (mode === 'order') assert.equal(store.getPosition().id, queue[2])
     quiz.finishAnswer(['B'], false)
     const secondBanner = quiz.data.banner
-    if (mode !== 'wrong') {
+    {
       const stats = { ...quiz.data.stat }
       const wrongCount = store.getWrong()[queue[0]].c
+      const reviewBefore = JSON.stringify(memory.qz_review)
+      const remain = quiz.data.todayRemain
       assert(firstBanner.exp)
       assert.deepEqual(drag(140).banner, firstBanner)
       assert.equal(quiz.data.idx, 0)
@@ -108,6 +110,8 @@ try {
       assert.deepEqual(quiz.data.stat, stats)
       assert.equal(store.getWrong()[queue[0]].c, wrongCount)
       assert.equal(quiz.data.banner, secondBanner)
+      assert.equal(JSON.stringify(memory.qz_review), reviewBefore)
+      assert.equal(quiz.data.todayRemain, remain)
       assert.equal(quiz.data.opts, target.opts)
       assert.equal(quiz.data.reviewing, false)
     }
@@ -122,6 +126,33 @@ try {
     drag(-140)
     assert.equal(quiz.data.finished, true)
   }
+  // 错题重做中，未提交的多选题来回滑动和点「继续答题」均还原勾选。
+  const multi = bank.all().find(q => q.type === 'multi')
+  quiz.setData({ mode: 'wrong', queue: [...queue.slice(0, 2), multi.id], total: 3,
+    history: [], stat: { right: 0, wrong: 0 }, finished: false })
+  quiz.load(0)
+  quiz.finishAnswer(['A'], false)
+  drag(-140)
+  quiz.finishAnswer(['B'], false)
+  drag(-140)
+  quiz.onChoose({ detail: { k: 'B' } })
+  const liveOpts = quiz.data.opts
+  const saved = JSON.stringify(memory)
+  drag(140)
+  assert.equal(quiz.data.idx, 1)
+  drag(140)
+  assert.equal(quiz.data.idx, 0)
+  drag(-140)
+  assert.equal(quiz.data.idx, 1)
+  drag(-140)
+  assert.equal(quiz.data.opts, liveOpts)
+  assert.deepEqual(quiz.data.selected, ['B'])
+  assert.equal(quiz.data.states.B, 'sel')
+  drag(140)
+  quiz.next()
+  assert.equal(quiz.data.opts, liveOpts)
+  assert.deepEqual(quiz.data.selected, ['B'])
+  assert.equal(JSON.stringify(memory), saved)
 } finally {
   global.setTimeout = realTimeout
 }
