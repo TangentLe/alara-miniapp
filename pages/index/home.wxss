@@ -57,11 +57,11 @@
 }
 /* 冷暖边光错开模拟色散，外框左上边光比滑块更细。 */
 .pill::before {
-  --cool-offset: .3px .2px;
+  --cool-offset: .4px .3px;
   --top-glint: .5px .5px;
 }
 .thumb::after {
-  --cool-offset: .45px .3px;
+  --cool-offset: .6px .4px;
   --top-glint: 1px 1px;
 }
 .pill::before, .thumb::after {
@@ -72,7 +72,7 @@
   pointer-events: none;
   box-shadow:
     inset var(--cool-offset) 0 var(--rim-cool),
-    inset -.45px -.3px 0 var(--rim-warm),
+    inset -.6px -.4px 0 var(--rim-warm),
     inset 0 var(--top-glint) rgba(254,254,254,.62);
 }
 .rail { position: relative; }
