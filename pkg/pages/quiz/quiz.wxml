@@ -81,14 +81,19 @@
 
   <!-- 成绩小结 -->
   <view wx:if="{{finished}}" class="done {{mode === 'order' ? 'done-order' : ''}}">
-    <view class="done-card card">
+    <view wx:if="{{mode === 'wrong' && !total}}" class="done-card card">
+      <view class="done-title">{{todayDone || wrongMore ? '今日复习已完成' : '今日暂无复习任务'}}</view>
+      <view wx:if="{{todayDone}}" class="t2">已复习 {{todayDone}} 题</view>
+    </view>
+    <view wx:else class="done-card card">
       <view class="done-title">{{mode === 'wrong' ? '本轮复习' : '本轮完成'}}</view>
       <view class="done-num mono">{{stat.right}}<text class="done-total t3"> / {{total}}</text></view>
       <view class="t2">正确率 {{rate}}%</view>
     </view>
     <block wx:if="{{mode === 'wrong'}}">
       <view wx:if="{{wrongMore > 0}}" class="btn btn-primary" bindtap="continueWrong" hover-class="press-down" hover-start-time="0" hover-stay-time="55">继续复习（+{{wrongMore}} 题）</view>
-      <view wx:else class="done-all t3">今日错题已全部复习</view>
+      <view wx:elif="{{stat.wrong}}" class="done-all t3">本轮错题可再次进入重做</view>
+      <view wx:elif="{{nextDue}}" class="done-all t3">下次复习 {{nextDue}}</view>
     </block>
     <view wx:else class="btn btn-primary" bindtap="restart" hover-class="press-down" hover-start-time="0" hover-stay-time="55">再刷一轮</view>
     <view class="btn btn-plain" bindtap="goHome" hover-class="press-down" hover-start-time="0" hover-stay-time="55">返回首页</view>
@@ -129,7 +134,7 @@
       <view wx:if="{{reviewing || !correct}}" class="btn btn-plain share-btn" bindtap="makePoster" hover-class="press-down" hover-start-time="0" hover-stay-time="55"
         aria-role="button" aria-label="生成题目图片，转发或保存">转发</view>
       <view wx:if="{{mode === 'search'}}" class="btn btn-primary" bindtap="back" hover-class="press-down" hover-start-time="0" hover-stay-time="55">{{fromWrongList ? '返回错题列表' : '返回搜索'}}</view>
-      <view wx:elif="{{!reviewing}}" class="btn btn-primary" bindtap="next" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一题</view>
+      <view wx:elif="{{!reviewing || mode === 'wrong'}}" class="btn btn-primary" bindtap="next" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一题</view>
     </view>
     <view wx:elif="{{multi && !submitted}}" class="btn-row">
       <view class="btn btn-plain btn-all" bindtap="onSelectAll" hover-class="press-down" hover-start-time="0" hover-stay-time="55">全选</view>

@@ -18,7 +18,7 @@
         <text class="stat-num mono stat-pending">{{pending}}</text>
         <text class="stat-unit">道</text>
       </view>
-      <view class="stat-label t2">待复习</view>
+      <view class="stat-label t2">今日待复习</view>
     </view>
   </view>
 

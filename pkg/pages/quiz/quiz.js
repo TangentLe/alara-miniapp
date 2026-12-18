@@ -31,6 +31,7 @@ Page({
     finished: false,
     rate: 0,
     wrongMore: 0,
+    nextDue: '',
     nav: navbar.quizMetrics(),
     bodyH: 0,
     bodyPx: 0,
@@ -66,7 +67,12 @@ Page({
     banner: null
   },
 
-  onShow() { theme.sync(this) },
+  onShow() {
+    theme.sync(this)
+    if (this.data.mode === 'wrong' && this._wrongDay && this._wrongDay !== store.dayKey(new Date())) {
+      this.startWrong()
+    }
+  },
 
   onLoad(query) {
     this.setData({ nav: navbar.quizMetrics() })
@@ -93,17 +99,11 @@ Page({
         wx.showToast({ title: '暂无收藏', icon: 'none' })
       }
     } else if (mode === 'wrong') {
-      // 艾宾浩斯每日复习：今日错题、到期题、多次错题优先，考试临近时按剩余天数加量。
-      this._wrongSeen = new Set()
-      queue = review.plan()
-      queue.forEach(id => this._wrongSeen.add(id))
-      if (!queue.length) {
-        wx.showToast({ title: '暂无错题', icon: 'none' })
-      }
+      return this.startWrong()
     }
 
     const fromWrongList = mode === 'search' && query.from === 'wronglist'
-    const modeName = fromWrongList ? '错题练习' : { order: '顺序刷题', random: '随机刷题', wrong: '错题重做', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
+    const modeName = fromWrongList ? '错题练习' : { order: '顺序刷题', random: '随机刷题', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
 
     this.setData({ mode, modeName, fromWrongList, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
       this.refreshToday()
@@ -112,6 +112,31 @@ Page({
         return
       }
       this.load(idx)
+    })
+  },
+
+  startWrong() {
+    clearTimeout(this._nextTimer)
+    clearTimeout(this._turnTimer)
+    this._settling = false
+    const current = review.todayPlan()
+    const queue = current.queue
+    this._wrongDay = current.today
+    this._wrongDone = current.done
+    this._wrongSeen = new Set(queue)
+    if (!queue.length && !current.nextDue && !current.due.length) {
+      wx.showToast({ title: '暂无错题', icon: 'none' })
+    }
+    this.setData({
+      mode: 'wrong', modeName: '错题重做', showGlobal: false, fromWrongList: false,
+      queue, total: queue.length, idx: 0, finished: !queue.length, rate: 0,
+      stat: { right: 0, wrong: 0 }, history: [], viewPos: 0, reviewing: false,
+      submitted: false, sheetOpen: false, dragging: false, sidePane: null, q: null,
+      wrongMore: queue.length ? 0 : Math.min(current.due.length, review.MORE_LIMIT),
+      nextDue: current.nextDue
+    }, () => {
+      this.refreshToday()
+      if (queue.length) this.load(0)
     })
   },
 
@@ -192,7 +217,12 @@ Page({
 
   /** 今日应刷/已刷 -> 进度条 */
   refreshToday() {
-    const s = store.getStats(bank.TOTAL)
+    const { mode, total, stat } = this.data
+    // 错题重做独立计数。重新进入保留当日已通过数，本轮每提交一道扣一题。
+    const base = this._wrongDone || 0
+    const s = mode === 'wrong'
+      ? { answered: stat.right + stat.wrong, todayDone: base + stat.right + stat.wrong, todayTarget: base + total }
+      : store.getStats(bank.TOTAL)
     const bar = calcBar(s.todayDone, s.todayTarget)
     this.setData({
       answered: s.answered,
@@ -211,7 +241,12 @@ Page({
   prepareQuestion(i, force) {
     const { queue, mode, total } = this.data
     const progress = mode === 'order' && !force ? store.getProgress() : null
-    for (let idx = i; idx < total; idx++) {
+    // 从答题卡跳题后，自动绕回本轮漏答的题，已提交的题不重复计数。
+    const answered = mode === 'wrong' && !force ? new Set(this.data.history.map(h => h.idx)) : null
+    const end = answered ? i + total : total
+    for (let pos = i; pos < end; pos++) {
+      const idx = answered ? pos % total : pos
+      if (answered && answered.has(idx)) continue
       const id = queue[idx]
       if (progress && progress[id] && progress[id].s) continue
       const q = bank.byId(id)
@@ -481,7 +516,10 @@ Page({
   /** 答题卡：按分类+题型分组列出队列 */
   onOpenSheet() {
     const { queue, idx } = this.data
-    const prog = store.getProgress()
+    const prog = this.data.mode === 'wrong' ? {} : store.getProgress()
+    if (this.data.mode === 'wrong') {
+      for (const h of this.data.history) prog[h.q.id] = { s: h.correct ? 1 : 2 }
+    }
     // 与页面顶部一致：按「部分 · 题型」分组，编号用题目本身的题号（每个部分各自从 1 开始）
     const ORDER = [
       ['基础知识', 'single'], ['基础知识', 'multi'],
@@ -524,6 +562,14 @@ Page({
     const i = e.currentTarget.dataset.i
     if (i === undefined || i === null) return
     this.setData({ sheetOpen: false })
+    if (this.data.mode === 'wrong') {
+      if (i === this.data.idx) return
+      const pos = this.data.history.findIndex(h => h.idx === i)
+      if (pos >= 0) {
+        clearTimeout(this._nextTimer)
+        return this.showSnapshot(pos)
+      }
+    }
     this.load(i, null, true)
   },
 
@@ -601,7 +647,9 @@ Page({
     const patch = { finished: true, rate }
     if (this.data.mode === 'wrong') {
       // 还有未在本轮出现过的错题时，可点「继续复习」再追加 20 题。
-      patch.wrongMore = review.plan(review.MORE_LIMIT, this._wrongSeen).length
+      const current = review.todayPlan(store.getWrong(), this._wrongSeen)
+      patch.wrongMore = Math.min(current.due.length, review.MORE_LIMIT)
+      patch.nextDue = current.nextDue
     }
     this.setData(patch)
   },
@@ -614,18 +662,23 @@ Page({
       this.setData({ wrongMore: 0 })
       return
     }
+    this._wrongDone = this.data.todayDone
     if (!this._wrongSeen) this._wrongSeen = new Set()
     next.forEach(id => this._wrongSeen.add(id))
     this.setData({
       queue: next, total: next.length, idx: 0, finished: false, rate: 0,
       stat: { right: 0, wrong: 0 }, wrongMore: 0,
       history: [], viewPos: 0, reviewing: false, submitted: false, banner: null, sheetOpen: false
-    }, () => this.load(0))
+    }, () => {
+      this.refreshToday()
+      this.load(0)
+    })
   },
 
   restart() {
     if (this.data.mode === 'order') store.setPosition({ order: 0, id: this.data.queue[0] })
-    this.setData({ finished: false, stat: { right: 0, wrong: 0 } })
+    this.setData({ finished: false, stat: { right: 0, wrong: 0 }, history: [], viewPos: 0 })
+    if (this.data.mode === 'wrong') this.refreshToday()
     this.load(0)
   },
 

@@ -79,6 +79,7 @@ function snapshot() {
     if (!(id in wrong)) continue
     const entry = record(row)
     review[question(id)] = { s: integer(entry.s, 10), day: day(entry.d), r: integer(entry.r, 1000000) }
+    if (entry.passed !== undefined) review[id].passed = day(entry.passed)
   }
   const daily = {}
   const results = saved.results || store.getDailyResults(saved.progress || {})
@@ -131,6 +132,7 @@ function decode(text) {
       const entry = record(row)
       question(id)
       review[id] = { s: integer(entry.s, 10), d: day(entry.day), r: integer(entry.r, 1000000) }
+      if (entry.passed !== undefined) review[id].passed = day(entry.passed)
     }
   }
   for (const [key, row] of Object.entries(record(raw.daily))) {

@@ -1,5 +1,5 @@
 // 错题重做：艾宾浩斯记忆曲线 + 考试日期约束的每日复习队列。
-// 状态按题保存：s=复习阶段（0 起），d=下次到期日（YYYY-MM-DD），r=本次答错以来的复习次数。
+// 状态按题保存：s=复习阶段（0 起），d=下次到期日（YYYY-MM-DD），r=本次答错以来的复习次数，passed=最近复习答对日。
 const store = require('./store')
 const bank = require('./bank')
 
@@ -42,7 +42,9 @@ function clean(v) {
   if (!Number.isInteger(s) || s < 0 || s > MAX_STAGE) return null
   if (!Number.isInteger(r) || r < 0 || r > 1000000) return null
   if (!validDay(v.d)) return null
-  return { s, r, d: v.d }
+  const state = { s, r, d: v.d }
+  if (s > 0 && validDay(v.passed)) state.passed = v.passed
+  return state
 }
 // 旧数据没有复习记录：按最后答错日视为到期，保证一进来就能复习到。
 function baseState(row, today) {
@@ -63,8 +65,7 @@ function examInfo(today) {
 }
 
 /** 当天应复习的总题量：基准 40；考试临近时提高到能在考前一天前过完全部错题。 */
-function dailyLimit(today, total) {
-  const info = examInfo(today)
+function dailyLimit(today, total, info = examInfo(today)) {
   if (!info.days || info.days <= 0 || total <= 0) return DAILY_LIMIT
   return Math.max(DAILY_LIMIT, Math.ceil(total / info.days))
 }
@@ -85,64 +86,57 @@ function mark(qid, kind, now = Date.now()) {
     // 复习时又答错：阶段归零，当天仍算到期（下一次打开可再练），次日也会是逾期题。
     next = { s: 0, r: cur.r + 1, d: today }
   } else {
+    // 同一天重复提交不能连跳多个复习阶段。
+    if (cur.passed === today) return cur
     const s = Math.min(cur.s + 1, MAX_STAGE)
     let due = shiftDay(today, INTERVALS[s - 1])
     const info = examInfo(today)
     if (info.coverUntil && due > info.coverUntil) due = info.coverUntil
-    next = { s, r: cur.r + 1, d: due }
+    next = { s, r: cur.r + 1, d: due, passed: today }
   }
   saved[qid] = next
   writeState(saved)
   return next
 }
 
-/**
- * 生成今日复习队列（按优先级）：
- * 1) 今日答错且尚未复习的题；
- * 2) 到期/逾期题（未复习过的在前，再按逾期天数、错次、低阶段）；
- * 3) 尚未到期但错过多次的题；
- * 4) 其余错题（按到期日从近到远补足）。
- * limit 省略时用当天题量上限；exclude 用于「继续复习」跳过本轮已出现过的题。
- */
-function plan(limit, exclude) {
+// 首页待复习、重做页和继续复习共用排期。今天已通过的题占用今日名额，
+// 未到期的题不提前进阶。考试日期被提前时，最晚在考前一天重新纳入。
+function todayPlan(wrong = store.getWrong(), exclude) {
   const today = store.dayKey(new Date())
-  const wrong = store.getWrong()
   const saved = readState()
+  const info = examInfo(today)
+  const deadline = info.days === 1 ? today : info.coverUntil
   const skip = exclude ? new Set(exclude) : null
   const items = []
+  let done = 0, total = 0, nextDue = ''
   for (const id of Object.keys(wrong)) {
-    if (skip && skip.has(id)) continue
     if (!bank.byId(id)) continue
+    total++
     const row = wrong[id] || {}
     const cur = stateOf(id, row, saved, today)
-    const lastDay = row.last ? store.dayKey(new Date(row.last)) : today
-    const wrongToday = lastDay === today
-    const overdue = dayDiff(today, cur.d)
-    const due = overdue >= 0
-    const c = row.c || 0
-    const unreviewed = cur.r === 0
-    let tier
-    if (wrongToday && unreviewed) tier = 0
-    else if (due) tier = 1
-    else if (c >= 2) tier = 2
-    else tier = 3
-    items.push({ id, tier, overdue, dueDay: cur.d, c, s: cur.s, r: cur.r, last: row.last || 0, unreviewed })
+    const passed = cur.passed === today
+    const due = !passed && deadline && cur.d > deadline ? deadline : cur.d
+    if (passed) done++
+    if (due > today && (!nextDue || due < nextDue)) nextDue = due
+    if (passed || due > today || (skip && skip.has(id))) continue
+    const fresh = cur.s === 0 && cur.d === today
+    items.push({ id, fresh, unreviewed: cur.r === 0, due, c: row.c || 0, s: cur.s, last: row.last || 0 })
   }
-  const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-  const byDay = (a, b) => (a.dueDay < b.dueDay ? -1 : a.dueDay > b.dueDay ? 1 : 0)
   items.sort((a, b) => {
-    if (a.tier !== b.tier) return a.tier - b.tier
-    if (a.tier === 0) return b.c - a.c || b.last - a.last || byId(a, b)
-    if (a.tier === 1) {
-      // 未复习过的题优先，其次逾期越久越先，再按错次、阶段与最近答错时间。
-      return (a.unreviewed === b.unreviewed ? 0 : a.unreviewed ? -1 : 1) ||
-        b.overdue - a.overdue || b.c - a.c || a.s - b.s || b.last - a.last || byId(a, b)
-    }
-    if (a.tier === 2) return b.c - a.c || byDay(a, b) || b.last - a.last || byId(a, b)
-    return byDay(a, b) || b.last - a.last || byId(a, b)
+    if (a.fresh !== b.fresh) return a.fresh ? -1 : 1
+    if (a.unreviewed !== b.unreviewed) return a.unreviewed ? -1 : 1
+    if (a.due !== b.due) return a.due < b.due ? -1 : 1
+    return b.c - a.c || a.s - b.s || b.last - a.last || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
   })
-  if (limit == null) limit = dailyLimit(today, Object.keys(wrong).length)
-  return items.slice(0, limit).map(item => item.id)
+  // 完成今日目标后，额外到期题通过「继续复习」分批领取。
+  const remaining = Math.max(0, dailyLimit(today, total, info) - done)
+  const due = items.map(item => item.id)
+  return { today, done, queue: due.slice(0, remaining), due, nextDue }
+}
+
+function plan(limit, exclude) {
+  const current = todayPlan(store.getWrong(), exclude)
+  return limit == null ? current.queue : current.due.slice(0, limit)
 }
 
 function reset() {
@@ -151,5 +145,5 @@ function reset() {
 
 module.exports = {
   KEY, INTERVALS, DAILY_LIMIT, MORE_LIMIT,
-  dailyLimit, examInfo, mark, plan, stateOf, reset
+  dailyLimit, examInfo, mark, todayPlan, plan, stateOf, reset
 }

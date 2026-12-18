@@ -2,18 +2,7 @@
 const store = require('../../utils/store')
 const bank = require('../../utils/bank')
 const pkg = require('../../utils/pkg')
-
-// 错题记录中「做错次数 <= 2」的题视为待复习
-const PENDING_LIMIT = 2
-
-function countPending(wrong) {
-  let n = 0
-  for (const id in wrong) {
-    const rec = wrong[id]
-    if (rec && (rec.c || 0) <= PENDING_LIMIT) n++
-  }
-  return n
-}
+const review = require('../../utils/wrong-review')
 
 module.exports = {
   data: {
@@ -45,7 +34,7 @@ module.exports = {
 
     this.setData({
       total: total,
-      pending: countPending(wrong),
+      pending: review.todayPlan(wrong).queue.length,
       hasWrong: total > 0,
       favCount: store.favCount(),
       dist: dist
