@@ -113,7 +113,11 @@ try {
     }
     drag(-140)
     assert.equal(quiz.data.idx, mode === 'order' ? 3 : 2)
-    if (quiz.data.idx < 3) quiz.next()
+    if (quiz.data.idx < 3) {
+      // 用户须提交后才能进下一题，错题重做会自动补回漏答题。
+      quiz.finishAnswer(['A'], false)
+      quiz.next()
+    }
     quiz.finishAnswer(['A'], false)
     drag(-140)
     assert.equal(quiz.data.finished, true)
