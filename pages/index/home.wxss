@@ -164,15 +164,14 @@
   transition: transform .18s ease-out;
 }
 .tab-active .tab-icon::after {
-  transition: transform .32s cubic-bezier(.22,.8,.3,1.12);
+  transition: transform .45s cubic-bezier(.22,.8,.3,1.12);
 }
-/* 刷题 · 从右上向左下落笔 */
+/* 刷题 · 从左下向右上提笔 */
 .tab-icon-0 {
   --tab-base: url("data:image/svg+xml,%3Csvg xmlns%3D'http://www.w3.org/2000/svg' viewBox%3D'0 0 24 24' fill%3D'none' stroke%3D'black' stroke-width%3D'1.9' stroke-linecap%3D'round' stroke-linejoin%3D'round'%3E%3Cpath d%3D'M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5'/%3E%3C/svg%3E");
   --tab-moving: url("data:image/svg+xml,%3Csvg xmlns%3D'http://www.w3.org/2000/svg' viewBox%3D'0 0 24 24' fill%3D'none' stroke%3D'black' stroke-width%3D'1.9' stroke-linecap%3D'round' stroke-linejoin%3D'round'%3E%3Cpath d%3D'M8 16l1-4 9-9a2.12 2.12 0 0 1 3 3l-9 9-4 1Z M16 5l3 3'/%3E%3C/svg%3E");
 }
-.tab-icon-0::after { transform: translate(10%, -10%); }
-.tab-active .tab-icon-0::after { transform: translate(0, 0); }
+.tab-active .tab-icon-0::after { transform: translate(10%, -10%); }
 /* 模拟 · 绕表盘中心 (12, 13.5) 顺时针走到一点半 */
 .tab-icon-1 {
   --tab-base: url("data:image/svg+xml,%3Csvg xmlns%3D'http://www.w3.org/2000/svg' viewBox%3D'0 0 24 24' fill%3D'none' stroke%3D'black' stroke-width%3D'1.9' stroke-linecap%3D'round' stroke-linejoin%3D'round'%3E%3Cpath d%3D'M20.5 13.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0Z M9.7 2h4.6 M12 2v3 M18 7.5l2-2'/%3E%3C/svg%3E");
