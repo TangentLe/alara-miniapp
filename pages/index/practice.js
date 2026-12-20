@@ -23,9 +23,36 @@ function dateOpacity(day, start, today, exam) {
   return +(0.25 + 0.75 * strength).toFixed(4)
 }
 
-// 连续色阶，刷题量超过十题后仍能体现差异。
+// 同样的题量始终同色。低题量用较短的区间，高题量也留出独立的蓝色色阶。
+const heatScale = [
+  { count: 1,   light: '#D5F1E5', dark: '#164035' },
+  { count: 10,  light: '#A0E2C1', dark: '#195243' },
+  { count: 30,  light: '#68CFB5', dark: '#115E58' },
+  { count: 75,  light: '#5BC3D7', dark: '#086377' },
+  { count: 150, light: '#60B2E6', dark: '#146694' },
+  { count: 300, light: '#679ADC', dark: '#3465AD' }
+]
+
+function mixColor(from, to, ratio) {
+  const channels = [1, 3, 5].map(i => {
+    const start = parseInt(from.slice(i, i + 2), 16)
+    const end = parseInt(to.slice(i, i + 2), 16)
+    return Math.round(start + (end - start) * ratio)
+  })
+  return channels.join(',')
+}
+
 function heatFor(count) {
-  return count ? +(0.14 + 0.85 * count / (count + 24)).toFixed(3) : 0
+  if (!count) return { heat: 0 }
+  let i = 0
+  while (i < heatScale.length - 2 && count > heatScale[i + 1].count) i++
+  const a = heatScale[i], b = heatScale[i + 1]
+  const t = Math.min(1, (count - a.count) / (b.count - a.count))
+  return {
+    heat: (i + 1 + t) / heatScale.length,
+    light: mixColor(a.light, b.light, t),
+    dark: mixColor(a.dark, b.dark, t)
+  }
 }
 
 // 分享截至本地今天。上个自然周有刷题记录时才保留第一行。
@@ -40,7 +67,7 @@ function calendarShareData() {
     const key = new Date(day * DAY).toISOString().slice(0, 10)
     const count = daily[key] || 0
     cells.push({
-      key, count, heat: heatFor(count), day: Number(key.slice(-2)),
+      key, count, ...heatFor(count), day: Number(key.slice(-2)),
       isToday: day === today, exam: key === exam
     })
   }
@@ -84,7 +111,7 @@ function buildHeatmap(examDate) {
     const showDay = !weekColumns || thisWeek || label === 1 || isExam
     const month = date.getUTCMonth() + 1
     cells.push({
-      key, count: n, heat: heatFor(n), day: label, label: showDay ? label : '',
+      key, count: n, ...heatFor(n), day: label, label: showDay ? label : '',
       canFlip: day === today || (day < today && n > 0),
       opacity: dateOpacity(day, start, today, exam),
       portraitMonth: day === start || label === 1 ? month : 0,
@@ -120,6 +147,7 @@ function clearFlips() {
 
 module.exports = {
   data: {
+    heatScale,
     stats: { answered: 0, total: bank.TOTAL },
     hm: null,
     calendarAxis: 'y',

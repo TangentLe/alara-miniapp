@@ -58,6 +58,11 @@
 
   <view class="card hm {{calendarAxis === 'x' ? 'week-columns' : ''}}" wx:if="{{hm}}">
     <view class="hm-title"><text>日历</text>
+      <view class="hm-scale" aria-hidden="true">
+        <text>少</text>
+        <view wx:for="{{heatScale}}" wx:key="count" class="hm-swatch" style="background: {{darkMode ? item.dark : item.light}};"></view>
+        <text>多</text>
+      </view>
       <view class="hm-share touch-link" bindtap="shareCalendar" aria-role="button" aria-label="转发刷题日历"
         hover-class="link-down" hover-start-time="0" hover-stay-time="55">
         <view class="hm-share-icon"></view>
@@ -76,7 +81,7 @@
           class="hm-cell {{item.empty ? 'pad' : ''}} {{item.count ? 'studied' : ''}} {{item.isToday ? 'today' : ''}} {{item.future ? 'future' : ''}} {{item.exam ? 'exam' : ''}} {{item.nextMonth ? 'next-month' : ''}} {{item.canFlip ? 'can-flip' : ''}} {{item.flipped ? 'flipped' : ''}}"
           data-calendar-axis="{{calendarAxis}}"
           data-index="{{index}}" bindtap="onCalendarTap"
-          style="--heat: {{item.heat || 0}};" aria-label="{{item.empty ? '' : item.key + ' 刷题' + item.count + '题'}}">
+          style="{{item.heat ? 'background-color:rgb(' + (darkMode ? item.dark : item.light) + ');' : ''}}" aria-label="{{item.empty ? '' : item.key + ' 刷题' + item.count + '题'}}">
           <view class="hm-date">
             <text wx:if="{{calendarAxis === 'x' ? item.month : item.portraitMonth}}" class="hm-month">{{calendarAxis === 'x' ? item.month : item.portraitMonth}}月</text>
             <text wx:if="{{calendarAxis === 'x' ? item.label : item.day}}" class="hm-day" style="opacity: {{item.opacity}};">{{calendarAxis === 'x' ? item.label : item.day}}</text>

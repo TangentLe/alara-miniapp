@@ -38,7 +38,8 @@ function render(canvas, calendar, results, images) {
   calendar.cells.forEach((cell, i) => {
     const x = LEFT + (i % 7) * COL
     const y = GRID_TOP + Math.floor(i / 7) * (CELL_HEIGHT + ROW_GAP)
-    const bg = cell.count ? 'rgba(116,172,207,' + cell.heat + ')' : '#EAF0F5'
+    // 分享图还要叠加题量和正确率，略微淡化同一套日间色阶。
+    const bg = cell.count ? 'rgba(' + cell.light + ',.68)' : '#EAF0F5'
     box(ctx, x, y, 64, CELL_HEIGHT, 9, bg)
     if (cell.isToday || cell.exam) {
       ctx.strokeStyle = cell.isToday ? BLUE : '#E29300'
