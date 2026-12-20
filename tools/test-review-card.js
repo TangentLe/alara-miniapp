@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict')
-const fs = require('node:fs')
-const vm = require('node:vm')
+const harness = require('./swipe-harness')
 const bank = require('../utils/bank')
 const { eligible } = require('../utils/review-card')
 const sample = { cat: '基础知识', imgs: [], opts: [{ t: '一'.repeat(29) }, { t: '二' }] }
@@ -50,11 +49,8 @@ assert.equal(page.data.remaining, eligibleQuestions.length)
 assert(!page.data.hint)
 
 // 直接运行视图层手势代码，检验离场前不换题、取消和重复点击。
-let now = 0
-const context = { module: { exports: {} }, getDate: () => new Date(now) }
-vm.runInNewContext(fs.readFileSync(require.resolve('../pkg/pages/cards/swipe.wxs'), 'utf8'), context)
-const swipe = context.module.exports
-const state = {}, frames = [], styles = {}
+const { swipe, tick, settle, time, requestAnimationFrame } = harness(require.resolve('../pkg/pages/cards/swipe.wxs'))
+const state = {}, styles = {}
 const owner = {
   getState: () => state,
   selectComponent: name => {
@@ -64,16 +60,12 @@ const owner = {
       setStyle: patch => { styles[name] = patch }
     }
   },
-  requestAnimationFrame: fn => frames.push(fn),
+  requestAnimationFrame,
   callMethod: (name, payload) => page[name](payload)
 }
 function send(name, x = 0, y = 0, action) {
   const points = [{ clientX: x, clientY: y }]
-  swipe[name]({ touches: points, changedTouches: points, currentTarget: { dataset: { turn: page.data.turn, action } } }, owner)
-}
-function settle() {
-  now += 240
-  frames.splice(0).forEach(fn => fn())
+  swipe[name]({ timeStamp: time(), touches: points, changedTouches: points, currentTarget: { dataset: { turn: page.data.turn, action } } }, owner)
 }
 function drag(x, y) {
   const turn = page.data.turn
@@ -91,6 +83,7 @@ send('move', 80)
 assert.match(styles['.active-card'].transform, /80px/)
 send('cancel')
 send('tap')
+settle()
 drag(20, 10)
 assert(page.data.hint && !page.data.flipped)
 assert.deepEqual(page._queue, original)
@@ -109,6 +102,43 @@ const before = page._queue.slice()
 drag(-18, 90)
 assert.deepEqual(page._queue, before.slice(1))
 assert(!page.data.flipped)
+// 同样 30px，慢拖或停住都回弹，快甩才移出。动画中抓回不能误记。
+const untouched = page._queue.slice()
+for (const [elapsed, hold] of [[180, 0], [24, 120]]) {
+  send('start')
+  tick(elapsed)
+  send('move', 0, 30)
+  tick(hold)
+  send('end', 0, 30)
+  settle()
+  assert.deepEqual(page._queue, untouched)
+}
+send('start')
+tick(24)
+send('move', 0, 30)
+send('end', 0, 30)
+tick(32)
+const held = state.y
+assert(held > 30)
+send('start', 0, held)
+tick()
+assert.equal(state.y, held)
+send('move', 0, 2)
+send('end', 0, 2)
+send('tap')
+settle()
+assert.deepEqual(page._queue, untouched)
+assert(!page.data.flipped)
+send('start')
+tick(24)
+send('end', 0, 30)
+settle()
+assert.deepEqual(page._queue, untouched.slice(1))
+send('start')
+tick(24)
+send('end', 30, 0)
+settle()
+assert.deepEqual(page._queue, [...untouched.slice(2), untouched[1]])
 page.onLoad({ id: original[0] })
 assert(page.data.hint)
 drag(-100, 0)

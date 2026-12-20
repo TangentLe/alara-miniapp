@@ -1,0 +1,117 @@
+var motion = require('../kinetics.wxs')
+
+// 当前题与预览共用一条轨道。只在预览方向改变和动画结束时通知逻辑层。
+function paint(s, x) {
+  var sign = s.dir === 'prev' ? 1 : -1
+  s.x = sign * Math.max(0, Math.min(s.width, sign * x))
+  s.track.setStyle({ transform: 'translate3d(' + s.x + 'px,0,0)' })
+}
+
+function follow(s, t) {
+  var distance = Math.abs(t.x)
+  // 首尾和等待预览时只允许少量位移。
+  var resistance = 0.25 / (1 + distance / s.width)
+  paint(s, s.pane === s.dir ? t.x : t.x * resistance)
+}
+
+function release(owner, s) {
+  if (!s.pending || !s.pane) return
+  var t = s.pending
+  s.pending = null
+  var hit = t.hit && s.pane !== s.dir + '-edge'
+  var out = hit && s.pane === s.dir
+  var target = out ? (s.dir === 'prev' ? s.width : -s.width) : 0
+  motion.spring(owner, s, target, 0, t, paint, function() {
+    s.sent = true
+    owner.callMethod('onSwipeEnd', { turn: s.turn, dir: hit ? s.dir : '' })
+  })
+}
+
+// 与题目内容同一批更新轨道位置。换题或旋转屏幕后，旧帧不能再写回。
+function sync(value, previous, owner, track) {
+  var s = owner.getState()
+  var parts = value.split(':')
+  var turn = parts[0] * 1
+  if (s.turn !== turn) {
+    s.run = (s.run || 0) + 1
+    s.turn = turn
+    s.request = 0
+    s.dir = ''
+    s.pane = ''
+    s.sent = false
+    s.touch = null
+    s.pending = null
+    s.x = 0
+    s.y = 0
+    s.track = track || owner.selectComponent('.swipe-track')
+    s.track.setStyle({ transform: 'translate3d(0,0,0)' })
+    return
+  }
+  if (parts[2] * 1 !== s.request) return
+  s.pane = parts[1]
+  if (s.touch) follow(s, s.touch)
+  release(owner, s)
+}
+
+function start(e, owner) {
+  var s = owner.getState()
+  if (s.sent || e.currentTarget.dataset.blocked) return
+  if (!s.track) sync(e.currentTarget.dataset.turn + ':', '', owner, null)
+  if (e.touches.length !== 1) return cancel(e, owner)
+  s.pending = null
+  s.touch = motion.begin(e, s)
+  if (!s.dir) s.width = s.track.getBoundingClientRect().width || 375
+}
+
+function update(e, owner, p) {
+  var s = owner.getState()
+  var t = s.touch
+  motion.sample(t, p, e.timeStamp)
+  if (!s.dir) {
+    if (Math.abs(t.x) <= 10 && Math.abs(t.y) <= 10) return
+    if (Math.abs(t.x) <= Math.abs(t.y) * 1.5) {
+      s.touch = null
+      return
+    }
+  }
+  var dir = t.x > 0 ? 'prev' : 'next'
+  if (dir !== s.dir && (!s.dir || Math.abs(t.x) > 6)) {
+    s.dir = dir
+    s.pane = ''
+    s.request++
+    owner.callMethod('onSwipePreview', { turn: s.turn, dir: dir, request: s.request })
+  }
+  follow(s, t)
+}
+
+function move(e, owner) {
+  if (!owner.getState().touch) return
+  if (e.touches.length !== 1) return cancel(e, owner)
+  update(e, owner, e.touches[0])
+}
+
+function cancel(e, owner) {
+  var s = owner.getState()
+  if (!s.touch) return
+  s.touch = null
+  if (!s.dir) return
+  s.pending = { hit: false, vx: 0, vy: 0 }
+  release(owner, s)
+}
+
+function end(e, owner) {
+  var s = owner.getState()
+  if (!s.touch) return
+  var p = e.changedTouches[0]
+  if (!p) return cancel(e, owner)
+  update(e, owner, p)
+  var t = s.touch
+  s.touch = null
+  if (!t || !s.dir) return
+  t.hit = Math.abs(t.x) > Math.abs(t.y) * 1.5 && motion.reaches(t, 70, true)
+  t.vy = 0
+  s.pending = t
+  release(owner, s)
+}
+
+module.exports = { sync: sync, start: start, move: move, end: end, cancel: cancel }

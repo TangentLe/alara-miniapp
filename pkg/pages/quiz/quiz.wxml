@@ -1,3 +1,4 @@
+<wxs module="paging" src="./paging.wxs" />
 <view class="{{darkMode ? 'theme-dark' : ''}} wrap {{nav.landscape ? 'landscape' : ''}}">
   <!-- 顶部：返回 / 标题 / 本轮对错 / 今日任务进度条 -->
   <view class="navbar {{nav.phoneLandscape ? 'compact-nav' : ''}}" style="padding-top: {{nav.phoneLandscape ? nav.compactTop : nav.statusBarHeight}}px; --menu-space: {{nav.buttonRight + 54}}px;">
@@ -54,31 +55,33 @@
   </view>
 
   <!-- 做题区：当前题 + 拖动时露出的相邻题 -->
-  <view wx:if="{{!finished && q}}" class="stage"
-    bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd"
-    bindtouchcancel="onTouchCancel"
+  <view wx:if="{{!finished && q}}" class="stage" data-turn="{{swipeTurn}}" data-blocked="{{correct && !reviewing}}"
+    bindtouchstart="{{paging.start}}" bindtouchmove="{{paging.move}}" bindtouchend="{{paging.end}}"
+    bindtouchcancel="{{paging.cancel}}"
     style="{{nav.landscape ? '' : 'height:' + bodyPx + 'px;'}}">
-    <view wx:if="{{sidePane}}" class="side-pane {{sidePane.dir}} {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);">
-      <view class="body-inner">
-        <q-card split="{{nav.landscape}}" tablet="{{nav.tablet}}" q="{{sidePane.q}}"
-          opts="{{sidePane.comparison ? sidePane.comparison.opts : sidePane.opts}}"
-          states="{{sidePane.states}}" disabled="{{true}}" banner="{{sidePane.banner}}"
-          avail="{{sidePane.comparison ? sidePane.comparison.avail : bodyH}}" />
+    <view class="swipe-track" motion="{{swipeTurn + ':' + swipePane}}" change:motion="{{paging.sync}}">
+      <view wx:if="{{sidePane}}" class="side-pane {{sidePane.dir}}">
+        <view class="body-inner">
+          <q-card split="{{nav.landscape}}" tablet="{{nav.tablet}}" q="{{sidePane.q}}"
+            opts="{{sidePane.comparison ? sidePane.comparison.opts : sidePane.opts}}"
+            states="{{sidePane.states}}" disabled="{{true}}" banner="{{sidePane.banner}}"
+            avail="{{sidePane.comparison ? sidePane.comparison.avail : bodyH}}" />
+        </view>
       </view>
-    </view>
 
-    <view wx:if="{{nav.landscape}}" class="body {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px);">
-      <q-card split="{{true}}" tablet="{{nav.tablet}}" q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
-    </view>
-    <scroll-view wx:else class="body {{dragging ? 'dragging' : ''}}" style="transform: translateX({{dragX}}px); {{comparison ? 'height:' + comparison.room + 'px;' : ''}}"
-      scroll-y scroll-top="{{scrollTop}}" scroll-into-view="{{comparison ? 'answer-end' : ''}}">
-      <view id="answer-content" class="body-inner {{anim}}" style="{{comparison ? 'padding-bottom: 8px;' : ''}}">
-        <q-card q="{{q}}" opts="{{comparison ? comparison.opts : opts}}" states="{{states}}"
-          disabled="{{submitted}}" avail="{{comparison ? comparison.avail : bodyH}}"
-          banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
-        <view wx:if="{{!multi && banner && banner.type === 'bad'}}" id="answer-end" style="height: 1px;"></view>
+      <view wx:if="{{nav.landscape}}" class="body">
+        <q-card split="{{true}}" tablet="{{nav.tablet}}" q="{{q}}" opts="{{opts}}" states="{{states}}" disabled="{{submitted}}" banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
       </view>
-    </scroll-view>
+      <scroll-view wx:else class="body" style="{{comparison ? 'height:' + comparison.room + 'px;' : ''}}"
+        scroll-y scroll-top="{{scrollTop}}" scroll-into-view="{{comparison ? 'answer-end' : ''}}">
+        <view id="answer-content" class="body-inner {{anim}}" style="{{comparison ? 'padding-bottom: 8px;' : ''}}">
+          <q-card q="{{q}}" opts="{{comparison ? comparison.opts : opts}}" states="{{states}}"
+            disabled="{{submitted}}" avail="{{comparison ? comparison.avail : bodyH}}"
+            banner="{{banner}}" bind:choose="onChoose" bind:opensheet="onOpenSheet" />
+          <view wx:if="{{!multi && banner && banner.type === 'bad'}}" id="answer-end" style="height: 1px;"></view>
+        </view>
+      </scroll-view>
+    </view>
   </view>
 
   <!-- 成绩小结 -->

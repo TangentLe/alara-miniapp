@@ -64,7 +64,8 @@ Page({
     reviewing: false,
     ...preview.data,
     anim: '',
-    dragX: 0,
+    swipeTurn: 0,
+    swipePane: '',
     dragging: false,
     sidePane: null,
     liveIdx: 0,
@@ -132,8 +133,6 @@ Page({
 
   startWrong() {
     clearTimeout(this._nextTimer)
-    clearTimeout(this._turnTimer)
-    this._settling = false
     const current = review.todayPlan()
     const queue = current.queue
     this._wrongDay = current.today
@@ -146,7 +145,7 @@ Page({
       mode: 'wrong', modeName: '错题重做', showGlobal: false, fromWrongList: false,
       queue, total: queue.length, idx: 0, finished: !queue.length, rate: 0,
       stat: { right: 0, wrong: 0 }, history: [], viewPos: 0, reviewing: false,
-      submitted: false, sheetOpen: false, dragging: false, sidePane: null, q: null,
+      submitted: false, sheetOpen: false, ...this.swipeReset(), q: null,
       wrongMore: queue.length ? 0 : Math.min(current.due.length, review.MORE_LIMIT),
       nextDue: current.nextDue
     }, () => {
@@ -158,23 +157,17 @@ Page({
   toggleTheme: theme.toggle,
 
   onResize(event) {
-    this._winW = null
     if (this._live) this._live.comparison = null
-    this._sx = this._side = null
-    this._dragging = false
-    clearTimeout(this._turnTimer)
-    this._settling = false
     this.setData({
       nav: navbar.quizMetrics(event && event.size),
       comparison: null,
-      dragging: false, dragX: 0, sidePane: null
+      ...this.swipeReset()
     }, () => this.measure())
   },
 
   onUnload() {
     this._posterTask = null
     this._measurement = (this._measurement || 0) + 1
-    clearTimeout(this._turnTimer)
     clearTimeout(this._nextTimer)
   },
 
@@ -279,7 +272,7 @@ Page({
     this.showQuestion(target, anim)
   },
 
-  showQuestion(target, anim, extra) {
+  showQuestion(target, anim) {
     this._live = null
     clearTimeout(this._nextTimer)
     if (!target) {
@@ -303,10 +296,9 @@ Page({
       banner: null,
       comparison: null,
       multi: q.type === 'multi',
-      dragX: 0,
-      sidePane: null
+      ...this.swipeReset()
     }
-    this.setData(Object.assign(next, extra || {}), () => { if (anim) this.setData({ anim }) })
+    this.setData(next, () => { if (anim) this.setData({ anim }) })
   },
 
   /** scroll-view 的 scroll-top 需要用细微变化触发（0 → 1 → 0） */
@@ -316,6 +308,7 @@ Page({
   },
 
   onChoose(e) {
+    if (this.data.dragging) return
     const { submitted, multi, selected, q, opts } = this.data
     if (submitted) return
     const next = sh.nextSelection(q, opts, selected, e.detail)
@@ -334,6 +327,7 @@ Page({
 
   /** 多选题：一键全选 */
   onSelectAll() {
+    if (this.data.dragging) return
     const { submitted, multi, opts } = this.data
     if (submitted || !multi) return
     const all = opts.map(o => o.k)
@@ -343,6 +337,7 @@ Page({
   },
 
   onConfirm() {
+    if (this.data.dragging) return
     const { submitted, selected, q, opts } = this.data
     if (submitted || !selected.length) return
     const ok = sh.judge(q, opts, selected)
@@ -404,18 +399,6 @@ Page({
     }
   },
 
-  onTouchStart(e) {
-    const t = e.touches && e.touches[0]
-    if (!t || this._settling || (this.data.correct && !this.data.reviewing)) return
-    this._sx = t.clientX
-    this._sy = t.clientY
-    this._dragging = false
-    if (!this._winW) {
-      const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
-      this._winW = info.windowWidth || 375
-    }
-  },
-
   /** 往某个方向滑时，旁边应该露出哪道题 */
   sideTarget(dir) {
     const d = this.data
@@ -446,90 +429,41 @@ Page({
     return live ? Object.assign({ dir, kind: 'live' }, live) : null
   },
 
-  /** 跟手：左右滑动时当前题跟着手指走，旁边露出上一题 / 下一题 */
-  onTouchMove(e) {
-    const t = e.touches && e.touches[0]
-    if (!t || this._sx == null) return
-    const dx = t.clientX - this._sx
-    const dy = t.clientY - this._sy
-    if (!this._dragging) {
-      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        this._dragging = true
-        this.setData({ dragging: true, anim: '' })
-      } else {
-        return
-      }
-    }
-    const dir = dx > 0 ? 'prev' : 'next'
-    if (!this._side || this._side.dir !== dir) {
-      this._side = this.sideTarget(dir)
-      this.setData({ sidePane: this._side && this._side.kind !== 'finish' ? this._side : null })
-    }
-    const w = this._winW || 375
-    const move = this.data.sidePane ? Math.max(-w, Math.min(w, dx)) : dx * 0.2
-    this._dragTo = Math.round(move)
-    if (!this._dragBusy) this.flushDrag()
-  },
-
-  // 上一帧送达视图层前只记最新位置，避免 touchmove 排起一串 setData。
-  flushDrag() {
-    if (!this._dragging || this._dragTo === this.data.dragX) {
-      this._dragBusy = false
-      return
-    }
-    this._dragBusy = true
-    this.setData({ dragX: this._dragTo }, () => this.flushDrag())
-  },
-
-  onTouchCancel() {
-    if (this._settling) return
-    this._sx = this._side = null
-    this._dragging = false
-    this.setData({ dragging: false, dragX: 0, sidePane: null })
-  },
-
-  onTouchEnd(e) {
-    const t = e.changedTouches && e.changedTouches[0]
-    if (!t || this._sx == null) return
-    const dx = t.clientX - this._sx
-    const dy = t.clientY - this._sy
-    this._sx = null
-    if (!this._dragging) return
-    this._dragging = false
-    const side = this._side
+  swipeReset() {
     this._side = null
-    const horizontal = Math.abs(dx) > Math.abs(dy) * 1.5
-    const hit = side && horizontal && Math.abs(dx) > 70 && side.dir === (dx > 0 ? 'prev' : 'next')
+    this._nextPreview = null
+    return { dragging: false, swipeTurn: this.data.swipeTurn + 1, swipePane: '', sidePane: null }
+  },
 
-    if (!hit || side.kind === 'finish') {
-      this.setData({ dragging: false, dragX: 0, sidePane: null })
-      if (hit) this.advance(null)
-      return
-    }
-    // 先滑出，再切换内容，形成完整翻页
-    const w = this._winW || 375
-    const out = dx > 0 ? w : -w
-    this._settling = true
-    this.setData({ dragging: false, dragX: out })
-    this._turnTimer = setTimeout(() => {
-      // 阶段1：侧边题此刻铺满屏幕，先让主体在背后换成目标题（视觉不变，避免闪回旧题）
-      const keep = { dragging: true, dragX: out, sidePane: this.data.sidePane }
-      if (side.kind === 'advance') this.advance(side, keep)
-      else if (side.kind === 'snap') this.showSnapshot(side.idx, keep)
-      else this.backToLive(keep)
-      // 阶段2：主体已渲染成新题，撤掉侧边题并把主体瞬移回 0（此时无过渡，不会回弹）
-      this._turnTimer = setTimeout(() => {
-        this.setData({ dragX: 0, sidePane: null })
-        this._turnTimer = setTimeout(() => {
-          this.setData({ dragging: false })
-          this._settling = false
-        }, 40)
-      }, 120)
-    }, 240)
+  onSwipePreview({ turn, dir, request }) {
+    const d = this.data
+    if (turn !== d.swipeTurn || d.finished || (d.correct && !d.reviewing)) return
+    // 同一次拖动中反向再滑回，复用刚才露出的下一题，避免重新打乱选项。
+    const side = dir === 'next' && this._nextPreview ? this._nextPreview : this.sideTarget(dir)
+    if (dir === 'next') this._nextPreview = side
+    this._side = side
+    const finish = side && side.kind === 'finish'
+    this.setData({
+      dragging: true, anim: '',
+      sidePane: finish ? null : side,
+      swipePane: dir + (!side ? '-edge' : finish ? '-finish' : '') + ':' + request
+    })
+  },
+
+  // 只提交已预览的那份题目，回弹和过期帧不改变答题记录。
+  onSwipeEnd({ turn, dir }) {
+    if (turn !== this.data.swipeTurn || !this.data.dragging) return
+    const side = this._side
+    if (!side || side.dir !== dir) return this.setData(this.swipeReset())
+    if (side.kind === 'finish') return this.advance(null)
+    if (side.kind === 'advance') return this.advance(side)
+    if (side.kind === 'snap') return this.showSnapshot(side.idx)
+    this.backToLive()
   },
 
   /** 答题卡：按分类+题型分组列出队列 */
   onOpenSheet() {
+    if (this.data.dragging) return
     const { queue, idx } = this.data
     const prog = this.data.mode === 'wrong' ? {} : store.getProgress()
     if (this.data.mode === 'wrong') {
@@ -600,12 +534,12 @@ Page({
 
   makePoster() {
     const card = poster.content(this.data)
-    if (!card || this._settling || this.data.dragging) return
+    if (!card || this.data.dragging) return
     preview.open.call(this, '题目图片', canvas => poster.generate(canvas, card))
   },
 
   /** 回看第 pos 道做过的题 */
-  showSnapshot(pos, extra) {
+  showSnapshot(pos) {
     const h = this.data.history[pos]
     if (!h) return
     // 首次进入回看时，把当前题的现场（含选项顺序）存起来，回来时原样恢复
@@ -617,7 +551,7 @@ Page({
         answerText: d.answerText, banner: d.banner, multi: d.multi
       }
     }
-    this.setData(Object.assign({
+    this.setData({
       viewPos: pos,
       reviewing: true,
       idx: h.idx,
@@ -631,44 +565,44 @@ Page({
       banner: h.banner,
       comparison: null,
       multi: h.q.type === 'multi',
-      dragX: 0, sidePane: null,
+      ...this.swipeReset(),
       scrollTop: this.nextScrollTop(),
       anim: ''
-    }, extra || {}), () => this.fitWrongAnswer())
+    }, () => this.fitWrongAnswer())
   },
 
   /** 回到当前正在做的题：恢复进入回看前的现场，选项顺序保持原样 */
-  backToLive(extra) {
+  backToLive() {
     const live = this._live
     if (!live) return
-    this.setData(Object.assign({}, live, {
+    this.setData({
+      ...live,
       reviewing: false,
       viewPos: this.data.history.length,
       anim: '',
-      dragX: 0,
-      sidePane: null,
+      ...this.swipeReset(),
       scrollTop: this.nextScrollTop()
-    }, extra || {}), () => this.fitWrongAnswer())
+    }, () => this.fitWrongAnswer())
     // 答对后通过答题卡回看会取消自动切题，回到现场再继续。
     if (live.correct && live.submitted) this._nextTimer = setTimeout(() => this.next(), 260)
   },
 
   next() {
-    if (this._settling) return
+    if (this.data.dragging) return
     if (this.data.mode === 'wrong' && this.data.reviewing) return this.backToLive()
     this.advance(this.prepareQuestion(this.data.idx + 1))
   },
 
-  advance(target, extra) {
+  advance(target) {
     const i = target ? target.idx : this.data.total
     if (this.data.mode === 'order') store.setPosition({ order: i, id: this.data.queue[i] })
-    this.showQuestion(target, null, extra)
+    this.showQuestion(target, null)
   },
 
   finish() {
     const t = this.data.total
     const rate = t ? Math.round((this.data.stat.right / t) * 100) : 0
-    const patch = { finished: true, rate }
+    const patch = { finished: true, rate, ...this.swipeReset() }
     if (this.data.mode === 'wrong') {
       // 还有未在本轮出现过的错题时，可点「继续复习」再追加 20 题。
       const current = review.todayPlan(store.getWrong(), this._wrongSeen)

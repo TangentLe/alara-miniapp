@@ -1,0 +1,69 @@
+// 位移用 px，速度用 px/s。记录最后几次移动，松手前停顿则清掉惯性。
+function begin(e, s) {
+  s.run = (s.run || 0) + 1
+  var p = e.touches[0]
+  return {
+    left: p.clientX - (s.x || 0), top: p.clientY - (s.y || 0),
+    x: s.x || 0, y: s.y || 0, vx: 0, vy: 0, time: e.timeStamp
+  }
+}
+
+function sample(t, p, time) {
+  var x = p.clientX - t.left
+  var y = p.clientY - t.top
+  var dt = time - t.time
+  if (dt > 80) {
+    t.vx = 0
+    t.vy = 0
+  } else if (dt > 0 && (x !== t.x || y !== t.y)) {
+    var weight = Math.min(1, dt / 24)
+    t.vx += weight * ((x - t.x) * 1000 / dt - t.vx)
+    t.vy += weight * ((y - t.y) * 1000 / dt - t.vy)
+  }
+  if (x !== t.x || y !== t.y) t.time = time
+  t.x = x
+  t.y = y
+}
+
+// 只计算沿当前位移方向的惯性，回拉时抵消位移。短于 18px 的抖动不翻页。
+function reaches(t, threshold, horizontal) {
+  var y = horizontal ? 0 : t.y
+  var distance = Math.sqrt(t.x * t.x + y * y)
+  if (distance < 18) return false
+  var speed = (t.x * t.vx + y * t.vy) / distance
+  return distance + Math.min(130, Math.max(-130, speed * 0.1)) >= threshold
+}
+
+// 按实际时间采样阻尼弹簧。离场到达目标就停止，回弹可轻微越过中心。
+function spring(owner, s, x, y, velocity, paint, done) {
+  var run = ++s.run
+  var start = getDate().getTime()
+  var dx = s.x - x
+  var dy = s.y - y
+  var exit = x !== 0 || y !== 0
+  var decay = exit ? 15 : 21
+  var frequency = exit ? 15 : 14
+  var limit = Math.min(3600, 16 * Math.sqrt(dx * dx + dy * dy))
+  var vx = velocity ? Math.max(-limit, Math.min(limit, velocity.vx)) : 0
+  var vy = velocity ? Math.max(-limit, Math.min(limit, velocity.vy)) : 0
+  function frame() {
+    if (run !== s.run) return
+    var time = (getDate().getTime() - start) / 1000
+    var wave = Math.sin(frequency * time) / frequency
+    var envelope = Math.exp(-decay * time)
+    var offset = envelope * (Math.cos(frequency * time) + decay * wave)
+    var rx = offset * dx + envelope * wave * vx
+    var ry = offset * dy + envelope * wave * vy
+    if (time >= 0.4 || (dx === 0 && dy === 0) || (exit && rx * dx + ry * dy <= 0) ||
+        (time > 0.18 && rx * rx + ry * ry < 0.25)) {
+      paint(s, x, y)
+      done()
+      return
+    }
+    paint(s, x + rx, y + ry)
+    owner.requestAnimationFrame(frame)
+  }
+  owner.requestAnimationFrame(frame)
+}
+
+module.exports = { begin: begin, sample: sample, reaches: reaches, spring: spring }

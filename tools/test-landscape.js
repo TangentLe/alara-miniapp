@@ -104,8 +104,8 @@ function resize(width, height, status, wide) {
   assert.equal(JSON.stringify(memory), originalStorage)
 }
 quiz.onReady()
-quiz.onTouchStart({ touches: [{ clientX: 20, clientY: 80 }] })
-quiz.onTouchMove({ touches: [{ clientX: 140, clientY: 80 }] })
+const swipeTurn = quiz.data.swipeTurn
+quiz.onSwipePreview({ turn: swipeTurn, dir: 'prev', request: 1 })
 assert(quiz.data.dragging)
 resize(844, 390, 0, true)
 // 旋转过程中仍可能拿到竖屏的状态栏高度，紧凑顶栏要按实际胶囊定位。
@@ -125,7 +125,9 @@ assert.equal(quiz.data.nav.compactTop, 2)
 assert.equal(quiz.data.nav.buttonRight, 152)
 wx.getMenuButtonBoundingClientRect = menuRect
 win.statusBarHeight = 0
-assert.equal(quiz.data.dragX, 0)
+assert(quiz.data.swipeTurn > swipeTurn)
+quiz.onSwipeEnd({ turn: swipeTurn, dir: 'prev' })
+assert.equal(quiz.data.sidePane, null)
 assert(!quiz.data.dragging)
 pending([{ height: 160 }, { height: 94 }])
 assert.equal(quiz.data.bodyPx, 0, '过期的竖屏测量结果不得覆盖横屏')

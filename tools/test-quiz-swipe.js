@@ -50,20 +50,49 @@ assert.equal(quiz.sideTarget('next').banner, banner)
 quiz.backToLive()
 assert.equal(quiz.data.banner, banner)
 assert.equal(count,before)
-// 走完整手势与翻页定时器，确保提交前不跳题，提交后只前进一次。
+// 走完整手势与翻页动画，确保提交前不跳题，提交后只前进一次。
 const store = require('../utils/store')
 const timers = []
 const realTimeout = global.setTimeout
+const harness = require('./swipe-harness')
+const { swipe, tick, settle, time, requestAnimationFrame } = harness(require.resolve('../pkg/pages/quiz/paging.wxs'))
+const state = {}
+let transform, defer = false
+const track = {
+  setStyle: style => { transform = style.transform },
+  getBoundingClientRect: () => ({ width: 393 })
+}
+const owner = {
+  getState: () => state,
+  requestAnimationFrame,
+  callMethod: (name, value) => quiz[name](value)
+}
+function sync() {
+  swipe.sync(quiz.data.swipeTurn + ':' + quiz.data.swipePane, '', owner, track)
+}
+const writes = []
+quiz.setData = (data, cb) => {
+  writes.push(data)
+  Object.assign(quiz.data, data)
+  if (!defer && ('swipeTurn' in data || 'swipePane' in data)) sync()
+  if (cb) cb()
+}
+sync()
+function send(name, x = 0, y = 0) {
+  const points = [{ clientX: 180 + x, clientY: 100 + y }]
+  const blocked = quiz.data.correct && !quiz.data.reviewing
+  swipe[name]({ touches: points, changedTouches: points, timeStamp: time(), currentTarget: { dataset: { blocked } } }, owner)
+}
 function drag(dx, cancel = false) {
-  const finger = clientX => ({ clientX, clientY: 100 })
-  quiz.onTouchStart({ touches: [finger(180)] })
-  quiz.onTouchMove({ touches: [finger(180 + dx)] })
+  send('start')
+  send('move', dx)
   const peek = quiz.data.sidePane
-  if (cancel) quiz.onTouchCancel()
-  else quiz.onTouchEnd({ changedTouches: [finger(180 + dx)] })
+  send(cancel ? 'cancel' : 'end', dx)
+  settle()
   while (timers.length) timers.shift()()
   assert.equal(quiz.data.sidePane, null)
-  assert.equal(quiz.data.dragX, 0)
+  assert.equal(state.x, 0)
+  assert(!quiz.data.dragging)
   return peek
 }
 try {
@@ -84,6 +113,23 @@ try {
     drag(-120, true)
     assert.equal(quiz.data.opts, firstOpts)
     assert.equal(quiz.data.banner, firstBanner)
+    assert.deepEqual(store.getPosition(), position)
+    // 一次手势中反复换向，迟到的旧预览既不能提交，也不能重新洗牌。
+    defer = true
+    send('start')
+    send('move', -95)
+    const visible = quiz.data.sidePane.opts
+    const stale = quiz.data.swipeTurn + ':' + quiz.data.swipePane
+    send('move', 55)
+    send('move', -100)
+    assert.equal(quiz.data.sidePane.opts, visible)
+    send('cancel')
+    swipe.sync(stale, '', owner, track)
+    assert.equal(state.pane, '')
+    defer = false
+    sync()
+    settle()
+    assert.equal(quiz.data.opts, firstOpts)
     assert.deepEqual(store.getPosition(), position)
     const beforeSwipe = count
     const target = drag(-140)
@@ -156,29 +202,78 @@ try {
 } finally {
   global.setTimeout = realTimeout
 }
-// 真机 setData 异步送达：拖动途中只保留最新位置，松手后仍归零。
-{
-  const sync = quiz.setData
-  const inflight = []
-  const sent = []
-  quiz.setData = (data, cb) => {
-    if ('dragX' in data) sent.push(data.dragX)
-    Object.assign(quiz.data, data)
-    inflight.push(cb || (() => {}))
-  }
-  quiz.setData({ finished: false, submitted: false, correct: false, reviewing: false })
-  inflight.length = 0
-  const finger = clientX => ({ clientX, clientY: 100 })
-  quiz.onTouchStart({ touches: [finger(180)] })
-  for (const x of [160, 150, 140, 130]) quiz.onTouchMove({ touches: [finger(x)] })
-  assert.equal(sent.length, 1)
-  while (inflight.length) inflight.shift()()
-  assert.equal(sent.length, 2)
-  assert.equal(quiz.data.dragX, Math.round(-50 * 0.2))
-  quiz.onTouchCancel()
-  while (inflight.length) inflight.shift()()
-  assert.equal(quiz.data.dragX, 0)
-  assert.equal(quiz._dragBusy, false)
-  quiz.setData = sync
-}
-console.log('回看、选项顺序、答错左滑、取消、跳过已答题和末题小结通过')
+// 预览异步送达时，位移不经过 setData，松手也必须等预览就绪。
+const position = quiz.data.idx
+writes.length = 0
+defer = true
+send('start')
+for (const x of [20, 30, 40, 50]) send('move', x)
+assert.equal(writes.length, 1)
+assert(state.x > 0 && state.x < 50)
+send('end', 50)
+tick(100)
+assert.equal(quiz.data.idx, position)
+defer = false
+sync()
+settle()
+assert.equal(writes.length, 2)
+assert.equal(state.x, 0)
+assert.equal(quiz.data.idx, position)
+
+// 纵向滚动、慢拖和快速回拉都不换题。
+const savedOpts = quiz.data.opts
+send('start')
+send('move', 10, 40)
+send('end', 160, 45)
+assert(!quiz.data.dragging)
+send('start')
+tick(200)
+send('move', 32)
+send('end', 32)
+settle()
+assert.equal(quiz.data.idx, position)
+send('start')
+tick(120)
+send('move', 145)
+tick(20)
+send('end', 85)
+settle()
+assert.equal(quiz.data.idx, position)
+
+// 先快甩，再接住并拖回。原动画即使迟到也不能提交。
+send('start')
+tick(24)
+send('move', 32)
+send('end', 32)
+tick(32)
+const held = state.x
+assert(held > 32 && held < 393)
+const pose = transform
+send('start', held)
+tick(16)
+assert.equal(transform, pose)
+send('move', 3)
+send('end', 3)
+settle()
+assert.equal(quiz.data.idx, position)
+assert.equal(quiz.data.opts, savedOpts)
+assert.deepEqual(quiz.data.selected, ['B'])
+
+// 抓住回弹中的题目继续滑，松手后只提交一次。
+send('start')
+send('move', 38)
+send('end', 38)
+tick(32)
+assert(state.x > 0 && state.x < 38)
+const turn = quiz.data.swipeTurn
+send('start')
+tick(24)
+send('end', 32)
+settle()
+assert.equal(quiz.data.idx, position - 1)
+quiz.onSwipeEnd({ turn, dir: 'prev' })
+assert.equal(quiz.data.idx, position - 1)
+drag(-140)
+assert.equal(quiz.data.opts, savedOpts)
+assert.deepEqual(quiz.data.selected, ['B'])
+console.log('回看、选项顺序、答错左滑、惯性、打断、异步预览、跳过已答题和末题小结通过')

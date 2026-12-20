@@ -148,10 +148,13 @@
 .body {
   flex: none;
   height: 100%;
-  transition: transform .22s ease;
 }
 
-.body.dragging { transition: none; }
+.swipe-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 
 /* 拖动时从旁边露出的上一题 / 下一题 */
 .side-pane {
@@ -161,10 +164,8 @@
   height: 100%;
   overflow: hidden;
   background: var(--bg);
-  transition: transform .22s ease;
 }
 
-.side-pane.dragging { transition: none; }
 .side-pane.prev { left: -100%; }
 .side-pane.next { left: 100%; }
 

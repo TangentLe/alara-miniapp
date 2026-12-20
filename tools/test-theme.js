@@ -40,8 +40,8 @@ const quizMarkup = readFileSync(join(__dirname, '../pkg/pages/quiz/quiz.wxml'), 
 const button = quizMarkup.match(/<view class="quiz-theme"[^>]*>/)[0]
 const tap = button.match(/catchtap="([^"]+)"/)[1]
 assert.doesNotMatch(button, /catchtouch/)
-assert.match(quizMarkup, /<view [^>]*class="stage"[^>]*bindtouchstart="onTouchStart"/)
-assert.doesNotMatch(quizMarkup.split('class="stage"')[0], /bindtouchstart="onTouchStart"/)
+assert.match(quizMarkup, /<view [^>]*class="stage"[^>]*bindtouchstart="\{\{paging\.start\}\}"/)
+assert.doesNotMatch(quizMarkup.split('class="stage"')[0], /bindtouchstart="\{\{paging\.start\}\}"/)
 const storage = { qz_settings: { vibrate: false }, qz_examDate: '2030-01-01' }
 let width = 375
 let front, navigation, background
