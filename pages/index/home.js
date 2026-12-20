@@ -18,6 +18,7 @@ module.exports = function home(initial) {
       navTop: 0,
       menuSpace: 0,
       navLight: navLight.rest,
+      dustVisible: false,
       landscape: false,
       phoneLandscape: false,
       tabletPortrait: false,
@@ -48,6 +49,7 @@ module.exports = function home(initial) {
     },
 
     onShow() {
+      if (!this.data.dustVisible) this.setData({ dustVisible: true })
       this.updateLayout()
       theme.sync(this)
       this.refreshProgress()
@@ -71,6 +73,7 @@ module.exports = function home(initial) {
     },
 
     onHide() {
+      this.setData({ dustVisible: false })
       navLight.stop(this)
       clearTimeout(this.setupTimer)
       clearTimeout(this._shelfTimer)

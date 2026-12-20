@@ -1,0 +1,59 @@
+/* 三个景深共用固定画幅，位于滑动内容下方，卡片自然遮住星尘。 */
+.stardust {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --beam: rgba(147,196,228,.28);
+  --haze: rgba(119,177,215,.2);
+  --sky: rgba(254,254,254,.85);
+  background:
+    radial-gradient(ellipse 79% 52% at 9% 18%, var(--sky), transparent),
+    radial-gradient(ellipse 100% 25% at 5% 87%, var(--beam), transparent),
+    radial-gradient(ellipse 74% 54% at 100% 71%, var(--haze), transparent);
+}
+.stardust::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--dust-top) + 15vh);
+  background: linear-gradient(var(--bg) var(--dust-top), transparent);
+}
+.theme-dark .stardust {
+  --beam: rgba(125,171,203,.18);
+  --haze: rgba(10,28,54,.58);
+  --sky: rgba(240,189,135,.09);
+}
+.dust-plane {
+  position: absolute;
+  width: 120vw;
+  height: 67.5vw;
+  left: -10vw;
+  top: calc(78% - 33.75vw);
+  animation: dust-rise 19s ease-in-out -6s infinite alternate;
+}
+.dust-bloom { animation: dust-near 14s ease-in-out -10s infinite alternate; }
+.dust-glimmer { animation: dust-flash 8s ease-in-out -3s infinite alternate; }
+.wide-home .dust-plane { top: calc(69% - 33.75vw); }
+@keyframes dust-rise {
+  from { transform: translate3d(-3%, 6%, 0); opacity: .58; }
+  to { transform: translate3d(4%, -9%, 0); opacity: .94; }
+}
+@keyframes dust-near {
+  from { transform: translate3d(-6%, 9%, 0); opacity: .52; }
+  55% { opacity: .96; }
+  to { transform: translate3d(6%, -10%, 0); opacity: .65; }
+}
+@keyframes dust-flash {
+  from { transform: translate3d(-2%, 4%, 0); opacity: .26; }
+  30% { opacity: .98; }
+  66% { opacity: .32; }
+  to { transform: translate3d(3%, -6%, 0); opacity: .85; }
+}
+.dust-paused .dust-plane { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .dust-plane { animation: none; opacity: .64; }
+}
+@media (prefers-contrast: more) {
+  .stardust { display: none; }
+}

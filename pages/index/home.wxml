@@ -1,5 +1,10 @@
 <view class="home-root {{landscape ? 'wide-home' : ''}} {{tabletPortrait ? 'tablet-home' : ''}} {{phoneLandscape ? 'side-nav' : ''}} {{darkMode ? 'theme-dark' : ''}} {{shelfOpen ? 'shelf-open' : ''}}"
   style="--panel-height: calc(100vh - {{navTop}}px); --menu-space: {{menuSpace}}px;">
+<view class="stardust {{!dustVisible || shelfOpen || posterPath ? 'dust-paused' : ''}}" style="--dust-top: {{navTop}}px;" aria-hidden="true">
+  <image class="dust-plane dust-drift" src="/assets/dust-drift{{darkMode ? '' : '-day'}}.png" />
+  <image class="dust-plane dust-bloom" src="/assets/dust-bloom{{darkMode ? '' : '-day'}}.png" />
+  <image class="dust-plane dust-glimmer" src="/assets/dust-glimmer{{darkMode ? '' : '-day'}}.png" />
+</view>
 <app-header wx:if="{{!phoneLandscape}}" />
 <view class="home" style="top: {{navTop}}px;"
   vertical="{{phoneLandscape}}" change:vertical="{{motion.changeAxis}}"
