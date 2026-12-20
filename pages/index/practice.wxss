@@ -101,9 +101,11 @@
 }
 .hm-wd { text-align: center; font-size: 22rpx; color: var(--text-3); }
 .hm-grid {
+  --idle-rgb: 217, 228, 235;
   align-items: center;
   justify-items: center;
 }
+.theme-dark .hm-grid { --idle-rgb: 49, 73, 88; }
 .hm-cell {
   position: relative;
   /* 仅可翻转的日期接收点击，其他手势交给网格。 */
@@ -112,7 +114,7 @@
   aspect-ratio: 1 / 1;
   min-height: 0;
   border-radius: 8rpx;
-  background: var(--line);
+  background: rgba(var(--idle-rgb), .35);
   font-size: 22rpx;
   color: var(--text-2);
   line-height: 1;
@@ -149,7 +151,6 @@
   .hm-cell.can-flip { transition: none; }
 }
 .practice-panel .hm-cell.pad { background: transparent; }
-.practice-panel .hm-cell.future { background: var(--muted); }
 /* 日期和刷题量分别控制数字透明度与底色，不在热度阈值处切换字色。 */
 .hm-day { color: var(--text); }
 .practice-panel .hm-cell.studied { background: rgba(116, 172, 207, var(--heat)); }
@@ -211,13 +212,12 @@
 .portrait-practice .hm-month { font-size: min(16rpx, 1.25vh); }
 .portrait-practice .hm-star { font-size: min(14rpx, 1.1vh); }
 .portrait-practice .hm-cell:not(.studied):not(.pad) {
-  background: var(--bg);
   color: var(--text-3);
 }
-.theme-dark .portrait-practice .hm-cell:not(.studied):not(.pad) { background: var(--muted); }
 /* 次月只淡化底色，避免叠加数字透明度或淡化考试日星标。 */
-.portrait-practice .hm-grid.dim-next .hm-cell.next-month { background-color: rgba(242, 246, 249, .25); }
-.theme-dark .portrait-practice .hm-grid.dim-next .hm-cell.next-month { background-color: rgba(34, 57, 71, .25); }
+.portrait-practice .hm-grid.dim-next .hm-cell.next-month:not(.studied):not(.pad) {
+  background-color: rgba(var(--idle-rgb), .25);
+}
 /* 星期下方新增 5px，优先从卡片外的可用留白中腾出，不挤占日期区。 */
 .portrait-practice .practice-panel .actions { padding-top: calc(24rpx - 5px); }
 
