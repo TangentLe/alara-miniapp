@@ -29,10 +29,12 @@
         <block wx:if="{{mode === 'wrong'}}">
           <text class="remain">今日剩余<text class="remain-n mono">{{todayRemain}}</text>题</text>
         </block>
-        <block wx:else>
+        <block wx:elif="{{mode !== 'fav'}}">
           <text class="remain" wx:if="{{!todayDoneAll}}">今日剩余<text class="remain-n mono">{{todayRemain}}</text>题</text>
           <text class="remain remain-ok" wx:elif="{{todayOver > 0}}">已超额完成<text class="remain-n mono">{{todayOver}}</text>题</text>
           <text class="remain remain-ok" wx:else>今日任务已完成</text>
+        </block>
+        <block wx:if="{{mode !== 'wrong'}}">
           <text class="nav-count mono" wx:if="{{showGlobal}}">{{answered}} / {{total}}</text>
           <text class="nav-count mono" wx:else>{{idx + 1}} / {{total}}</text>
         </block>
