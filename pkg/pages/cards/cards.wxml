@@ -1,35 +1,42 @@
+<wxs module="swipe" src="./swipe.wxs" />
 <view class="{{darkMode ? 'theme-dark' : ''}} cards-page">
-  <block wx:if="{{current}}">
-    <view class="stage" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd" bindtouchcancel="onTouchCancel">
-      <view class="card-stack">
-        <view class="card-face front {{flipped ? 'turn-back' : ''}}" bindtap="onFlip">
-          <iso-text class="stem" text="{{current.stem}}" />
-        </view>
-        <view class="card-face back {{flipped ? 'turn-front' : ''}}" bindtap="onFlip">
-          <view class="answers">
-            <view class="answer-row" wx:for="{{current.answers}}" wx:key="k">
-              <iso-text text="{{item.text}}" />
+  <block wx:if="{{remaining}}">
+    <view class="stage">
+      <view class="card-stack" data-turn="{{turn}}" bindtap="{{swipe.tap}}"
+        bindtouchstart="{{swipe.start}}" catchtouchmove="{{swipe.move}}"
+        bindtouchend="{{swipe.end}}" bindtouchcancel="{{swipe.cancel}}">
+        <view wx:if="{{remaining > 2}}" class="stack-base" aria-hidden="true"></view>
+        <view wx:for="{{cards}}" wx:key="turn" class="sheet {{index ? 'under' : 'active-card'}}" aria-hidden="{{index > 0}}">
+          <view class="card-face front {{!index && flipped ? 'turn-back' : ''}} {{!index && hint ? 'intro' : ''}}" aria-hidden="{{flipped}}">
+            <view class="content {{index ? 'preview-stem' : ''}} {{item.stem.length > 80 ? 'long' : ''}}">
+              <iso-text text="{{item.stem}}" />
             </view>
+            <view wx:if="{{!index && hint}}" class="hint">点击卡片开始回忆</view>
+          </view>
+          <view wx:if="{{!index}}" class="card-face back {{flipped ? 'turn-front' : ''}}" aria-hidden="{{!flipped}}">
+            <view class="content answer"><iso-text text="{{item.answer}}" /></view>
           </view>
         </view>
       </view>
     </view>
 
     <view class="foot">
-      <view class="nav {{hasPrev ? '' : 'nav-off'}}" bindtap="onPrev" hover-class="press-down" hover-start-time="0" hover-stay-time="55">上一张</view>
-      <view class="counter">
-        <text class="counter-num mono">{{posText}}</text>
-      </view>
-      <view class="nav {{hasNext ? '' : 'nav-off'}}" bindtap="onNext" hover-class="press-down" hover-start-time="0" hover-stay-time="55">下一张</view>
+      <view class="nav again" aria-role="button" data-turn="{{turn}}" data-action="again" bindtap="{{swipe.choose}}"
+        hover-class="press-down" hover-start-time="0" hover-stay-time="55">不熟悉</view>
+      <text class="counter mono">剩余 {{remaining}} 张</text>
+      <view class="nav known" aria-role="button" data-turn="{{turn}}" data-action="known" bindtap="{{swipe.choose}}"
+        hover-class="press-down" hover-start-time="0" hover-stay-time="55"><view class="arrow" aria-hidden="true"></view>已记住</view>
     </view>
   </block>
 
   <block wx:else>
     <view class="empty">
-      <view class="empty-title">{{single ? '该题不适合复习卡' : '暂无可复习的错题'}}</view>
+      <view class="empty-title">{{total ? '本轮复习完成' : (single ? '该题不适合复习卡' : '暂无可复习的错题')}}</view>
+      <text wx:if="{{total}}" class="counter">已记住 {{total}} 张</text>
     </view>
     <view class="empty-actions">
-      <view class="btn btn-ghost" bindtap="goPractice" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去刷题</view>
+      <view wx:if="{{total}}" class="btn btn-ghost" bindtap="restart" hover-class="press-down" hover-start-time="0" hover-stay-time="55">再来一轮</view>
+      <view wx:else class="btn btn-ghost" bindtap="goPractice" hover-class="press-down" hover-start-time="0" hover-stay-time="55">去刷题</view>
       <view class="btn btn-plain empty-back" bindtap="goBack" hover-class="press-down" hover-start-time="0" hover-stay-time="55">返回</view>
     </view>
   </block>

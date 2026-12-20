@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
 const bank = require('../utils/bank')
 const { eligible } = require('../utils/review-card')
 const sample = { cat: '基础知识', imgs: [], opts: [{ t: '一'.repeat(29) }, { t: '二' }] }
@@ -27,23 +29,107 @@ require('../pkg/pages/cards/cards')
 const page = { ...def, data: {...def.data}, setData(patch) { Object.assign(this.data, patch) } }
 page.onLoad({})
 assert.equal(page.data.total, eligibleQuestions.length)
+assert(page.data.hint)
 for (let i = 0; i < page.data.total; i++) {
-  page.render(i)
-  const card = page.data.current
+  const card = page.data.cards[0]
   const q = bank.byId(card.id)
   assert(eligible(q))
   assert.equal(card.stem, q.stem)
-  assert.deepEqual(card.answers.map(o => o.text), q.opts.filter(o => q.ans.includes(o.k)).map(o => o.t))
-  page.onFlip()
+  assert.equal(card.answer, q.opts.filter(o => q.ans.includes(o.k)).map(o => o.t).join('、'))
+  assert(!page.data.flipped)
+  assert.equal(page.data.hint, i === 0)
+  page.onFlip(card)
   assert(page.data.flipped)
+  assert(!page.data.hint)
+  page.onRate({ turn: card.turn, known: true })
 }
+assert.equal(page.data.remaining, 0)
+assert.equal(page.data.cards.length, 0)
+page.restart()
+assert.equal(page.data.remaining, eligibleQuestions.length)
+assert(!page.data.hint)
+
+// 直接运行视图层手势代码，检验离场前不换题、取消和重复点击。
+let now = 0
+const context = { module: { exports: {} }, getDate: () => new Date(now) }
+vm.runInNewContext(fs.readFileSync(require.resolve('../pkg/pages/cards/swipe.wxs'), 'utf8'), context)
+const swipe = context.module.exports
+const state = {}, frames = [], styles = {}
+const owner = {
+  getState: () => state,
+  selectComponent: name => {
+    if (name === '.under' && page.data.remaining < 2) return null
+    return {
+      getBoundingClientRect: () => ({ width: 390, height: 760 }),
+      setStyle: patch => { styles[name] = patch }
+    }
+  },
+  requestAnimationFrame: fn => frames.push(fn),
+  callMethod: (name, payload) => page[name](payload)
+}
+function send(name, x = 0, y = 0, action) {
+  const points = [{ clientX: x, clientY: y }]
+  swipe[name]({ touches: points, changedTouches: points, currentTarget: { dataset: { turn: page.data.turn, action } } }, owner)
+}
+function settle() {
+  now += 240
+  frames.splice(0).forEach(fn => fn())
+}
+function drag(x, y) {
+  const turn = page.data.turn
+  send('start')
+  send('move', x, y)
+  send('end', x, y)
+  send('tap')
+  assert.equal(page.data.turn, turn)
+  settle()
+}
+page.onLoad({})
+const original = page._queue.slice()
+send('start')
+send('move', 80)
+assert.match(styles['.active-card'].transform, /80px/)
+send('cancel')
+send('tap')
+drag(20, 10)
+assert(page.data.hint && !page.data.flipped)
+assert.deepEqual(page._queue, original)
+for (const [x, y] of [[-120, 0], [80, 10], [0, -90], [85, 65], [70, 70]]) {
+  const before = page._queue.slice()
+  drag(x, y)
+  assert.deepEqual(page._queue, [...before.slice(1), before[0]])
+  assert.equal(page.data.cards[0].id, before[1])
+  assert(!page.data.hint && !page.data.flipped)
+}
+send('start')
+send('end')
+send('tap')
+assert(page.data.flipped)
+const before = page._queue.slice()
+drag(-18, 90)
+assert.deepEqual(page._queue, before.slice(1))
+assert(!page.data.flipped)
+page.onLoad({ id: original[0] })
+assert(page.data.hint)
+drag(-100, 0)
+assert.equal(page.data.remaining, 1)
+assert(!page.data.hint)
+send('choose', 0, 0, 'again')
+send('choose', 0, 0, 'known')
+settle()
+assert.equal(page.data.remaining, 1)
+send('choose', 0, 0, 'known')
+settle()
+assert.equal(page.data.remaining, 0)
+assert.equal(page.data.total, 1)
+assert.equal(Object.keys(wrong).length, qs.length)
 const excluded = qs.find(q => !eligible(q))
 page.onLoad({ id: excluded.id })
-assert.equal(page.data.current, null)
-assert.equal(page.data.empty, true)
+assert.equal(page.data.cards.length, 0)
+assert.equal(page.data.total, 0)
 require('../pkg/pages/wronglist/wronglist')
 def.onRow({currentTarget:{dataset:{id:excluded.id}}})
 assert.equal(url, '/pkg/pages/quiz/quiz?mode=search&from=wronglist&id=' + excluded.id)
 def.onRow({currentTarget:{dataset:{id:eligibleQuestions[0].id}}})
 assert.equal(url, '/pkg/pages/cards/cards?id=' + eligibleQuestions[0].id)
-console.log('复习卡筛选、30 字边界、正反面内容、单卡和错题入口通过：' + eligibleQuestions.length + ' 道')
+console.log('复习卡筛选、正反面、滑出方向、队尾重练、首张提示、单卡与完成状态通过：' + eligibleQuestions.length + ' 道')

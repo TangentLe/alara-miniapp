@@ -1,11 +1,7 @@
 const theme = require('../../../utils/theme')
-// 错题复习卡：单词卡 3D 翻转 + 左右滑动切换
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
 const { eligible } = require('../../../utils/review-card')
-
-// 横向滑动判定阈值（px）
-const SWIPE_MIN = 60
 
 // 与错题列表一致：错次降序 → 最近答错降序 → id 升序
 function sortWrongIds(wrong) {
@@ -23,120 +19,59 @@ function sortWrongIds(wrong) {
   return list.map(function (it) { return it.id })
 }
 
-function makeCard(id) {
+function makeCard(id, turn) {
   const q = bank.byId(id)
-  if (!eligible(q)) return null
   return {
-    id,
-    stem: q.stem,
-    answers: q.opts.filter(o => q.ans.includes(o.k)).map(o => ({ k: o.k, text: o.t }))
+    id, turn, stem: q.stem,
+    answer: q.opts.filter(o => q.ans.includes(o.k)).map(o => o.t).join('、')
   }
 }
 
 Page({
   data: {
     darkMode: theme.isDark(),
-    current: null,
+    cards: [],
     total: 0,
-    idx: 0,
+    remaining: 0,
     flipped: false,
+    hint: true,
     single: false,
-    hasPrev: false,
-    hasNext: false,
-    posText: '',
-    empty: false
+    turn: 0
   },
 
   onShow() { theme.sync(this) },
 
   onLoad(options) {
-    const opts = options || {}
-    const singleId = opts.id || ''
-    this._wrong = store.getWrong()
-    this._touch = null
-    this._swipedAt = 0
-
-    let ids
-    if (singleId) {
-      ids = eligible(bank.byId(singleId)) ? [singleId] : []
-    } else {
-      ids = sortWrongIds(this._wrong)
-    }
-    this._ids = ids
-
-    if (!ids.length) {
-      this.setData({
-        empty: true,
-        single: !!singleId,
-        total: 0,
-        current: null
-      })
-      return
-    }
-
-    this.setData({ total: ids.length, single: !!singleId })
-    this.render(0)
+    const id = options && options.id
+    this._all = id ? (eligible(bank.byId(id)) ? [id] : []) : sortWrongIds(store.getWrong())
+    this.startRound({ single: !!id, hint: true })
   },
 
-  // 渲染第 i 张卡（翻回正面）
-  render(i) {
-    const ids = this._ids || []
-    if (i < 0 || i >= ids.length) return
-    const card = makeCard(ids[i])
-    if (!card) return
-    this.setData({
-      current: card,
-      idx: i,
-      flipped: false,
-      hasPrev: i > 0,
-      hasNext: i < ids.length - 1,
-      posText: (i + 1) + ' / ' + ids.length
-    })
+  startRound(extra) {
+    this._queue = this._all.slice()
+    this.render({ total: this._queue.length, ...extra })
   },
 
-  onFlip() {
-    if (!this.data.current) return
-    // 滑动结束后可能触发的 tap 不当作翻牌
-    if (Date.now() - (this._swipedAt || 0) < 300) return
-    this.setData({ flipped: !this.data.flipped })
+  restart() { this.startRound({ hint: false }) },
+
+  // 只渲染顶部两张。下一张沿用原节点，回到队尾的卡则重新从正面开始。
+  render(extra) {
+    const turn = this.data.turn + 1
+    const cards = this._queue.slice(0, 2).map((id, i) => makeCard(id, turn + i))
+    this.setData({ turn, cards, remaining: this._queue.length, flipped: false, ...extra })
   },
 
-  onPrev() {
-    if (!this.data.hasPrev) return
-    this.render(this.data.idx - 1)
+  onFlip({ turn }) {
+    if (!this.data.remaining || turn !== this.data.turn) return
+    this.setData({ flipped: !this.data.flipped, hint: false })
   },
 
-  onNext() {
-    if (!this.data.hasNext) return
-    this.render(this.data.idx + 1)
-  },
-
-  onTouchStart(e) {
-    const t = e.touches && e.touches[0]
-    if (!t) return
-    this._touch = { x: t.clientX, y: t.clientY }
-  },
-
-  onTouchCancel() { this._touch = null },
-
-  onTouchEnd(e) {
-    const start = this._touch
-    this._touch = null
-    const t = e.changedTouches && e.changedTouches[0]
-    if (!start || !t || !this.data.current) return
-    const dx = t.clientX - start.x
-    const dy = t.clientY - start.y
-    // 只处理水平位移超过 60px、且横向大于纵向的滑动
-    if (Math.abs(dx) <= SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return
-    if (this.data.single) return
-    this._swipedAt = Date.now()
-    if (dx < 0) {
-      if (this.data.hasNext) this.onNext()
-      else wx.showToast({ title: '已经是最后一张', icon: 'none', duration: 1000 })
-    } else {
-      if (this.data.hasPrev) this.onPrev()
-      else wx.showToast({ title: '已经是第一张', icon: 'none', duration: 1000 })
-    }
+  // 只改变本轮队列，不改错题记录和错题重做的复习间隔。
+  onRate({ turn, known }) {
+    if (!this.data.remaining || turn !== this.data.turn) return
+    const id = this._queue.shift()
+    if (!known) this._queue.push(id)
+    this.render({ hint: false })
   },
 
   goPractice() {

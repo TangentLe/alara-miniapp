@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "复习卡",
+  "disableScroll": true,
   "usingComponents": {
     "iso-text": "/components/iso-text/iso-text"
   }
