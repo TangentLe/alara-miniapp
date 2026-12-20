@@ -215,8 +215,52 @@
   left: 6%;
   width: 88%;
   height: 88%;
-  background: var(--bg);
+  background: var(--glass-bed);
+  border-color: var(--line);
   box-shadow: none;
+}
+/* 仅裁切镜面，保留按钮外圈的点击区域。反光与导航共用陀螺仪数据。 */
+.home-theme .theme-lens {
+  --shine: rgba(254,254,254,.95);
+  --cool: rgba(106,179,155,.78);
+  --warm: rgba(226,147,0,.64);
+  --reflection: .62;
+  position: absolute;
+  inset: -1rpx;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 34% at 40% 0%, var(--shine), transparent),
+    radial-gradient(ellipse 48% 22% at 60% 100%, rgba(106,179,155,.23), transparent),
+    linear-gradient(145deg, rgba(143,197,232,.2), transparent 48%, rgba(52,113,161,.14));
+}
+.theme-dark .theme-lens {
+  --shine: rgba(212,226,236,.35);
+  --cool: rgba(133,204,181,.62);
+  --warm: rgba(243,187,84,.52);
+  --reflection: .17;
+}
+/* 细环只在边缘接光，中心留给日月图标。 */
+.home-theme .theme-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: conic-gradient(from -40deg, var(--shine), transparent 26%, var(--warm) 39%,
+    var(--shine) 52%, transparent 67%, var(--cool) 86%, var(--shine));
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 1.4px), #000 calc(100% - .5px));
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 1.4px), #000 calc(100% - .5px));
+}
+.theme-lens .glint-light::before, .theme-lens .glint-light::after {
+  opacity: var(--reflection);
+}
+.theme-lens .glint-light::after {
+  background: radial-gradient(ellipse 37% 25% at 34% 24%, var(--paper), transparent);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .home-theme .theme-toggle { background: var(--card); }
+  .home-theme .theme-lens { display: none; }
 }
 .home-theme .theme-moon {
   top: 29%;

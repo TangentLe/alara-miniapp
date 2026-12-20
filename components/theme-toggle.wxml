@@ -1,5 +1,8 @@
 <view class="theme-toggle" catchtap="toggleTheme" hover-class="theme-pressed"
   hover-start-time="0" hover-stay-time="80" aria-role="button"
   aria-label="{{darkMode ? '切换到日间模式' : '切换到夜晚模式'}}">
+  <view class="theme-lens" aria-hidden="true">
+    <view class="glint-light" style="transform: translate3d({{navLight.x}}%, {{navLight.y}}%, 0) rotate({{navLight.angle}}deg); opacity: {{navLight.opacity}};"></view>
+  </view>
   <include src="./theme-icon.wxml" />
 </view>
