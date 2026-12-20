@@ -44,25 +44,6 @@ memory.qz_daily = { '2026-10-24': 100, '2026-10-26': 1 }
 const gradient = calendar('2026-11-02').cells.filter(c => !c.empty)
 assert.deepEqual(gradient.map(c => c.opacity),
   [.25, .4375, .625, .8125, 1, .25, .4375, .625, .8125, 1])
-// 日夜两套底色都要能区分低、中、高题量，且不受其他日期的最高题量影响。
-const samples = [1, 2, 10, 30, 75, 100, 150, 300]
-memory.qz_daily = {}
-samples.forEach((count, i) => { memory.qz_daily['2026-10-' + (21 + i)] = count })
-const studied = calendar('2026-11-02').cells.filter(c => c.count)
-for (const mode of ['light', 'dark']) {
-  assert.equal(new Set(studied.map(c => c[mode])).size, samples.length)
-  for (const stop of practice.data.heatScale) {
-    const cell = studied.find(c => c.count === stop.count)
-    const rgb = stop[mode].slice(1).match(/../g).map(v => parseInt(v, 16)).join(',')
-    assert.equal(cell[mode], rgb)
-  }
-}
-memory.qz_daily['2026-10-20'] = 1000
-const extended = calendar('2027-01-01').cells.filter(c => c.count)
-for (const mode of ['light', 'dark']) {
-  assert.deepEqual(extended.slice(1).map(c => c[mode]), studied.map(c => c[mode]))
-  assert.equal(extended[0][mode], studied.at(-1)[mode])
-}
 delete memory.qz_daily
 for (const end of ['', '2026-10-28', '2026-10-29']) {
   assert(calendar(end).cells.every(c => c.empty || c.opacity === 1))

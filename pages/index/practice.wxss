@@ -85,20 +85,6 @@
   flex: 0 0 auto;
 }
 .practice-panel .hm-title { position: relative; font-size: 28rpx; color: var(--text-2); }
-.hm-scale {
-  position: absolute;
-  right: 32px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
-  line-height: 1;
-  color: var(--text-3);
-  pointer-events: none;
-}
-.hm-swatch { width: 9px; height: 9px; border-radius: 2px; }
 .hm-share {
   position: absolute;
   right: -9px;
@@ -166,7 +152,8 @@
 .practice-panel .hm-cell.future { background: var(--muted); }
 /* 日期和刷题量分别控制数字透明度与底色，不在热度阈值处切换字色。 */
 .hm-day { color: var(--text); }
-.practice-panel .hm-cell.studied { color: var(--text); }
+.practice-panel .hm-cell.studied { background: rgba(116, 172, 207, var(--heat)); }
+.theme-dark .practice-panel .hm-cell.studied { background: rgba(52, 113, 161, var(--heat)); }
 .practice-panel .hm-cell.today { box-shadow: inset 0 0 0 3rpx var(--brand); }
 .practice-panel .hm-cell.exam { box-shadow: inset 0 0 0 3rpx var(--warn); }
 .practice-panel .hm-cell.today.exam { box-shadow: inset 0 0 0 3rpx var(--brand); }
