@@ -3,7 +3,15 @@
 <view class="stardust {{!dustVisible || shelfOpen || posterPath ? 'dust-paused' : ''}}" style="--dust-top: {{navTop}}px;" aria-hidden="true">
   <image class="dust-plane dust-drift" src="/assets/dust-drift{{darkMode ? '' : '-day'}}.png" />
   <image class="dust-plane dust-bloom" src="/assets/dust-bloom{{darkMode ? '' : '-day'}}.png" />
-  <image class="dust-plane dust-glimmer" src="/assets/dust-glimmer{{darkMode ? '' : '-day'}}.png" />
+  <view class="dust-plane dust-glimmer">
+    <image class="dust-points" src="/assets/dust-glimmer{{darkMode ? '' : '-day'}}.png" />
+    <view class="dust-link link-a"></view>
+    <view class="dust-link link-b"></view>
+    <view class="dust-link link-c"></view>
+    <view class="dust-link link-d"></view>
+    <view class="dust-link link-e"></view>
+    <view class="dust-link link-f"></view>
+  </view>
 </view>
 <app-header wx:if="{{!phoneLandscape}}" />
 <view class="home" style="top: {{navTop}}px;"

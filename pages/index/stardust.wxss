@@ -33,7 +33,13 @@
   animation: dust-rise 19s ease-in-out -6s infinite alternate;
 }
 .dust-bloom { animation: dust-near 14s ease-in-out -10s infinite alternate; }
-.dust-glimmer { animation: dust-flash 8s ease-in-out -3s infinite alternate; }
+.dust-glimmer { animation: dust-float 8s ease-in-out -3s infinite alternate; }
+.dust-points {
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: dust-flash 8s ease-in-out -3s infinite alternate;
+}
 .wide-home .dust-plane { top: calc(69% - 33.75vw); }
 @keyframes dust-rise {
   from { transform: translate3d(-3%, 6%, 0); opacity: .58; }
@@ -44,15 +50,68 @@
   55% { opacity: .96; }
   to { transform: translate3d(6%, -10%, 0); opacity: .65; }
 }
+@keyframes dust-float {
+  from { transform: translate3d(-2%, 4%, 0); }
+  to { transform: translate3d(3%, -6%, 0); }
+}
 @keyframes dust-flash {
-  from { transform: translate3d(-2%, 4%, 0); opacity: .26; }
+  from { opacity: .26; }
   30% { opacity: .98; }
   66% { opacity: .32; }
-  to { transform: translate3d(3%, -6%, 0); opacity: .85; }
+  to { opacity: .85; }
 }
-.dust-paused .dust-plane { animation-play-state: paused; }
+
+/* 起点、长度与角度取自两张微光图共有的亮点，长度相对 1024×576 画幅的宽度。 */
+.link-a { left: 58.584%; top: 44.412%; width: 13.018%; transform: rotate(5.883deg); --join: 1.6s; }
+.link-b { left: 71.533%; top: 46.784%; width: 10.641%; transform: rotate(-39.617deg); --join: 2.1s; }
+.link-c { left: 12.177%; top: 73.736%; width: 8.362%; transform: rotate(-21.559deg); --join: 8.7s; }
+.link-d { left: 40.775%; top: 33.56%; width: 11.828%; transform: rotate(125.303deg); --join: 15.4s; }
+.link-e { left: 40.775%; top: 33.56%; width: 18.826%; transform: rotate(18.919deg); --join: 15.9s; }
+.link-f { left: 11.946%; top: 87.858%; width: 10.279%; transform: rotate(-42.248deg); --join: 23.8s; }
+
+/* 端点先亮，两个半段向中间接合，断开时各自退回原点。 */
+.dust-link {
+  position: absolute;
+  box-sizing: content-box;
+  height: 10px;
+  padding: 0 5px;
+  margin: -5px 0 0 -5px;
+  transform-origin: 5px center;
+  color: var(--brand);
+  opacity: 0;
+  background:
+    radial-gradient(circle at 5px center, currentColor 1px, transparent 4px),
+    radial-gradient(circle at calc(100% - 5px) center, currentColor 1px, transparent 4px);
+  animation: dust-pair 30s ease-in-out var(--join) infinite;
+}
+.theme-dark .dust-link { color: #ffe2ad; }
+.dust-link::before, .dust-link::after {
+  content: '';
+  position: absolute;
+  top: 4.5px;
+  height: 1px;
+  width: calc(50% - 5px);
+  background: currentColor;
+  opacity: .44;
+  transform: scaleX(0);
+  animation: dust-bridge 30s ease-in-out var(--join) infinite;
+}
+.dust-link::before { left: 5px; transform-origin: left; }
+.dust-link::after { right: 5px; transform-origin: right; }
+@keyframes dust-pair {
+  0%, 7%, 100% { opacity: 0; }
+  1.4%, 4.8% { opacity: .78; }
+}
+@keyframes dust-bridge {
+  0%, 0.7%, 6.5%, 100% { transform: scaleX(0); }
+  2.4%, 4.6% { transform: scaleX(1); }
+}
+.dust-paused .dust-plane, .dust-paused .dust-points, .dust-paused .dust-link,
+.dust-paused .dust-link::before, .dust-paused .dust-link::after { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .dust-plane { animation: none; opacity: .64; }
+  .dust-points { animation: none; }
+  .dust-link { display: none; }
 }
 @media (prefers-contrast: more) {
   .stardust { display: none; }
