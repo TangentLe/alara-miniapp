@@ -43,7 +43,7 @@
   bindtouchstart="{{motion.startNav}}" catchtouchmove="{{motion.move}}"
   bindtouchend="{{motion.end}}" bindtouchcancel="{{motion.cancel}}">
   <view class="rail">
-    <view wx:for="{{tabs}}" wx:key="*this" class="tab tab-{{index}}" data-index="{{index}}"
+    <view wx:for="{{tabs}}" wx:key="*this" class="tab tab-{{index}} {{active === index ? 'tab-active' : ''}}" data-index="{{index}}"
       data-initial="{{initial}}" aria-role="button" aria-label="{{item}}{{active === index ? '，已选中' : ''}}"
       hover-class="tab-down" hover-start-time="0" hover-stay-time="55"
       bindtap="{{motion.tap}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
@@ -52,7 +52,7 @@
         <view class="glint-light" style="transform: translate3d({{navLight.x}}%, {{navLight.y}}%, 0) rotate({{navLight.angle}}deg); opacity: {{navLight.opacity}};"></view>
       </view>
       <view class="ink" style="transform: {{motion.shift(-initial, phoneLandscape)}};">
-        <view wx:for="{{tabs}}" wx:key="*this" class="tab ink-{{index}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
+        <view wx:for="{{tabs}}" wx:key="*this" class="tab ink-{{index}} {{active === index ? 'tab-active' : ''}}"><view class="tab-icon tab-icon-{{index}}" aria-hidden="true"></view></view>
       </view>
     </view>
   </view>
