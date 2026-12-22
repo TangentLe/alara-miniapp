@@ -7,6 +7,7 @@ const highlights = require('./highlights')
 const preview = require('../../../utils/poster-preview')
 const poster = require('../../../utils/question-poster')
 const review = require('../../../utils/wrong-review')
+const share = require('../../../utils/share')
 
 const { calcBar } = require('../../../utils/quiz-bar')
 
@@ -29,6 +30,7 @@ Page({
     mode: 'order',
     modeName: '顺序刷题',
     fromWrongList: false,
+    fromShare: false,
     queue: [],
     idx: 0,
     total: 0,
@@ -83,12 +85,14 @@ Page({
 
   onShow() {
     theme.sync(this)
+    share.showMenu()
     if (this.data.mode === 'wrong' && this._wrongDay && this._wrongDay !== store.dayKey(new Date())) {
       this.startWrong()
     }
   },
 
   onLoad(query) {
+    this._shareQuery = query || {}
     this.setData({ nav: navbar.quizMetrics() })
     const mode = query.mode || 'order'
     let queue = []
@@ -119,9 +123,10 @@ Page({
     }
 
     const fromWrongList = mode === 'search' && query.from === 'wronglist'
-    const modeName = fromWrongList ? '错题练习' : { order: '顺序刷题', random: '随机刷题', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
+    const fromShare = mode === 'search' && query.from === 'share'
+    const modeName = fromShare ? '题目练习' : fromWrongList ? '错题练习' : { order: '顺序刷题', random: '随机刷题', fav: '收藏刷题', search: '搜索练习' }[mode] || '刷题'
 
-    this.setData({ mode, modeName, fromWrongList, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
+    this.setData({ mode, modeName, fromWrongList, fromShare, queue, total: queue.length, showGlobal: mode === 'order' || mode === 'random' }, () => {
       this.refreshToday()
       if (!queue.length) {
         this.setData({ finished: true, rate: 0 })
@@ -142,7 +147,7 @@ Page({
       wx.showToast({ title: '暂无错题', icon: 'none' })
     }
     this.setData({
-      mode: 'wrong', modeName: '错题重做', showGlobal: false, fromWrongList: false,
+      mode: 'wrong', modeName: '错题重做', showGlobal: false, fromWrongList: false, fromShare: false,
       queue, total: queue.length, idx: 0, finished: !queue.length, rate: 0,
       stat: { right: 0, wrong: 0 }, history: [], viewPos: 0, reviewing: false,
       submitted: false, sheetOpen: false, ...this.swipeReset(), q: null,
@@ -651,9 +656,45 @@ Page({
     wx.reLaunch({ url: '/pages/index/index' })
   },
 
+  /** 分享到朋友圈只能在当前页面路径后追加 query，不能换路径。 */
+  shareQuery() {
+    const q = this.data.q
+    if (q && !this.data.finished) return 'mode=search&id=' + encodeURIComponent(q.id) + '&from=share'
+    const query = this._shareQuery || {}
+    const mode = this.data.mode || query.mode || 'order'
+    if (mode === 'search') {
+      const id = query.id || (q && q.id)
+      return id ? 'mode=search&id=' + encodeURIComponent(id) + '&from=share' : ''
+    }
+    return 'mode=' + encodeURIComponent(mode)
+  },
+
+  onShareAppMessage() {
+    const q = this.data.q
+    if (q && !this.data.finished) {
+      return share.message({ title: share.questionTitle(q), path: share.quizLink(q.id) })
+    }
+    if (this.data.finished && this.data.total) {
+      return share.message({
+        title: '辐射防护 RT 刷题｜本轮完成 ' + this.data.total + ' 题，正确率 ' + (this.data.rate || 0) + '%',
+        path: share.HOME
+      })
+    }
+    return share.message({ title: share.TITLE, path: share.HOME })
+  },
+
+  onShareTimeline() {
+    const q = this.data.q
+    const title = q && !this.data.finished ? share.questionTitle(q) : share.TITLE
+    return share.timeline({ title, query: this.shareQuery() })
+  },
+
   back() {
     if (this.data.mode === 'search') {
-      wx.navigateBack()
+      // 从分享卡片直接进入时页面栈只有当前页，返回首页而不是停在原地。
+      const stack = typeof getCurrentPages === 'function' ? getCurrentPages() : null
+      if (!stack || stack.length > 1) wx.navigateBack()
+      else wx.reLaunch({ url: '/pages/index/index' })
       return
     }
     if (this.data.finished) {

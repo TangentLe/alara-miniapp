@@ -6,6 +6,7 @@ const LETTERS = 'ABCDE'
 const { KEY: PAPER_KEY } = require('../../../utils/exam-session')
 const preview = require('../../../utils/poster-preview')
 const scorePoster = require('./score-poster')
+const share = require('../../../utils/share')
 
 function sortKeys(keys) {
   return (keys || []).slice().sort((a, b) => LETTERS.indexOf(a) - LETTERS.indexOf(b))
@@ -66,7 +67,21 @@ Page({
     wrongBtnText: '查看错题'
   },
 
-  onShow() { theme.sync(this) },
+  onShow() {
+    theme.sync(this)
+    // 成绩只在本人本机，别人点开没有意义；只提供转发，落地到首页。
+    share.showMenu(['shareAppMessage'])
+  },
+
+  onShareAppMessage() {
+    if (this.data.loaded && this.data.totalCount) {
+      return share.message({
+        title: '我在辐射防护 RT 刷题模拟考了 ' + this.data.score + ' 分，来试试？',
+        path: share.HOME
+      })
+    }
+    return share.message({ title: share.TITLE, path: share.HOME })
+  },
 
   onLoad() {
     let last = null

@@ -1,6 +1,7 @@
 const theme = require('../../utils/theme')
 const store = require('../../utils/store')
 const files = require('../../utils/backup-file')
+const share = require('../../utils/share')
 
 function today() {
   const d = new Date()
@@ -19,7 +20,18 @@ Page({
     days: null
   },
 
-  onShow() { theme.sync(this) },
+  onShow() {
+    theme.sync(this)
+    share.showMenu()
+  },
+
+  onShareAppMessage() {
+    return share.message({ title: '考试日期与刷题计划｜辐射防护 RT 刷题', path: '/pages/setup/setup' })
+  },
+
+  onShareTimeline() {
+    return share.timeline({ title: '考试日期与刷题计划｜辐射防护 RT 刷题' })
+  },
 
   showPrivacy: require('../../utils/privacy').showPrivacy,
 

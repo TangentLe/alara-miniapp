@@ -2,6 +2,7 @@ const theme = require('../../../utils/theme')
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
 const { eligible } = require('../../../utils/review-card')
+const share = require('../../../utils/share')
 
 // 与错题列表一致：错次降序 → 最近答错降序 → id 升序
 function sortWrongIds(wrong) {
@@ -39,7 +40,18 @@ Page({
     turn: 0
   },
 
-  onShow() { theme.sync(this) },
+  onShow() {
+    theme.sync(this)
+    share.showMenu()
+  },
+
+  onShareAppMessage() {
+    return share.message({ title: '复习卡｜辐射防护 RT 刷题', path: '/pkg/pages/cards/cards' })
+  },
+
+  onShareTimeline() {
+    return share.timeline({ title: '复习卡｜辐射防护 RT 刷题' })
+  },
 
   onLoad(options) {
     const id = options && options.id

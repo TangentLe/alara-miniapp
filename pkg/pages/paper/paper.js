@@ -8,6 +8,7 @@ const shuffleUtil = require('../../../utils/shuffle')
 const LETTERS = 'ABCDE'
 const session = require('../../../utils/exam-session')
 const review = require('../../../utils/wrong-review')
+const share = require('../../../utils/share')
 const { KEY: PAPER_KEY, SINGLE: SINGLE_TOTAL, MULTI: MULTI_TOTAL, SIZE: PAPER_SIZE } = session
 const SINGLE_SCORE = 2
 const MULTI_SCORE = 4
@@ -52,7 +53,15 @@ Page({
     nav: navbar.metrics()
   },
 
-  onShow() { theme.sync(this) },
+  onShow() {
+    theme.sync(this)
+    // 作答中的试卷没有可分享的稳定页面，只引导到模拟考试入口。
+    share.showMenu(['shareAppMessage'])
+  },
+
+  onShareAppMessage() {
+    return share.message({ title: '模拟考试｜辐射防护 RT 刷题', path: '/pages/exam/exam' })
+  },
 
   onLoad(options = {}) {
     const draft = options.fresh === '1' ? null : session.readDraft()

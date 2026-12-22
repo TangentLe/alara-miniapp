@@ -3,6 +3,7 @@ const theme = require('../../../utils/theme')
 const store = require('../../../utils/store')
 const bank = require('../../../utils/bank')
 const { eligible } = require('../../../utils/review-card')
+const share = require('../../../utils/share')
 
 function pad2(n) {
   return n < 10 ? '0' + n : '' + n
@@ -60,7 +61,16 @@ Page({
 
   onShow() {
     theme.sync(this)
+    share.showMenu()
     this.refresh()
+  },
+
+  onShareAppMessage() {
+    return share.message({ title: '错题回顾｜辐射防护 RT 刷题', path: '/pkg/pages/wronglist/wronglist' })
+  },
+
+  onShareTimeline() {
+    return share.timeline({ title: '错题回顾｜辐射防护 RT 刷题' })
   },
 
   refresh() {

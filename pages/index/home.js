@@ -6,6 +6,7 @@ const exam = require('./exam')
 const wrong = require('./wrong')
 const preview = require('../../utils/poster-preview')
 const shelf = require('./shelf')
+const share = require('../../utils/share')
 
 // 三条已有入口共用一套视图。滑动只移动视图，不改变路由或重新读取题库。
 module.exports = function home(initial) {
@@ -31,6 +32,14 @@ module.exports = function home(initial) {
 
     onLoad() { this.updateLayout() },
 
+    onShareAppMessage() {
+      return share.message({ title: share.TITLE, path: share.HOME })
+    },
+
+    onShareTimeline() {
+      return share.timeline({ title: share.TITLE })
+    },
+
     updateLayout(size) {
       const nav = navbar.metrics(size, true)
       const { landscape, phoneLandscape, tabletPortrait } = nav
@@ -49,6 +58,7 @@ module.exports = function home(initial) {
     },
 
     onShow() {
+      share.showMenu()
       if (!this.data.dustVisible) this.setData({ dustVisible: true })
       this.updateLayout()
       theme.sync(this)
