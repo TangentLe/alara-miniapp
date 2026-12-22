@@ -24,7 +24,7 @@
 }
 
 .score {
-  font-size: 120rpx;
+  font-size: var(--font-score);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -32,14 +32,14 @@
 .score-ok { color: var(--ok); }
 .score-bad { color: var(--bad); }
 
-.score-max { font-size: 36rpx; }
+.score-max { font-size: var(--font-title); }
 
 .verdict {
   align-self: center;
   margin-left: 12rpx;
   padding: 6rpx 20rpx;
   border-radius: 999rpx;
-  font-size: 26rpx;
+  font-size: var(--font-note);
   line-height: 1.4;
 }
 
@@ -55,7 +55,7 @@
 
 .score-date {
   margin-top: 12rpx;
-  font-size: 24rpx;
+  font-size: var(--font-note);
 }
 
 .bd-card { margin-top: 24rpx; }
@@ -70,12 +70,12 @@
 .bd-name {
   flex: none;
   width: 130rpx;
-  font-size: 30rpx;
+  font-size: var(--font-body);
   color: var(--text);
 }
 
 .bd-score {
-  font-size: 30rpx;
+  font-size: var(--font-body);
   font-weight: 600;
   color: var(--text);
 }
@@ -91,7 +91,7 @@
 
 .wrong-title {
   margin: 40rpx 0 20rpx;
-  font-size: 28rpx;
+  font-size: var(--font-section);
   font-weight: 600;
   color: var(--text);
 }
@@ -100,7 +100,7 @@
 
 .ans {
   min-height: 64rpx;
-  font-size: 28rpx;
+  font-size: var(--font-detail);
 }
 
 .ans-ok { color: var(--ok); font-weight: 600; }
@@ -112,26 +112,22 @@
   color: var(--text);
   background: var(--brand-weak);
   border-radius: 16rpx;
-  font-size: 28rpx;
+  font-size: var(--font-detail);
   line-height: 1.65;
 }
 .exp-title { display: block; margin-bottom: 6rpx; font-weight: 600; color: var(--brand); }
 @media (min-width: 550px) {
-  .page { font-size: 17px; padding: 20px; }
+  .page { padding: 20px; }
   .score-card, .bd-card, .actions, .review, .wrong-title {
     max-width: 680px;
     margin-left: auto;
     margin-right: auto;
   }
   .page .card { padding: 20px; border-radius: 18px; }
-  .score { font-size: 64px; }
-  .score-max { font-size: 21px; }
-  .score-date, .verdict { font-size: 15px; }
   .verdict { padding: 4px 12px; }
   .bd-card, .actions { margin-top: 16px; }
   .bd-row { min-height: 44px; }
-  .bd-name, .bd-score, .wrong-title, .ans, .review-exp { font-size: 17px; }
   .bd-name { width: 90px; }
   .actions { gap: 12px; }
-  .actions .btn { height: 50px; font-size: 17px; border-radius: 17px; }
+  .actions .btn { height: 50px; border-radius: 17px; }
 }

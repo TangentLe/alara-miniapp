@@ -2,10 +2,6 @@
 .wide-home {
   --pad: 15px;
   --space: 14px;
-  --body-size: 15px;
-  --note-size: 13px;
-  --headline: 23px;
-  --figure: 27px;
   --button: 45px;
   --dock: 50px;
   --tab-width: 240px;
@@ -16,7 +12,6 @@
   --right-pad: calc(20px + env(safe-area-inset-right));
   --left-pad: calc(20px + env(safe-area-inset-left));
   --card-inner: calc((var(--page-width) - var(--left-pad) - var(--right-pad)) / 2 - var(--space) - 2 * var(--pad) - 2px);
-  font-size: var(--body-size);
 }
 .wide-home .panel .page {
   display: grid;
@@ -44,19 +39,12 @@
   padding: 0;
   line-height: 1.3;
 }
-.wide-home .h1, .wide-home .hd-title { font-size: var(--headline); line-height: 1.3; }
-.wide-home .btn { height: var(--button); font-size: var(--body-size); }
+.wide-home .h1, .wide-home .hd-title { line-height: 1.3; }
+.wide-home .btn { height: var(--button); }
 .home-root.wide-home .btn, .home-root.wide-home .entry, .home-root.wide-home .fav-entry { border-radius: calc(var(--button) * .35); }
 .wide-home .page .divider { margin: 9px 0; height: 1px; }
-.wide-home .card-title, .wide-home .entry-title, .wide-home .empty-title,
-.wide-home .hm-title, .wide-home .row-name, .wide-home .pass-line,
-.wide-home .today-label, .wide-home .stat-label, .wide-home .tip-title,
-.wide-home .entry-arrow, .wide-home .kname { font-size: var(--body-size); }
+.wide-home .entry-arrow { font-size: var(--font-body); }
 .wide-home .card-title { margin-bottom: 8px; }
-.wide-home .t3, .wide-home .link, .wide-home .tip-go, .wide-home .kval,
-.wide-home .stat-unit { font-size: var(--note-size); }
-.wide-home .big, .wide-home .today-num, .wide-home .stat-num { font-size: var(--figure); }
-.wide-home .today-done, .wide-home .row-score, .wide-home .his-score { font-size: calc(var(--body-size) + 2px); }
 
 /* 左侧任务和入口，右侧日历。周标题与日期共用网格，不依赖 rpx 舍入。 */
 .wide-home .practice-panel .pcard, .wide-home .practice-panel .tip { grid-column: 1; }
@@ -181,13 +169,13 @@
 .wide-home .segbar { height: 8px; margin: 5px 0 10px; }
 .wide-home .sl { gap: 3px; }
 .wide-home .sl-name, .wide-home .sl-pct {
-  font-size: min(var(--note-size), calc((var(--card-inner) * .3 - 16px) / 6.2));
+  font-size: min(var(--font-note), calc((var(--card-inner) * .3 - 16px) / 6.2));
 }
 .wide-home .sl-dot { width: 7px; height: 7px; }
 .wide-home .his { min-height: 38px; }
 .wide-home .his .gap16 { gap: 8px; }
 .wide-home .his-date { min-width: 0; }
-.wide-home .tag { font-size: 12px; height: 23px; padding: 0 7px; border-radius: 5px; }
+.wide-home .tag { height: 23px; padding: 0 7px; border-radius: 5px; }
 
 /* 错题页左侧统计与收藏，右侧分布与重做。 */
 .wide-home .wrong-panel .stats { grid-column: 1; grid-row: 2; }
@@ -211,7 +199,7 @@
   height: var(--dock); padding: 5px;
   border-radius: calc(var(--dock) * .41);
   bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom));
-  font-size: var(--body-size);
+  font-size: 15px;
 }
 .wide-home .thumb { border-radius: calc(var(--dock) * .41 - 4px); }
 .wide-home .home-theme {
@@ -221,9 +209,10 @@
 }
 
 @media (max-height: 500px) {
+  .wide-home .pill { font-size: 14px; }
   .wide-home {
-    --pad: 10px; --space: 9px; --body-size: 14px; --note-size: 12px;
-    --headline: 19px; --figure: 22px; --button: 39px;
+    --pad: 10px; --space: 9px;
+    --button: 39px;
     --dock: 43px; --tab-width: 212px; --dock-gap: 6px;
   }
   .wide-home .page .divider { margin: 5px 0; }
@@ -236,9 +225,10 @@
   .wide-home .fav-entry .entry-desc { display: block; }
 }
 @media (min-width: 1000px) and (min-height: 650px) {
+  .wide-home .pill { font-size: 17px; }
   .wide-home {
-    --pad: 22px; --space: 20px; --body-size: 17px; --note-size: 15px;
-    --headline: 28px; --figure: 36px; --button: 54px;
+    --pad: 22px; --space: 20px;
+    --button: 54px;
     --dock: 60px; --tab-width: 306px; --dock-gap: 20px;
   }
   .wide-home .panel .page { padding-top: 18px; }
@@ -273,13 +263,18 @@
   gap: 8px;
 }
 .side-nav .head-logo { flex: none; width: 26px; height: 26px; border-radius: 8px; }
+.side-nav .practice-heading, .side-nav .head-date { white-space: nowrap; }
 .side-nav .head-date { margin-left: auto; }
 .side-nav .pcard .today { flex-wrap: wrap; gap: 4px 8px; }
 .side-nav .today-extra { margin-left: 0; }
 @media (max-width: 680px) {
   .side-nav .today-done { font-size: 14px; }
   .side-nav .today-extra { font-size: 11px; }
-  .side-nav .head-date { gap: 5px; }
+  .side-nav .practice-panel .head, .side-nav .practice-heading, .side-nav .head-date { gap: 4px; }
+  .side-nav .head-date, .side-nav .head-date .link { font-size: var(--font-note); }
+}
+@media (max-width: 550px) {
+  .side-nav .head-date .t3 { display: none; }
 }
 .side-nav .deck, .side-nav .rail, .side-nav .ink { flex-direction: column; }
 .side-nav .pill, .side-nav .home-theme {
@@ -302,7 +297,7 @@
   min-height: var(--available);
   line-height: 1.35;
   /* 内容按自然高度排布，最后一行吸收余量，按钮仍在原来的底边。 */
-  grid-template-rows: max(26px, calc(var(--headline) * 1.3)) auto auto 1fr;
+  grid-template-rows: max(26px, calc(var(--font-title) * 1.3)) auto auto 1fr;
 }
 .side-nav .exam-panel .hcard { grid-row: 1 / 4; }
 .side-nav .exam-panel .exam-start { grid-row: 4; }
@@ -330,7 +325,7 @@
 .side-nav .his-date { white-space: nowrap; font-size: min(11px, 1.8vw); }
 @media (max-height: 360px) {
   .phone-practice .practice-panel .hm { --title-height: 18px; --column-gap: 2px; --calendar-gap: 4px; }
-  .wide-home { --pad: 8px; --space: 6px; --figure: 19px; --button: 36px; --dock: 40px; }
+  .wide-home { --pad: 8px; --space: 6px; --button: 36px; --dock: 40px; }
   .wide-home .practice-panel .days { margin-top: 2px; }
   .phone-practice .practice-panel.page { --practice-top: 2px; }
   .phone-practice .practice-panel .pcard { line-height: 1.2; }

@@ -39,7 +39,7 @@
   --shelf-left: calc(env(safe-area-inset-left) + var(--shelf-edge));
   --shelf-right: calc(env(safe-area-inset-right) + var(--shelf-edge));
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-body);
   line-height: 1.4;
 }
 .theme-dark .study-shelf {
@@ -77,7 +77,7 @@
   right: 0;
   bottom: calc(14px + env(safe-area-inset-bottom));
   text-align: center;
-  font-size: 13px;
+  font-size: var(--font-note);
   color: var(--text-2);
   pointer-events: none;
 }
@@ -122,7 +122,7 @@
   height: 100%;
   gap: 11px;
 }
-.search-field { flex: 1; min-width: 0; height: 100%; color: var(--text); font-size: 16px; }
+.search-field { flex: 1; min-width: 0; height: 100%; color: var(--text); font-size: var(--font-body); }
 .search-placeholder { color: var(--text-2); }
 .shelf-close, .search-clear {
   flex: none;
@@ -140,7 +140,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: var(--font-section);
   color: var(--brand);
 }
 .shelf-close::before {
@@ -157,7 +157,7 @@
   flex: 1; min-width: 0; height: 58px;
   justify-content: center;
   gap: 9px;
-  font-size: 15px;
+  font-size: var(--font-button);
   font-weight: 500;
   color: var(--text);
   transition: var(--press-motion);
@@ -189,14 +189,14 @@
   border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 .restore-symbol .tray::after { top: -10px; transform: rotate(225deg); }
-.result-caption { font-size: 12px; color: var(--text-3); }
+.result-caption { font-size: var(--font-note); color: var(--text-3); }
 .shelf-results { display: flex; flex-direction: column; min-height: 0; background: var(--list-glass); }
 .result-caption { padding: 13px 18px; }
 .result-scroll { min-height: 0; flex: 1; height: 48vh; }
 .shelf-results.has-results { flex: 1; }
 .result-row { padding: 11px 18px 14px; border-top: 1px solid var(--line); }
 .result-pressed { background: var(--muted); }
-.result-label { display: block; color: var(--brand); font-size: 12px; margin-bottom: 5px; }
+.result-label { display: block; color: var(--brand); font-size: var(--font-note); margin-bottom: 5px; }
 .result-stem { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 @keyframes veil-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes shelf-enter { from { opacity: 0; transform: translate3d(-45%,0,0); } to { opacity: 1; transform: translate3d(0,0,0); } }

@@ -21,7 +21,7 @@
   color: var(--text);
   background: var(--card);
   border-radius: 20px;
-  font-size: 16px;
+  font-size: var(--font-body);
 }
 .poster-dialog {
   --image-width: min(540px, calc(100vw - 60px));
@@ -40,7 +40,7 @@
 }
 .poster-image { display: block; width: 100%; }
 .poster-actions { display: flex; gap: 12px; margin-top: 14px; }
-.poster-dialog .poster-actions .btn { margin: 0; width: auto; flex: 1; font-size: 16px; height: 44px; border-radius: 14px; letter-spacing: 0; }
+.poster-dialog .poster-actions .btn { margin: 0; width: auto; flex: 1; font-size: var(--font-button); height: 44px; border-radius: 14px; letter-spacing: 0; }
 .poster-actions .btn-ghost { border-width: 1px; }
 
 /* 手机横屏把操作放在预览右侧，给长图留出纵向阅读空间。 */

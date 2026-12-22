@@ -6,28 +6,29 @@
 
 .exam-panel .h1 {
   display: block;
-  font-size: 44rpx;
+  font-size: var(--font-title);
   font-weight: 600;
   letter-spacing: 1rpx;
 }
 
 .exam-panel .card-title {
-  font-size: 28rpx;
+  font-size: var(--font-section);
   font-weight: 500;
   color: var(--text-2);
   margin-bottom: 16rpx;
 }
 
+.exam-panel .paper-info { font-size: var(--font-section); }
 .exam-panel .paper-row {
   min-height: 58rpx;
   padding: 2rpx 0;
 }
 
-.exam-panel .row-name { font-size: 28rpx; color: var(--text-2); }
-.exam-panel .row-sub { font-size: 24rpx; }
-.exam-panel .row-score { font-size: 32rpx; font-weight: 600; color: var(--text); }
+.exam-panel .row-name { font-size: var(--font-section); color: var(--text-2); }
+.exam-panel .row-sub { font-size: var(--font-note); }
+.exam-panel .row-score { font-size: var(--font-emphasis); font-weight: 600; color: var(--text); }
 
-.exam-panel .pass-line { font-size: 26rpx; color: var(--ok); }
+.exam-panel .pass-line { font-size: var(--font-section); color: var(--ok); }
 
 .exam-panel .kcard { margin-top: 24rpx; }
 
@@ -60,8 +61,8 @@
   flex: none;
 }
 
-.exam-panel .sl-name { font-size: 24rpx; color: var(--text-2); }
-.exam-panel .sl-pct { font-size: 24rpx; color: var(--text-3); }
+.exam-panel .sl-name { font-size: var(--font-note); color: var(--text-2); }
+.exam-panel .sl-pct { font-size: var(--font-note); color: var(--text-3); }
 
 .exam-panel .hcard { margin-top: 24rpx; }
 
@@ -72,9 +73,9 @@
 
 .exam-panel .his:last-child { border-bottom: none; }
 
-.exam-panel .his-date { font-size: 24rpx; }
+.exam-panel .his-date { font-size: var(--font-note); }
 
-.exam-panel .his-score { font-size: 32rpx; font-weight: 600; }
+.exam-panel .his-score { font-size: var(--font-emphasis); font-weight: 600; }
 
 .exam-panel .ok-t { color: var(--ok); }
 .exam-panel .bad-t { color: var(--bad); }
@@ -90,7 +91,7 @@
 }
 
 .exam-panel .his-empty {
-  font-size: 24rpx;
+  font-size: var(--font-note);
   line-height: 1.6;
   padding: 8rpx 0 12rpx;
 }

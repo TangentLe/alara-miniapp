@@ -1,12 +1,13 @@
 .practice-panel .head { margin-bottom: 32rpx; }
 
 .practice-panel .h1 {
-  font-size: 44rpx;
+  font-size: var(--font-title);
   font-weight: 600;
   letter-spacing: 1rpx;
 }
 
-.practice-panel .link { font-size: 26rpx; color: var(--brand); }
+.practice-panel .head-date, .practice-panel .link { font-size: var(--font-detail); }
+.practice-panel .link { color: var(--brand); }
 
 .practice-panel .head-date {
   display: flex;
@@ -15,10 +16,12 @@
 }
 
 .practice-panel { --card-inset: 32rpx; }
-.practice-panel .pcard { padding: 32rpx var(--card-inset); }
+.practice-panel .pcard { font-size: var(--font-section); padding: 32rpx var(--card-inset); }
 
+.practice-panel .pcard .t3 { font-size: var(--font-note); }
 .practice-panel .big {
-  font-size: 44rpx;
+  font-size: var(--font-figure);
+  line-height: 1.1;
   font-weight: 600;
   color: var(--text);
 }
@@ -33,30 +36,30 @@
 }
 
 .practice-panel .today-num {
-  font-size: 56rpx;
+  font-size: var(--font-figure);
   font-weight: 600;
   color: var(--ok);
   line-height: 1.1;
 }
 
 .practice-panel .today-label {
-  font-size: 28rpx;
+  font-size: var(--font-section);
   color: var(--text-2);
 }
 
 .practice-panel .today-done {
-  font-size: 38rpx;
+  font-size: var(--font-emphasis);
   font-weight: 600;
   color: var(--ok);
   line-height: 1.2;
 }
 
 .practice-panel .today-extra {
-  font-size: 26rpx;
+  font-size: var(--font-note);
   margin-left: 12rpx;
 }
 
-.practice-panel .days { margin-top: 8rpx; font-size: 24rpx; }
+.practice-panel .days { margin-top: 8rpx; font-size: var(--font-note); }
 
 .practice-panel .tip {
   margin-top: 24rpx;
@@ -66,9 +69,9 @@
   gap: 16rpx;
 }
 
-.practice-panel .tip-title { font-size: 28rpx; font-weight: 500; }
-.practice-panel .tip-sub { font-size: 24rpx; margin-top: 4rpx; }
-.practice-panel .tip-go { font-size: 26rpx; color: var(--brand); flex: none; }
+.practice-panel .tip-title { font-size: var(--font-section); font-weight: 500; }
+.practice-panel .tip-sub { font-size: var(--font-note); margin-top: 4rpx; }
+.practice-panel .tip-go { font-size: var(--font-detail); color: var(--brand); flex: none; }
 
 .practice-panel .actions {
   margin-top: auto;
@@ -84,7 +87,7 @@
   padding: 18rpx 24rpx 14rpx;
   flex: 0 0 auto;
 }
-.practice-panel .hm-title { position: relative; font-size: 28rpx; color: var(--text-2); }
+.practice-panel .hm-title { position: relative; font-size: var(--font-section); color: var(--text-2); }
 .hm-share {
   position: absolute;
   right: -9px;
@@ -226,18 +229,12 @@
   .portrait-practice .practice-panel {
     --space: min(20rpx, 1.5vh);
     --calendar-gap: calc(var(--space) - 2.5px);
-    font-size: clamp(12px, 2.4vh, 30rpx);
     line-height: 1.35;
   }
   .portrait-practice .head { margin-bottom: var(--space); }
-  .portrait-practice .h1, .portrait-practice .big { font-size: 1.45em; }
-  .portrait-practice .link { font-size: .9em; }
   .portrait-practice .pcard { padding-block: var(--space); }
   .portrait-practice .bar, .portrait-practice .divider { margin: var(--space) 0; }
-  .portrait-practice .today-num { font-size: 1.7em; }
-  .portrait-practice .today-done { font-size: 1.2em; }
-  .portrait-practice .today-label, .portrait-practice .hm-title { font-size: .95em; }
-  .portrait-practice .days { margin-top: 3px; font-size: .85em; }
+  .portrait-practice .days { margin-top: 3px; }
   .portrait-practice .practice-panel .hm {
     margin-top: var(--calendar-gap);
     padding-block: var(--space);
@@ -245,7 +242,7 @@
   .portrait-practice .hm-week { margin-top: 4px; }
   .portrait-practice .hm-wd { font-size: .8em; }
   .portrait-practice .practice-panel .actions { padding-top: var(--calendar-gap); gap: var(--space); }
-  .portrait-practice .actions .btn { height: min(96rpx, 7.5vh); font-size: 1.05em; }
+  .portrait-practice .actions .btn { height: min(96rpx, 7.5vh); }
   .portrait-practice .tip { display: none; }
 }
 /* 接近方形的折叠屏并排放置刷题入口。 */

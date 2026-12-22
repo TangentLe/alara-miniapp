@@ -2,15 +2,12 @@
 .landscape {
   --action-height: calc(60px + env(safe-area-inset-bottom));
   --gutter: 16px;
-  --reading: 16px;
-  --choice: 15px;
   --choice-height: 43px;
   --choice-gap: 8px;
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-  font-size: 15px;
 }
 /* 平板固定整个答题视口，顶栏留在布局流中，只让下方两栏滚动。 */
 @media (min-height: 550px) {
@@ -60,7 +57,6 @@
   min-width: 0;
   height: 42px;
   border-radius: 11px;
-  font-size: 15px;
   letter-spacing: 0;
 }
 .landscape .footer .btn-plain, .landscape .bottom .bbtn-plain {
@@ -74,26 +70,21 @@
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
   border-radius: 16px 16px 0 0;
-  font-size: 14px;
 }
-.landscape .sheet-title { font-size: 17px; }
 .landscape .sheet-grid { gap: 7px; padding: 6px 16px 10px; }
 .landscape .cell {
   width: calc((100% - 63px) / 10);
   height: 36px;
   border-radius: 7px;
-  font-size: 14px;
 }
 @media (min-width: 960px) and (min-height: 550px) {
   .landscape {
     --gutter: 28px;
-    --reading: 21px;
-    --choice: 18px;
     --choice-height: 62px;
     --choice-gap: 14px;
     --action-height: calc(78px + env(safe-area-inset-bottom));
   }
-  .landscape .btn, .landscape .bbtn { height: 50px; font-size: 17px; }
+  .landscape .btn, .landscape .bbtn { height: 50px; }
 }
 @media (max-height: 500px) {
   .landscape {
@@ -110,5 +101,5 @@
     --choice-gap: 6px;
     --action-height: calc(51px + env(safe-area-inset-bottom));
   }
-  .landscape .btn, .landscape .bbtn { height: 36px; font-size: 13px; }
+  .landscape .btn, .landscape .bbtn { height: 36px; }
 }
