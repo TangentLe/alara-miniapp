@@ -5,7 +5,7 @@ const COVER = '/assets/share-cover.jpg' // 好友转发卡片，5:4
 const TIMELINE_COVER = '/assets/share-timeline.jpg' // 朋友圈，1:1
 const HOME = '/pages/index/index'
 const QUIZ = '/pkg/pages/quiz/quiz'
-const TITLE = 'RT辐射防护刷题'
+const TITLE = '辐射安全与防护考核'
 const TABS = [
   { path: HOME, cover: COVER, square: TIMELINE_COVER },
   { path: '/pages/exam/exam', cover: '/assets/share-exam.jpg', square: '/assets/share-exam-timeline.jpg' },

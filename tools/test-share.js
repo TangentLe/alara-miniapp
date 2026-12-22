@@ -30,7 +30,7 @@ assert.deepEqual(share.timeline({ title: '标题', query: 'a=1' }),
   { title: share.TITLE, imageUrl: share.TIMELINE_COVER, query: 'a=1' })
 assert.equal('query' in share.timeline(), false, '没有 query 时不返回空 query')
 assert.equal(share.quizLink('f1 dx/1'), '/pkg/pages/quiz/quiz?mode=search&id=f1%20dx%2F1&from=share')
-assert.equal(share.TITLE, 'RT辐射防护刷题')
+assert.equal(share.TITLE, '辐射安全与防护考核')
 assert.equal(share.message({ title: '旧标题' }).title, share.TITLE)
 
 // showShareMenu：官方要求 menus 同时包含 shareAppMessage 和 shareTimeline 才显示朋友圈入口

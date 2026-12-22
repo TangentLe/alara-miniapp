@@ -417,7 +417,7 @@
 
 ### 5.6 转发与分享到朋友圈
 
-微信菜单分享统一使用标题「RT辐射防护刷题」。封面内不重复放置小程序图标或名称。分享配置在 `utils/share.js`，三套静态封面在 `assets/share-*.jpg`，题干封面由 `pkg/pages/quiz/share-cover.js` 绘制。
+微信菜单分享统一使用标题「辐射安全与防护考核」。封面内不重复放置小程序图标或名称。分享配置在 `utils/share.js`，三套静态封面在 `assets/share-*.jpg`，题干封面由 `pkg/pages/quiz/share-cover.js` 绘制。
 
 - 所有页面实现 `onShareAppMessage`，并在 `onShow` 调用 `wx.showShareMenu({ menus: ['shareAppMessage', 'shareTimeline'] })` 同时开启转发和朋友圈入口。模拟考试作答页、成绩页只开放转发（`menus: ['shareAppMessage']`）。
 - 好友转发：`title` + `path` + 5:4 `imageUrl`（500×400）。朋友圈：`onShareTimeline` 返回 `title`、`query`、1:1 `imageUrl`（500×500）；不能自定义页面路径，`query` 追加在当前页面路径后。
