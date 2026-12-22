@@ -31,8 +31,9 @@ function getExamDate() { return read(K.exam, '') }
 
 function setExamDate(d) { write(K.exam, d || '') }
 
+// 设置页默认提供 1～10 轮。完成后可继续追加，计数范围与备份的答题次数一致。
 const MAX_ROUNDS = 10
-function validRounds(n) { return Number.isInteger(n) && n >= 1 && n <= MAX_ROUNDS }
+function validRounds(n) { return Number.isInteger(n) && n >= 1 && n <= 10000000 }
 function getRounds() {
   const n = read(K.rounds, 1)
   return validRounds(n) ? n : 1
@@ -43,6 +44,24 @@ function setRounds(n) { if (validRounds(n)) write(K.rounds, n) }
 function attempts(row) {
   if (!row || !row.s) return 0
   return Number.isInteger(row.n) && row.n > 0 ? row.n : 1
+}
+
+// 累计次数保留在 n。主动开新轮时，往轮多刷的次数不抵扣新一轮。
+function roundAttempts(row) {
+  return attempts(row) - (row && row.extra || 0)
+}
+
+function startNextRound(queue, completed) {
+  const progress = getProgress()
+  for (const id of queue) {
+    const row = progress[id]
+    if (roundAttempts(row) > completed) row.extra = attempts(row) - completed
+  }
+  write(K.progress, progress)
+  const next = completed + 1
+  if (next > getRounds()) setRounds(next)
+  setPosition({ order: 0, id: queue[0] })
+  return next
 }
 
 function daysLeft(examDate) {
@@ -72,6 +91,7 @@ function markAnswer(qid, correct) {
   daily[key] = (daily[key] || 0) + 1
   write(K.daily, daily)
   p[qid] = { s: correct ? 1 : 2, n: attempts(old) + 1, t: now }
+  if (old.extra) p[qid].extra = old.extra
   write(K.progress, p)
   return p[qid]
 }
@@ -93,10 +113,10 @@ function todayAnswered(progress) {
   return n
 }
 
-function answeredCount(progress) {
+function answeredCount(progress, round = 1) {
   const p = progress || getProgress()
   let n = 0
-  for (const k in p) { if (p[k] && p[k].s) n++ }
+  for (const k in p) { if (roundAttempts(p[k]) >= round) n++ }
   return n
 }
 
@@ -133,17 +153,18 @@ function addHistory(rec) {
 // ── 汇总 ───────────────────────────────────
 // 每次答题后都会调用，进度和考试日期各只读一次。
 // rounds 不传时按设置里保存的刷题轮次计算：今日应刷 = ceil(剩余题次 / 剩余天数)。
-function getStats(total, rounds) {
+function getStats(total, rounds, currentRound = 1) {
   if (rounds === undefined) rounds = getRounds()
   if (!validRounds(rounds)) rounds = 1
   const progress = getProgress()
   const examDate = getExamDate()
-  const answered = answeredCount(progress)
+  // 主页按题去重，顺序刷题页的分子和本轮答题卡一致。
+  const answered = answeredCount(progress, currentRound)
   const goal = total * rounds
   let completed = answered
   if (rounds > 1) {
     completed = 0
-    for (const id in progress) completed += Math.min(rounds, attempts(progress[id]))
+    for (const id in progress) completed += Math.min(rounds, roundAttempts(progress[id]))
   }
   // 剩余题次与总进度同口径：已完成一轮后设 2 轮，仍剩一轮的题次要排进每日任务。
   const left = Math.max(goal - completed, 0)
@@ -228,6 +249,7 @@ function setSettings(s) { write(K.settings, Object.assign(getSettings(), s)) }
 
 module.exports = {
   K, getExamDate, setExamDate, daysLeft, MAX_ROUNDS, validRounds, getRounds, setRounds, attempts,
+  roundAttempts, startNextRound,
   getProgress, markAnswer, answeredCount, todayAnswered, getPosition, setPosition,
   getWrong, addWrong, removeWrong, wrongCount,
   getHistory, addHistory,

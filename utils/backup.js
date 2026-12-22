@@ -68,6 +68,7 @@ function snapshot() {
   const progress = {}
   for (const [id, row] of Object.entries(saved.progress || {})) {
     progress[question(id)] = { s: row.s, n: row.n, day: localDay(row.t) }
+    if (row.extra) progress[id].extra = row.extra
   }
   const wrong = {}
   for (const [id, row] of Object.entries(saved.wrong || {})) {
@@ -123,6 +124,10 @@ function decode(text) {
   for (const [id, row] of Object.entries(record(raw.progress))) {
     check(row.s === 1 || row.s === 2 || row.s === 0)
     progress[question(id)] = { s: row.s, n: integer(row.n), t: localTime(row.day) }
+    if (row.extra !== undefined) {
+      check(row.s !== 0)
+      progress[id].extra = integer(row.extra, row.n - 1)
+    }
   }
   for (const [id, row] of Object.entries(record(raw.wrong))) {
     check(bank.byId(question(id)).num === row.num && typeof row.exam === 'boolean' && integer(row.c) > 0)

@@ -18,7 +18,7 @@
 
     <view class="divider"></view>
 
-    <picker mode="selector" range="{{roundOptions}}" value="{{rounds - 1}}" bindchange="onRoundsChange">
+    <picker mode="selector" range="{{roundOptions}}" value="{{roundIndex}}" bindchange="onRoundsChange">
       <view class="picker-row between touch-link" hover-class="link-down" hover-start-time="0" hover-stay-time="55">
         <text class="t2">刷题轮次</text>
         <view class="picker-val">

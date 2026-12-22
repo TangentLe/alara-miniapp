@@ -14,7 +14,8 @@ Page({
     date: '',
     minDate: '',
     rounds: 1,
-    roundOptions: Array.from({ length: store.MAX_ROUNDS }, (_, i) => (i + 1) + ' 轮'),
+    roundOptions: [],
+    roundIndex: 0,
     days: null
   },
 
@@ -24,10 +25,16 @@ Page({
 
   onLoad() {
     const d = store.getExamDate() || today()
+    const rounds = store.getRounds()
+    const choices = Array.from({ length: store.MAX_ROUNDS }, (_, i) => i + 1)
+    if (rounds > store.MAX_ROUNDS) choices.push(rounds)
+    this._roundChoices = choices
     this.setData({
       date: d,
       minDate: today(),
-      rounds: store.getRounds()
+      rounds,
+      roundOptions: choices.map(n => n + ' 轮'),
+      roundIndex: choices.indexOf(rounds)
     })
     this.calc(d)
   },
@@ -46,8 +53,9 @@ Page({
   },
 
   onRoundsChange(e) {
-    const rounds = Number(e.detail.value) + 1
-    if (store.validRounds(rounds)) this.setData({ rounds })
+    const roundIndex = Number(e.detail.value)
+    const rounds = this._roundChoices[roundIndex]
+    if (store.validRounds(rounds)) this.setData({ rounds, roundIndex })
   },
 
   restoreProgress() {

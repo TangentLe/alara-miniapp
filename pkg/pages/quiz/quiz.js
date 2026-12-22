@@ -17,7 +17,7 @@ function orderRound(queue) {
   const progress = store.getProgress()
   let round = goal
   for (const id of queue) {
-    round = Math.min(round, store.attempts(progress[id]) + 1)
+    round = Math.min(round, store.roundAttempts(progress[id]) + 1)
     if (round === 1) break
   }
   return round
@@ -230,7 +230,7 @@ Page({
     const base = this._wrongDone || 0
     const s = mode === 'wrong'
       ? { answered: stat.right + stat.wrong, todayDone: base + stat.right + stat.wrong, todayTarget: base + total }
-      : store.getStats(bank.TOTAL, store.getRounds())
+      : store.getStats(bank.TOTAL, store.getRounds(), mode === 'order' ? this._orderRound : 1)
     const bar = calcBar(s.todayDone, s.todayTarget)
     this.setData({
       answered: s.answered,
@@ -251,13 +251,13 @@ Page({
     const progress = mode === 'order' && !force ? store.getProgress() : null
     // 从答题卡跳题后，自动绕回本轮漏答的题，已提交的题不重复计数。
     const answered = mode === 'wrong' && !force ? new Set(this.data.history.map(h => h.idx)) : null
-    const wrap = answered || (progress && this._orderRound > 1)
+    const wrap = answered || progress
     const end = wrap ? i + total : total
     for (let pos = i; pos < end; pos++) {
       const idx = wrap ? pos % total : pos
       if (answered && answered.has(idx)) continue
       const id = queue[idx]
-      if (progress && store.attempts(progress[id]) >= (this._orderRound || 1)) continue
+      if (progress && store.roundAttempts(progress[id]) >= (this._orderRound || 1)) continue
       const q = bank.byId(id)
       if (q) return { idx, q, opts: sh.makeOptions(q) }
     }
@@ -471,7 +471,7 @@ Page({
     }
     const status = id => {
       const row = prog[id]
-      if (this.data.mode === 'order' && store.attempts(row) < this._orderRound) return 0
+      if (this.data.mode === 'order' && store.roundAttempts(row) < this._orderRound) return 0
       return row ? row.s : 0
     }
     // 与页面顶部一致：按「部分 · 题型」分组，编号用题目本身的题号（每个部分各自从 1 开始）
@@ -634,12 +634,16 @@ Page({
   },
 
   restart() {
-    if (this.data.mode === 'order') {
-      this._orderRound = orderRound(this.data.queue)
-      store.setPosition({ order: 0, id: this.data.queue[0] })
+    const { mode, finished, queue } = this.data
+    if (mode === 'order') {
+      if (!finished || !queue.length) return
+      this._orderRound = store.startNextRound(queue, this._orderRound)
     }
-    this.setData({ finished: false, stat: { right: 0, wrong: 0 }, history: [], viewPos: 0 })
-    if (this.data.mode === 'wrong') this.refreshToday()
+    this.setData({
+      finished: false, rate: 0, stat: { right: 0, wrong: 0 }, history: [], viewPos: 0,
+      sheetOpen: false, sheetCells: [], sheetDone: 0, sheetRight: 0, sheetWrong: 0
+    })
+    if (mode === 'wrong' || mode === 'order') this.refreshToday()
     this.load(0)
   },
 
