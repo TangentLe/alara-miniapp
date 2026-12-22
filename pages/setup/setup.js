@@ -26,11 +26,11 @@ Page({
   },
 
   onShareAppMessage() {
-    return share.message({ title: '考试日期与刷题计划｜辐射防护 RT 刷题', path: '/pages/setup/setup' })
+    return share.message({ path: '/pages/setup/setup' })
   },
 
   onShareTimeline() {
-    return share.timeline({ title: '考试日期与刷题计划｜辐射防护 RT 刷题' })
+    return share.timeline()
   },
 
   showPrivacy: require('../../utils/privacy').showPrivacy,

@@ -8,6 +8,7 @@ const preview = require('../../../utils/poster-preview')
 const poster = require('../../../utils/question-poster')
 const review = require('../../../utils/wrong-review')
 const share = require('../../../utils/share')
+const cover = require('./share-cover')
 
 const { calcBar } = require('../../../utils/quiz-bar')
 
@@ -671,22 +672,14 @@ Page({
 
   onShareAppMessage() {
     const q = this.data.q
-    if (q && !this.data.finished) {
-      return share.message({ title: share.questionTitle(q), path: share.quizLink(q.id) })
-    }
-    if (this.data.finished && this.data.total) {
-      return share.message({
-        title: '辐射防护 RT 刷题｜本轮完成 ' + this.data.total + ' 题，正确率 ' + (this.data.rate || 0) + '%',
-        path: share.HOME
-      })
-    }
-    return share.message({ title: share.TITLE, path: share.HOME })
+    if (!q || this.data.finished) return share.message()
+    return cover.attach(this, q, share.message({ path: share.quizLink(q.id) }), false)
   },
 
   onShareTimeline() {
+    const card = share.timeline({ query: this.shareQuery() })
     const q = this.data.q
-    const title = q && !this.data.finished ? share.questionTitle(q) : share.TITLE
-    return share.timeline({ title, query: this.shareQuery() })
+    return q && !this.data.finished ? cover.attach(this, q, card, true) : card
   },
 
   back() {

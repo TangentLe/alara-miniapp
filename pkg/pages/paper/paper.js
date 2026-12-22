@@ -60,7 +60,7 @@ Page({
   },
 
   onShareAppMessage() {
-    return share.message({ title: '模拟考试｜辐射防护 RT 刷题', path: '/pages/exam/exam' })
+    return share.message({ tab: 1 })
   },
 
   onLoad(options = {}) {

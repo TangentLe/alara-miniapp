@@ -80,4 +80,4 @@ async function generate(canvas, sources, render) {
   }))
 }
 
-module.exports = { WIDTH, LEFT, INNER, INK, BLUE, LOGO, FOOTER_HEIGHT, font, box, setup, logo, footer, generate }
+module.exports = { WIDTH, LEFT, INNER, INK, BLUE, LOGO, FOOTER_HEIGHT, font, box, setup, logo, footer, loadImage, generate }

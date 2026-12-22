@@ -150,5 +150,7 @@
     <view wx:else class="hint t3">{{multi ? '可多选，选好后点确认' : '点击作答'}}</view>
   </view>
 
+  <!-- 菜单分享只画题干，单独使用画布，避免覆盖正在预览的答案长图。 -->
+  <canvas type="2d" id="question-cover" class="poster-canvas" />
   <include src="../../../components/poster-preview.wxml" />
 </view>

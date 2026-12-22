@@ -177,4 +177,4 @@ function generate(canvas, card) {
   return poster.generate(canvas, sources, images => render(canvas, card, images))
 }
 
-module.exports = { content, generate }
+module.exports = { content, generate, lines }

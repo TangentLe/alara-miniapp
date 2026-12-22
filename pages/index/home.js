@@ -30,14 +30,22 @@ module.exports = function home(initial) {
       ...wrong.data
     },
 
-    onLoad() { this.updateLayout() },
+    onLoad(query) {
+      // 朋友圈保留原页面路径，滑动切页后需要从参数恢复分享时的模块。
+      const tab = Number(query && query.tab)
+      if (Number.isInteger(tab) && tab >= 0 && tab < this.data.tabs.length && tab !== initial) {
+        this.setData({ initial: tab, active: tab })
+      }
+      this.updateLayout()
+    },
 
     onShareAppMessage() {
-      return share.message({ title: share.TITLE, path: share.HOME })
+      return share.message({ tab: this.data.active })
     },
 
     onShareTimeline() {
-      return share.timeline({ title: share.TITLE })
+      const tab = this.data.active
+      return share.timeline({ tab, query: tab === initial ? '' : 'tab=' + tab })
     },
 
     updateLayout(size) {

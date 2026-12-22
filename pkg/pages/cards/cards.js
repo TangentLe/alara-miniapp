@@ -46,11 +46,11 @@ Page({
   },
 
   onShareAppMessage() {
-    return share.message({ title: '复习卡｜辐射防护 RT 刷题', path: '/pkg/pages/cards/cards' })
+    return share.message({ tab: 2, path: '/pkg/pages/cards/cards' })
   },
 
   onShareTimeline() {
-    return share.timeline({ title: '复习卡｜辐射防护 RT 刷题' })
+    return share.timeline({ tab: 2 })
   },
 
   onLoad(options) {

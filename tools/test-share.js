@@ -27,14 +27,11 @@ assert.equal(share.COVER, '/assets/share-cover.jpg')
 assert.equal(share.TIMELINE_COVER, '/assets/share-timeline.jpg')
 assert.deepEqual(share.message(), { title: share.TITLE, path: '/pages/index/index', imageUrl: share.COVER })
 assert.deepEqual(share.timeline({ title: '标题', query: 'a=1' }),
-  { title: '标题', imageUrl: share.TIMELINE_COVER, query: 'a=1' })
+  { title: share.TITLE, imageUrl: share.TIMELINE_COVER, query: 'a=1' })
 assert.equal('query' in share.timeline(), false, '没有 query 时不返回空 query')
 assert.equal(share.quizLink('f1 dx/1'), '/pkg/pages/quiz/quiz?mode=search&id=f1%20dx%2F1&from=share')
-assert.equal(share.questionTitle({ stem: '电离辐射标志是 _______' }), '辐射防护刷题｜电离辐射标志是 （ ）')
-assert.equal(share.questionTitle({ stem: '^{60}Co 的半衰期是 ____' }), '辐射防护刷题｜60Co 的半衰期是 （ ）')
-const long = share.questionTitle({ stem: '一'.repeat(40) })
-assert.equal(long, '辐射防护刷题｜' + '一'.repeat(22) + '…')
-assert.equal(share.questionTitle({ stem: '' }), share.TITLE)
+assert.equal(share.TITLE, 'RT辐射防护刷题')
+assert.equal(share.message({ title: '旧标题' }).title, share.TITLE)
 
 // showShareMenu：官方要求 menus 同时包含 shareAppMessage 和 shareTimeline 才显示朋友圈入口
 assert.equal(share.showMenu(), true)
@@ -98,7 +95,45 @@ assert.equal(home.onShareAppMessage().imageUrl, share.COVER)
 assert.deepEqual(home.onShareTimeline(), { title: share.TITLE, imageUrl: share.TIMELINE_COVER })
 assert.match(fs.readFileSync(path.join(root, 'pages/index/home.js'), 'utf8'), /onShow\(\) \{\s*\n\s*share\.showMenu\(\)/)
 
-// 做题页：分享当前题（query 不能换路径）；返回按钮 / 单页返回兜底；结束页分享成绩
+// 从任一入口切换到其他主页面，封面和接收人打开的模块都应一致。
+const routes = ['/pages/index/index', '/pages/exam/exam', '/pages/wrong/wrong']
+const images = new Set()
+function entry(initial) {
+  const page = require('../pages/index/home')(initial)
+  page.setData = patch => Object.assign(page.data, patch)
+  return page
+}
+for (const initial of [0, 1, 2]) {
+  const page = entry(initial)
+  for (const index of [0, 1, 2]) {
+    page.onSelect({ index })
+    const friend = page.onShareAppMessage()
+    const feed = page.onShareTimeline()
+    assert.equal(friend.title, share.TITLE)
+    assert.equal(feed.title, share.TITLE)
+    assert.equal(friend.path, routes[index])
+    const landing = entry(initial)
+    landing.onLoad(feed.query ? { tab: feed.query.split('=')[1] } : {})
+    assert.equal(landing.data.initial, index)
+    assert.equal(landing.data.active, index)
+    assert.equal(friend.imageUrl, entry(index).onShareAppMessage().imageUrl)
+    assert.equal(feed.imageUrl, entry(index).onShareTimeline().imageUrl)
+    for (const [card, h] of [[friend, 400], [feed, 500]]) {
+      const file = path.join(root, card.imageUrl)
+      const size = jpegSize(file)
+      assert.equal(size.h, h)
+      assert.equal(size.w, 500)
+      assert(size.bytes < 120 * 1024)
+      images.add(fs.readFileSync(file).toString('base64'))
+    }
+  }
+}
+assert.equal(images.size, 6)
+const badLink = entry(1)
+badLink.onLoad({ tab: '999' })
+assert.equal(badLink.data.active, 1)
+
+// 做题页：分享当前题（query 不能换路径）；返回按钮 / 单页返回兜底；结束页分享首页
 const quiz = pageDef('../pkg/pages/quiz/quiz')
 quiz.setData = (patch, cb) => { Object.assign(quiz.data, patch); if (cb) cb() }
 const question = bank.byId('f1-dx-0001')
@@ -109,11 +144,11 @@ assert.equal(quiz.data.fromShare, true)
 const msg = quiz.onShareAppMessage()
 assert.equal(msg.path, '/pkg/pages/quiz/quiz?mode=search&id=' + question.id + '&from=share')
 assert.equal(msg.imageUrl, share.COVER)
-assert.equal(msg.title, share.questionTitle(question))
+assert.equal(msg.title, share.TITLE)
 const tl = quiz.onShareTimeline()
 assert.equal(tl.query, 'mode=search&id=' + question.id + '&from=share')
 assert.equal(tl.imageUrl, share.TIMELINE_COVER)
-assert.equal(tl.title, share.questionTitle(question))
+assert.equal(tl.title, share.TITLE)
 // 分享进入时页面栈只有当前页：返回首页；正常栈走 navigateBack
 global.getCurrentPages = () => [quiz]
 calls.relaunch.length = 0
@@ -128,22 +163,22 @@ quiz.setData({ stat: { right: 1, wrong: 0 }, rate: 100 })
 quiz.finish()
 const done = quiz.onShareAppMessage()
 assert.equal(done.path, '/pages/index/index')
-assert.match(done.title, /本轮完成 1 题，正确率 100%/)
+assert.equal(done.title, share.TITLE)
 assert.equal(quiz.onShareTimeline().title, share.TITLE)
 assert.equal(quiz.onShareTimeline().query, 'mode=search&id=' + question.id + '&from=share')
 
 // 错题列表 / 复习卡 / 设置：可转发、可朋友圈
 const wronglist = pageDef('../pkg/pages/wronglist/wronglist')
 assert.equal(wronglist.onShareAppMessage().path, '/pkg/pages/wronglist/wronglist')
-assert.match(wronglist.onShareAppMessage().title, /错题回顾/)
+assert.equal(wronglist.onShareAppMessage().title, share.TITLE)
 assert.equal(wronglist.onShareTimeline().title, wronglist.onShareAppMessage().title)
 const cards = pageDef('../pkg/pages/cards/cards')
 assert.equal(cards.onShareAppMessage().path, '/pkg/pages/cards/cards')
-assert.match(cards.onShareAppMessage().title, /复习卡/)
-assert.equal(cards.onShareTimeline().imageUrl, share.TIMELINE_COVER)
+assert.equal(cards.onShareAppMessage().title, share.TITLE)
+assert.equal(cards.onShareTimeline().imageUrl, share.timeline({ tab: 2 }).imageUrl)
 const setup = pageDef('../pages/setup/setup')
 assert.equal(setup.onShareAppMessage().path, '/pages/setup/setup')
-assert.match(setup.onShareTimeline().title, /考试日期/)
+assert.equal(setup.onShareTimeline().title, share.TITLE)
 // 模拟作答页与成绩页：只转发，不开放朋友圈（避免把不可复用的状态页发出去）
 const paper = pageDef('../pkg/pages/paper/paper')
 assert.equal(paper.onShareAppMessage().path, '/pages/exam/exam')
@@ -153,7 +188,7 @@ assert.equal(result.onShareTimeline, undefined)
 assert.equal(result.onShareAppMessage({}).path, '/pages/index/index')
 assert.equal(result.onShareAppMessage({}).title, share.TITLE)
 assert.equal(result.onShareAppMessage.call({ data: { loaded: true, totalCount: 50, score: 104 } }).path, '/pages/index/index')
-assert.match(result.onShareAppMessage.call({ data: { loaded: true, totalCount: 50, score: 104 } }).title, /104 分/)
+assert.equal(result.onShareAppMessage.call({ data: { loaded: true, totalCount: 50, score: 104 } }).title, share.TITLE)
 
 // 所有页面都在显示时开启菜单，且朋友圈只在支持页面启用
 const sources = {
@@ -195,4 +230,4 @@ assert.match(fs.readFileSync(path.join(root, 'pkg/pages/quiz/quiz.wxml'), 'utf8'
 assert.match(fs.readFileSync(path.join(root, 'pkg/pages/quiz/quiz.wxml'), 'utf8'), /fromShare: false|fromShare/)
 assert.match(fs.readFileSync(path.join(root, 'docs/Design.md'), 'utf8'), /5\.6 转发与分享到朋友圈/)
 
-console.log('转发 / 朋友圈：官方菜单启用、5:4 与 1:1 分享图、当前题与成绩分享、单页返回兜底，且不放置页面内分享按钮通过')
+console.log('转发 / 朋友圈：官方菜单启用、5:4 与 1:1 分享图、当前题与三页独立封面、单页返回兜底，且不放置页面内分享按钮通过')

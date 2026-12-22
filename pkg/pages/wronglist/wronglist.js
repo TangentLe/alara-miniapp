@@ -66,11 +66,11 @@ Page({
   },
 
   onShareAppMessage() {
-    return share.message({ title: '错题回顾｜辐射防护 RT 刷题', path: '/pkg/pages/wronglist/wronglist' })
+    return share.message({ tab: 2, path: '/pkg/pages/wronglist/wronglist' })
   },
 
   onShareTimeline() {
-    return share.timeline({ title: '错题回顾｜辐射防护 RT 刷题' })
+    return share.timeline({ tab: 2 })
   },
 
   refresh() {

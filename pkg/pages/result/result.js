@@ -74,13 +74,7 @@ Page({
   },
 
   onShareAppMessage() {
-    if (this.data.loaded && this.data.totalCount) {
-      return share.message({
-        title: '我在辐射防护 RT 刷题模拟考了 ' + this.data.score + ' 分，来试试？',
-        path: share.HOME
-      })
-    }
-    return share.message({ title: share.TITLE, path: share.HOME })
+    return share.message({ tab: 1, path: share.HOME })
   },
 
   onLoad() {

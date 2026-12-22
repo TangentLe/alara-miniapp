@@ -5,8 +5,12 @@ const COVER = '/assets/share-cover.jpg' // 好友转发卡片，5:4
 const TIMELINE_COVER = '/assets/share-timeline.jpg' // 朋友圈，1:1
 const HOME = '/pages/index/index'
 const QUIZ = '/pkg/pages/quiz/quiz'
-const BRAND = '辐射防护 RT 刷题'
-const TITLE = BRAND + '｜747 道放射防护试题'
+const TITLE = 'RT辐射防护刷题'
+const TABS = [
+  { path: HOME, cover: COVER, square: TIMELINE_COVER },
+  { path: '/pages/exam/exam', cover: '/assets/share-exam.jpg', square: '/assets/share-exam-timeline.jpg' },
+  { path: '/pages/wrong/wrong', cover: '/assets/share-wrong.jpg', square: '/assets/share-wrong-timeline.jpg' }
+]
 
 function showMenu(menus) {
   if (!wx || typeof wx.showShareMenu !== 'function') return false
@@ -24,32 +28,21 @@ function showMenu(menus) {
 // onShareAppMessage 返回值：title / path / imageUrl（5:4）。
 function message(opts) {
   const o = opts || {}
+  const tab = TABS[o.tab] || TABS[0]
   return {
-    title: o.title || TITLE,
-    path: o.path || HOME,
-    imageUrl: o.imageUrl || COVER
+    title: TITLE,
+    path: o.path || tab.path,
+    imageUrl: o.imageUrl || tab.cover
   }
 }
 
 // onShareTimeline 返回值：title / query / imageUrl（1:1）；不能自定义页面路径。
 function timeline(opts) {
   const o = opts || {}
-  const out = { title: o.title || TITLE, imageUrl: o.imageUrl || TIMELINE_COVER }
+  const tab = TABS[o.tab] || TABS[0]
+  const out = { title: TITLE, imageUrl: o.imageUrl || tab.square }
   if (o.query) out.query = o.query
   return out
-}
-
-// 题干转分享标题：去掉上下标标记，填空线换成全角括号，过长截断。
-function questionTitle(q) {
-  let t = String((q && q.stem) || '')
-    .replace(/\^\{([^}]+)\}/g, '$1')
-    .replace(/_\{([^}]+)\}/g, '$1')
-    .replace(/_{2,}/g, '（ ）')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (!t) return TITLE
-  if (t.length > 22) t = t.slice(0, 22) + '…'
-  return '辐射防护刷题｜' + t
 }
 
 // 分享单题：按搜索练习打开，并标记 from=share（标题「题目练习」、返回首页）。
@@ -68,4 +61,4 @@ function isSinglePage() {
   }
 }
 
-module.exports = { COVER, TIMELINE_COVER, HOME, QUIZ, TITLE, showMenu, message, timeline, questionTitle, quizLink, isSinglePage }
+module.exports = { COVER, TIMELINE_COVER, HOME, QUIZ, TITLE, showMenu, message, timeline, quizLink, isSinglePage }
